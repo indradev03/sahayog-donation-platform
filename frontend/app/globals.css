@@ -1,12 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Ek+Mukta:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
-
-:root {
-  --foreground: #171717;
-}
+@import "leaflet/dist/leaflet.css";
 
 body {
-  color: var(--foreground);
+  color: #171717;
   font-family: Arial, Helvetica, sans-serif;
+  background: #fcfcfc;
+}
 
-  background: linear-gradient(135deg, #f4f6f4 0%, #bde6c0 45%, #dff3e2 100%);
+/* Apply Ek Mukta font specifically for Nepali language */
+[lang="ne"], [lang="ne"] * {
+  font-family: 'Ek Mukta', Arial, Helvetica, sans-serif;
+}
+
+/* Custom green scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #139102;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #009316;
+}
+
+/* Firefox scrollbar */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #10b981 #f1f1f1;
 }
