@@ -1,8 +1,9 @@
 "use client";
 
 import "../../../globals.css";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Building2,
   Hash,
@@ -16,19 +17,33 @@ import {
   MapPin,
   FileCheck,
   X,
-  ShieldCheck,
   Check,
+  AlertCircle,
 } from "lucide-react";
+
 import Button from "@/app/components/ui/button";
 import {
   registerNGOAction,
   type NGORegisterInput,
 } from "@/app/lib/actions/ngo.actions";
+import { useLanguage } from "@/app/contexts/LanguageContext";
 
 type FormState = NGORegisterInput;
 
+type FileField = "registrationDocPath" | "panCardPath";
+
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+
+const ACCEPTED_TYPES = [
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+];
+
 export default function NGORegister() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   const [form, setForm] = useState<FormState>({
     organizationName: "",
@@ -42,16 +57,51 @@ export default function NGORegister() {
     address: "",
   });
 
-  const [files, setFiles] = useState<{
-    registrationDocPath?: File;
-    panCardPath?: File;
-  }>({});
+  const [files, setFiles] = useState<
+    Partial<Record<FileField, File>>
+  >({});
+
+  const [fileErrors, setFileErrors] = useState<
+    Partial<Record<FileField, string>>
+  >({});
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+
   const [loading, setLoading] = useState(false);
+
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState(false);
+
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+
+  /* ---------------------------------------------------------
+     Sections
+  --------------------------------------------------------- */
+
+  const SECTIONS = [
+    {
+      id: "organization",
+      label: t("ngo.sections.organization"),
+    },
+    {
+      id: "account",
+      label: t("ngo.sections.account"),
+    },
+    {
+      id: "documents",
+      label: t("ngo.sections.documents"),
+    },
+    {
+      id: "work",
+      label: t("ngo.sections.work"),
+    },
+  ] as const;
+
+  /* ---------------------------------------------------------
+     Handle input changes
+  --------------------------------------------------------- */
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -59,457 +109,1155 @@ export default function NGORegister() {
     >,
   ) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    if (errors[name]) {
+      setErrors((prev) => ({
+        ...prev,
+        [name]: "",
+      }));
+    }
   };
 
+  /* ---------------------------------------------------------
+     Handle file upload
+  --------------------------------------------------------- */
+
   const handleFile =
-    (field: "registrationDocPath" | "panCardPath") =>
+    (field: FileField) =>
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (e.target.files?.[0]) {
-        setFiles((prev) => ({ ...prev, [field]: e.target.files![0] }));
+      const file = e.target.files?.[0];
+
+      if (!file) return;
+
+      if (!ACCEPTED_TYPES.includes(file.type)) {
+        setFileErrors((prev) => ({
+          ...prev,
+          [field]: t("ngo.fileError"),
+        }));
+
+        e.target.value = "";
+        return;
       }
+
+      if (file.size > MAX_FILE_BYTES) {
+        setFileErrors((prev) => ({
+          ...prev,
+          [field]: t("ngo.fileTooLarge"),
+        }));
+
+        e.target.value = "";
+        return;
+      }
+
+      setFileErrors((prev) => ({
+        ...prev,
+        [field]: "",
+      }));
+
+      setFiles((prev) => ({
+        ...prev,
+        [field]: file,
+      }));
     };
 
+  /* ---------------------------------------------------------
+     Clear file
+  --------------------------------------------------------- */
+
   const clearFile = (
-    field: "registrationDocPath" | "panCardPath",
+    field: FileField,
     e: React.MouseEvent,
   ) => {
     e.preventDefault();
     e.stopPropagation();
+
     setFiles((prev) => {
       const updated = { ...prev };
+
       delete updated[field];
+
       return updated;
     });
+
+    setFileErrors((prev) => ({
+      ...prev,
+      [field]: "",
+    }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  /* ---------------------------------------------------------
+     Password validation
+  --------------------------------------------------------- */
+
+  const passwordsMismatch =
+    form.confirmPassword.length > 0 &&
+    form.password !== form.confirmPassword;
+
+  /* ---------------------------------------------------------
+     Progress
+  --------------------------------------------------------- */
+
+  const progress = useMemo(() => {
+    const done: Record<string, boolean> = {
+      organization: Boolean(
+        form.organizationName &&
+          form.registrationNumber &&
+          form.yearEstablished,
+      ),
+
+      account: Boolean(
+        form.contactPerson &&
+          form.email &&
+          form.password &&
+          form.confirmPassword &&
+          form.password === form.confirmPassword,
+      ),
+
+      documents: Boolean(
+        files.registrationDocPath &&
+          files.panCardPath,
+      ),
+
+      work:
+        form.impactDescription.trim().length > 0,
+    };
+
+    return {
+      done,
+      count: Object.values(done).filter(Boolean).length,
+      total: SECTIONS.length,
+    };
+  }, [form, files, SECTIONS.length]);
+
+  /* ---------------------------------------------------------
+     Submit
+  --------------------------------------------------------- */
+
+  const handleSubmit = async (
+    e: React.FormEvent,
+  ) => {
     e.preventDefault();
-    if (!agreedToTerms) return;
+
+    if (!agreedToTerms) {
+      return;
+    }
 
     setErrors({});
     setLoading(true);
 
     const result = await registerNGOAction({
       ...form,
-      registrationDoc: files.registrationDocPath,
+      registrationDoc:
+        files.registrationDocPath,
       panCard: files.panCardPath,
     });
+
     setLoading(false);
 
     if (!result.success) {
       setErrors(result.errors);
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+
       return;
     }
 
     router.push("/login");
   };
 
-  return (
-    <div className="min-h-screen w-full px-4 md:px-8 pt-24 pb-20 flex justify-center  text-slate-800 antialiased">
-      <div className="w-full max-w-5xl space-y-10">
-        {/* Decorative Top Branding Badge */}
-        <div className="text-center space-y-4">
-          <div className="inline-flex items-center gap-1.5 bg-green-50 text-green-700 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide border border-green-100/80 shadow-sm">
-            <ShieldCheck size={14} className="text-green-600" />
-            Verified Partner Portal
-          </div>
-          <h1 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
-            NGO Onboarding{" "}
-            <span className="bg-linear-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
-              SewaSetu
-            </span>
-          </h1>
-          <p className="text-sm md:text-base text-slate-500 max-w-2xl mx-auto font-normal leading-relaxed">
-            Register your organization profile to deploy trust tokens across our
-            secure, verified support ecosystem.
-          </p>
-        </div>
+  /* ---------------------------------------------------------
+     UI
+  --------------------------------------------------------- */
 
-        {/* Dynamic Global Root Level Error Display */}
+  return (
+    <div className="min-h-screen w-full bg-slate-50/60 px-4 pt-28 pb-16 text-slate-800 antialiased md:px-8">
+      <div className="mx-auto w-full max-w-6xl">
+
+        {/* Page Header */}
+        <header className="max-w-2xl">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700">
+            {t("ngo.tagline")}
+          </span>
+
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
+            {t("ngo.title")}
+          </h1>
+
+          <p className="mt-3 text-sm leading-relaxed text-slate-500 md:text-base">
+            {t("ngo.description")}
+          </p>
+        </header>
+
+        {/* Root Error */}
         {errors.root && (
-          <div className="p-4 rounded-xl bg-red-50/80 border border-red-200 text-sm text-red-600 shadow-sm animate-in fade-in duration-200">
-            <span className="font-semibold">Registration Issue:</span>{" "}
-            {errors.root}
+          <div
+            role="alert"
+            className="mt-8 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+          >
+            <AlertCircle
+              size={18}
+              className="mt-0.5 shrink-0 text-red-500"
+            />
+
+            <div>
+              <p className="font-semibold">
+                {t("ngo.errorSubmit")}
+              </p>
+
+              <p className="mt-0.5 text-red-600">
+                {errors.root}
+              </p>
+            </div>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* SECTION 1: IDENTITY */}
-          <FormPanel
-            title="Organization Profile"
-            description="Establish corporate data properties and physical identification metrics."
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FieldInput
-                icon={<Building2 size={18} />}
-                name="organizationName"
-                placeholder="Organization Name (As registered)"
-                value={form.organizationName}
-                onChange={handleChange}
-                required
-                error={errors.organizationName}
-              />
-              <FieldInput
-                icon={<Hash size={18} />}
-                name="registrationNumber"
-                placeholder="Registration / Identity Code Number"
-                value={form.registrationNumber}
-                onChange={handleChange}
-                required
-                error={errors.registrationNumber}
-              />
-              <FieldInput
-                icon={<MapPin size={18} />}
-                name="address"
-                placeholder="Headquarters Registered Address (Optional)"
-                value={form.address || ""}
-                onChange={handleChange}
-                error={errors.address}
-              />
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[17rem_1fr]">
 
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2 border border-slate-200 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-50/80 rounded-xl px-3 bg-white shadow-sm transition-all duration-200">
-                  <Calendar size={18} className="text-green-600 shrink-0" />
-                  <select
-                    name="yearEstablished"
-                    value={form.yearEstablished}
-                    onChange={handleChange}
-                    required
-                    className="w-full py-3.5 outline-none text-sm bg-transparent text-slate-700 font-medium cursor-pointer"
-                  >
-                    <option value="">Select Year Established</option>
-                    {Array.from({ length: 40 }).map((_, i) => {
-                      const year = 2026 - i;
-                      return (
-                        <option key={year} value={String(year)}>
-                          {year}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
-                {errors.yearEstablished && (
-                  <p className="text-xs text-red-500 font-medium pl-1">
-                    {errors.yearEstablished}
-                  </p>
-                )}
-              </div>
-            </div>
-          </FormPanel>
+          {/* --------------------------------------------------
+              Sidebar
+          -------------------------------------------------- */}
 
-          {/* SECTION 2: ACCESS CREDENTIALS */}
-          <FormPanel
-            title="Administrative Gateway"
-            description="Configure direct account credentials and contact representative endpoints."
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FieldInput
-                icon={<User size={18} />}
-                name="contactPerson"
-                placeholder="Assigned Lead Representative Name"
-                value={form.contactPerson}
-                onChange={handleChange}
-                required
-                error={errors.contactPerson}
-              />
-              <FieldInput
-                icon={<Mail size={18} />}
-                name="email"
-                type="email"
-                placeholder="Official Organizational Email Address"
-                value={form.email}
-                onChange={handleChange}
-                required
-                error={errors.email}
-              />
+          <aside className="lg:sticky lg:top-24 lg:self-start">
 
-              {/* Secure Password Input Block */}
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2 border border-slate-200 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-50/80 rounded-xl px-3 bg-white shadow-sm transition-all duration-200">
-                  <Lock size={18} className="text-green-600 shrink-0" />
-                  <input
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Create Secure System Password"
-                    value={form.password}
-                    onChange={handleChange}
-                    required
-                    className="w-full py-3.5 outline-none text-sm bg-transparent text-slate-700"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="text-slate-400 hover:text-green-600 transition-colors p-1"
-                  >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-                {errors.password && (
-                  <p className="text-xs text-red-500 font-medium pl-1">
-                    {errors.password}
-                  </p>
-                )}
-              </div>
+            {/* Progress */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5">
 
-              {/* Confirm Password Input Block */}
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2 border border-slate-200 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-50/80 rounded-xl px-3 bg-white shadow-sm transition-all duration-200">
-                  <Lock size={18} className="text-green-600 shrink-0" />
-                  <input
-                    name="confirmPassword"
-                    type={showConfirmPassword ? "text" : "password"}
-                    placeholder="Verify System Password Match"
-                    value={form.confirmPassword}
-                    onChange={handleChange}
-                    required
-                    className="w-full py-3.5 outline-none text-sm bg-transparent text-slate-700"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="text-slate-400 hover:text-green-600 transition-colors p-1"
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff size={18} />
-                    ) : (
-                      <Eye size={18} />
-                    )}
-                  </button>
-                </div>
-                {errors.confirmPassword && (
-                  <p className="text-xs text-red-500 font-medium pl-1">
-                    {errors.confirmPassword}
-                  </p>
-                )}
-              </div>
-            </div>
-          </FormPanel>
+              <p className="text-sm font-semibold text-slate-900">
+                {progress.count} {t("ngo.progressReady")}{" "}
+                {t("ngo.sections.account") === "Account"
+                  ? `of ${progress.total}`
+                  : `/ ${progress.total}`}
+              </p>
 
-          {/* SECTION 3: VERIFICATION ARTIFACTS (SEPARATE) */}
-          <FormPanel
-            title="Verification Artifacts"
-            description="Attach your official certificates to gain immediate credibility points and platform trust tags."
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <UploadBox
-                label="NGO Registration Artifact"
-                file={files.registrationDocPath}
-                onChange={handleFile("registrationDocPath")}
-                onClear={(e) => clearFile("registrationDocPath", e)}
-              />
-              <UploadBox
-                label="Official Tax PAN Document"
-                file={files.panCardPath}
-                onChange={handleFile("panCardPath")}
-                onClear={(e) => clearFile("panCardPath", e)}
-              />
-            </div>
-          </FormPanel>
-
-          {/* SECTION 4: MISSION FRAMEWORK (SEPARATE) */}
-          <FormPanel
-            title="Mission Framework & Narrative"
-            description="Detail the core focus sectors, target demographics, and prospective metrics of your NGO."
-          >
-            <div className="space-y-1.5">
-              <textarea
-                name="impactDescription"
-                rows={5}
-                value={form.impactDescription}
-                placeholder="Outline your primary vision paths, local targeting communities, resource metrics, or active social programs here..."
-                onChange={handleChange}
-                required
-                className={`w-full border rounded-xl p-4 text-sm outline-none focus:ring-2 focus:ring-green-50/80 focus:border-green-500
-                  bg-white shadow-sm resize-none text-slate-700 transition-all duration-200 leading-relaxed ${
-                    errors.impactDescription
-                      ? "border-red-400"
-                      : "border-slate-200"
-                  }`}
-              />
-              {errors.impactDescription && (
-                <p className="text-xs text-red-500 font-medium pl-1">
-                  {errors.impactDescription}
-                </p>
-              )}
-            </div>
-          </FormPanel>
-
-          {/* TERMS & CONDITIONS MANDATORY ACCORD ZONE */}
-          <div
-            className={`p-5 rounded-2xl border-2 transition-all duration-300 ${
-              agreedToTerms
-                ? "bg-green-50/40 border-green-500/80 shadow-sm"
-                : "bg-slate-50 border-slate-300"
-            }`}
-          >
-            <div className="flex items-start gap-4">
-              <div className="flex items-center h-6 mt-0.5 relative shrink-0">
-                <input
-                  id="legalAccord"
-                  type="checkbox"
-                  checked={agreedToTerms}
-                  onChange={(e) => setAgreedToTerms(e.target.checked)}
-                  className="peer h-5 w-5 rounded border-2 border-slate-400 bg-white checked:bg-green-600 checked:border-transparent focus:ring-green-500 focus:ring-offset-0 cursor-pointer transition-all appearance-none"
-                />
-                <Check
-                  size={12}
-                  className="text-white absolute pointer-events-none left-1 top-1.5 hidden peer-checked:block stroke-3"
-                />
-              </div>
-              <label
-                htmlFor="legalAccord"
-                className="text-xs md:text-sm text-slate-600 leading-relaxed cursor-pointer select-none font-medium"
+              <div
+                className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={progress.total}
+                aria-valuenow={progress.count}
+                aria-label="Registration progress"
               >
-                I hereby declare that all supplied registration statistics,
-                legal metadata parameters, and supporting verification files
-                represent authenticated information belonging exclusively to our
-                operating node. I explicitly accept the system{" "}
-                <span className="text-green-600 hover:underline font-bold cursor-pointer">
-                  Terms of Service
-                </span>{" "}
-                and authorize ecosystem review sequences.
-              </label>
-            </div>
-          </div>
+                <div
+                  className="h-full rounded-full bg-green-600 transition-[width] duration-300"
+                  style={{
+                    width: `${
+                      (progress.count /
+                        progress.total) *
+                      100
+                    }%`,
+                  }}
+                />
+              </div>
 
-          {/* FINAL ONBOARD BUTTON TRIGGER CONTAINER */}
-          <div className="flex flex-col items-center pt-2">
-            <Button
-              type="submit"
-              variant="green"
-              disabled={loading || !agreedToTerms}
-              className={`w-full md:w-auto font-bold px-8 py-4 rounded-xl shadow-lg shadow-green-600/10 transition-all duration-200 text-sm tracking-wide ${
-                !agreedToTerms
-                  ? "bg-slate-200 text-slate-400 border-transparent cursor-not-allowed shadow-none hover:bg-slate-200"
-                  : "bg-green-600 hover:bg-green-700 text-white transform active:scale-[0.99]"
-              }`}
+              <ol className="mt-5 space-y-3">
+                {SECTIONS.map(
+                  (section, i) => {
+                    const done =
+                      progress.done[
+                        section.id
+                      ];
+
+                    return (
+                      <li
+                        key={section.id}
+                        className="flex items-center gap-3 text-sm"
+                      >
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
+                            done
+                              ? "border-green-600 bg-green-600 text-white"
+                              : "border-slate-200 bg-white text-slate-400"
+                          }`}
+                        >
+                          {done ? (
+                            <Check
+                              size={13}
+                              strokeWidth={3}
+                            />
+                          ) : (
+                            i + 1
+                          )}
+                        </span>
+
+                        <span
+                          className={
+                            done
+                              ? "font-medium text-slate-900"
+                              : "text-slate-500"
+                          }
+                        >
+                          {section.label}
+                        </span>
+                      </li>
+                    );
+                  },
+                )}
+              </ol>
+            </div>
+
+            {/* After Submit */}
+            <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
+
+              <p className="text-sm font-semibold text-slate-900">
+                {t("ngo.afterSubmit")}
+              </p>
+
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                {t("ngo.afterSubmitDescription")}
+              </p>
+            </div>
+
+            {/* Login */}
+            <p className="mt-4 text-sm text-slate-600">
+              {t("ngo.hasAccount")}{" "}
+
+              <Link
+                href="/login"
+                className="font-bold text-green-600 hover:underline"
+              >
+                {t("ngo.login")}
+              </Link>
+            </p>
+          </aside>
+
+          {/* --------------------------------------------------
+              Form
+          -------------------------------------------------- */}
+
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-6"
+          >
+
+            {/* =================================================
+                STEP 1 — ORGANIZATION
+            ================================================= */}
+
+            <FormPanel
+              step={1}
+              title={t(
+                "ngo.sections.organization",
+              )}
+              description={t(
+                "ngo.organizationDescription",
+              )}
             >
-              {loading
-                ? "Processing Onboarding..."
-                : "Submit Profile for Review"}
-            </Button>
-          </div>
-        </form>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+                <Field
+                  icon={<Building2 size={17} />}
+                  label={t(
+                    "ngo.organizationName",
+                  )}
+                  name="organizationName"
+                  placeholder={t(
+                    "ngo.organizationNamePlaceholder",
+                  )}
+                  value={
+                    form.organizationName
+                  }
+                  onChange={handleChange}
+                  required
+                  error={
+                    errors.organizationName
+                  }
+                />
+
+                <Field
+                  icon={<Hash size={17} />}
+                  label={t(
+                    "ngo.registrationNumber",
+                  )}
+                  name="registrationNumber"
+                  placeholder={t(
+                    "ngo.registrationNumberPlaceholder",
+                  )}
+                  value={
+                    form.registrationNumber
+                  }
+                  onChange={handleChange}
+                  required
+                  error={
+                    errors.registrationNumber
+                  }
+                />
+
+                {/* Year */}
+                <div className="space-y-1.5">
+
+                  <Label
+                    htmlFor="yearEstablished"
+                    required
+                  >
+                    {t(
+                      "ngo.yearEstablished",
+                    )}
+                  </Label>
+
+                  <div
+                    className={`flex items-center gap-2 rounded-xl border bg-white px-3 transition-colors focus-within:ring-2 ${
+                      errors.yearEstablished
+                        ? "border-red-300 focus-within:border-red-400 focus-within:ring-red-100"
+                        : "border-slate-200 focus-within:border-green-500 focus-within:ring-green-100"
+                    }`}
+                  >
+                    <Calendar
+                      size={17}
+                      className="shrink-0 text-green-600"
+                    />
+
+                    <select
+                      id="yearEstablished"
+                      name="yearEstablished"
+                      value={
+                        form.yearEstablished
+                      }
+                      onChange={handleChange}
+                      required
+                      aria-invalid={Boolean(
+                        errors.yearEstablished,
+                      )}
+                      className="w-full cursor-pointer bg-transparent py-3 text-sm text-slate-800 outline-none"
+                    >
+                      <option value="">
+                        {t(
+                          "ngo.selectYear",
+                        )}
+                      </option>
+
+                      {Array.from({
+                        length: 40,
+                      }).map((_, i) => {
+                        const year =
+                          2026 - i;
+
+                        return (
+                          <option
+                            key={year}
+                            value={String(
+                              year,
+                            )}
+                          >
+                            {year}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+
+                  <FieldError id="yearEstablished-error">
+                    {errors.yearEstablished}
+                  </FieldError>
+                </div>
+
+                {/* Address */}
+                <Field
+                  icon={<MapPin size={17} />}
+                  label={t("ngo.address")}
+                  optional
+                  name="address"
+                  placeholder={t(
+                    "ngo.addressPlaceholder",
+                  )}
+                  value={form.address || ""}
+                  onChange={handleChange}
+                  error={errors.address}
+                />
+
+              </div>
+            </FormPanel>
+
+            {/* =================================================
+                STEP 2 — ACCOUNT
+            ================================================= */}
+
+            <FormPanel
+              step={2}
+              title={t("ngo.sections.account")}
+              description={t(
+                "ngo.accountDescription",
+              )}
+            >
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+                {/* Contact Person */}
+                <Field
+                  icon={<User size={17} />}
+                  label={t(
+                    "ngo.contactPerson",
+                  )}
+                  name="contactPerson"
+                  placeholder={t(
+                    "ngo.contactPersonPlaceholder",
+                  )}
+                  value={
+                    form.contactPerson
+                  }
+                  onChange={handleChange}
+                  required
+                  error={
+                    errors.contactPerson
+                  }
+                />
+
+                {/* Email */}
+                <Field
+                  icon={<Mail size={17} />}
+                  label={t(
+                    "ngo.workEmail",
+                  )}
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder={t(
+                    "ngo.workEmailPlaceholder",
+                  )}
+                  value={form.email}
+                  onChange={handleChange}
+                  required
+                  error={errors.email}
+                />
+
+                {/* Password */}
+                <Field
+                  icon={<Lock size={17} />}
+                  label={t("ngo.password")}
+                  name="password"
+                  type={
+                    showPassword
+                      ? "text"
+                      : "password"
+                  }
+                  autoComplete="new-password"
+                  placeholder={t(
+                    "ngo.passwordPlaceholder",
+                  )}
+                  value={form.password}
+                  onChange={handleChange}
+                  required
+                  error={errors.password}
+                  hint={t(
+                    "ngo.passwordHint",
+                  )}
+                  trailing={
+                    <ToggleVisibility
+                      shown={showPassword}
+                      onClick={() =>
+                        setShowPassword(
+                          (v) => !v,
+                        )
+                      }
+                      label={t(
+                        "ngo.password",
+                      )}
+                    />
+                  }
+                />
+
+                {/* Confirm Password */}
+                <Field
+                  icon={<Lock size={17} />}
+                  label={t(
+                    "ngo.confirmPassword",
+                  )}
+                  name="confirmPassword"
+                  type={
+                    showConfirmPassword
+                      ? "text"
+                      : "password"
+                  }
+                  autoComplete="new-password"
+                  placeholder={t(
+                    "ngo.confirmPasswordPlaceholder",
+                  )}
+                  value={
+                    form.confirmPassword
+                  }
+                  onChange={handleChange}
+                  required
+                  error={
+                    errors.confirmPassword ||
+                    (passwordsMismatch
+                      ? t(
+                          "ngo.passwordMismatch",
+                        )
+                      : "")
+                  }
+                  trailing={
+                    <ToggleVisibility
+                      shown={
+                        showConfirmPassword
+                      }
+                      onClick={() =>
+                        setShowConfirmPassword(
+                          (v) => !v,
+                        )
+                      }
+                      label={t(
+                        "ngo.confirmPassword",
+                      )}
+                    />
+                  }
+                />
+
+              </div>
+            </FormPanel>
+
+            {/* =================================================
+                STEP 3 — DOCUMENTS
+            ================================================= */}
+
+            <FormPanel
+              step={3}
+              title={t(
+                "ngo.sections.documents",
+              )}
+              description={t(
+                "ngo.documentsDescription",
+              )}
+            >
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+                <UploadBox
+                  id="registrationDoc"
+                  label={t(
+                    "ngo.registrationCert",
+                  )}
+                  file={
+                    files.registrationDocPath
+                  }
+                  error={
+                    fileErrors.registrationDocPath
+                  }
+                  onChange={handleFile(
+                    "registrationDocPath",
+                  )}
+                  onClear={(e) =>
+                    clearFile(
+                      "registrationDocPath",
+                      e,
+                    )
+                  }
+                />
+
+                <UploadBox
+                  id="panCard"
+                  label={t("ngo.panCert")}
+                  file={
+                    files.panCardPath
+                  }
+                  error={
+                    fileErrors.panCardPath
+                  }
+                  onChange={handleFile(
+                    "panCardPath",
+                  )}
+                  onClear={(e) =>
+                    clearFile(
+                      "panCardPath",
+                      e,
+                    )
+                  }
+                />
+
+              </div>
+            </FormPanel>
+
+            {/* =================================================
+                STEP 4 — YOUR WORK
+            ================================================= */}
+
+            <FormPanel
+              step={4}
+              title={t("ngo.sections.work")}
+              description={t(
+                "ngo.workDescription",
+              )}
+            >
+              <div className="space-y-1.5">
+
+                <Label
+                  htmlFor="impactDescription"
+                  required
+                >
+                  {t("ngo.workLabel")}
+                </Label>
+
+                <textarea
+                  id="impactDescription"
+                  name="impactDescription"
+                  rows={6}
+                  value={
+                    form.impactDescription
+                  }
+                  placeholder={t(
+                    "ngo.workPlaceholder",
+                  )}
+                  onChange={handleChange}
+                  required
+                  maxLength={1200}
+                  aria-invalid={Boolean(
+                    errors.impactDescription,
+                  )}
+                  className={`w-full resize-none rounded-xl border bg-white p-4 text-sm leading-relaxed text-slate-800 outline-none transition-colors focus:ring-2 ${
+                    errors.impactDescription
+                      ? "border-red-300 focus:border-red-400 focus:ring-red-100"
+                      : "border-slate-200 focus:border-green-500 focus:ring-green-100"
+                  }`}
+                />
+
+                <div className="flex items-center justify-between">
+
+                  <FieldError id="impactDescription-error">
+                    {errors.impactDescription}
+                  </FieldError>
+
+                  <span className="ml-auto text-xs text-slate-400">
+                    {form.impactDescription.length}
+                    {t(
+                      "ngo.characterCount",
+                    )}
+                  </span>
+
+                </div>
+              </div>
+            </FormPanel>
+
+            {/* =================================================
+                TERMS + SUBMIT
+            ================================================= */}
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-6">
+
+              <div className="flex items-start gap-3">
+
+                {/* Checkbox */}
+                <span className="relative mt-0.5 flex h-5 w-5 shrink-0 items-center">
+
+                  <input
+                    id="legalAccord"
+                    type="checkbox"
+                    checked={
+                      agreedToTerms
+                    }
+                    onChange={(e) =>
+                      setAgreedToTerms(
+                        e.target.checked,
+                      )
+                    }
+                    className="peer h-5 w-5 cursor-pointer appearance-none rounded border-2 border-slate-300 bg-white transition-colors checked:border-transparent checked:bg-green-600 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2"
+                  />
+
+                  <Check
+                    size={12}
+                    strokeWidth={3}
+                    className="pointer-events-none absolute left-1 hidden text-white peer-checked:block"
+                  />
+
+                </span>
+
+                {/* Terms */}
+                <label
+                  htmlFor="legalAccord"
+                  className="cursor-pointer select-none text-sm leading-relaxed text-slate-600"
+                >
+                  {t(
+                    "ngo.termsAgreement",
+                  )}{" "}
+
+                  <Link
+                    href="/legal-support#terms-agreement"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-green-600 hover:underline"
+                  >
+                    {t(
+                      "ngo.termsOfService",
+                    )}
+                  </Link>{" "}
+
+                  {t("ngo.andAgree")}{" "}
+
+                  <Link
+                    href="/legal-support#privacy-collect"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-green-600 hover:underline"
+                  >
+                    {t("ngo.privacyPolicy")}
+                  </Link>
+                </label>
+
+              </div>
+
+              {/* Submit */}
+              <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+
+                <p className="text-xs text-slate-500">
+                  {agreedToTerms
+                    ? t("ngo.termsEdit")
+                    : t("ngo.termsAccept")}
+                </p>
+
+                <Button
+                  type="submit"
+                  variant="green"
+                  disabled={
+                    loading ||
+                    !agreedToTerms
+                  }
+                  className={`w-full rounded-xl px-8 py-3.5 text-sm font-bold tracking-wide shadow-lg shadow-green-600/10 transition-all duration-200 sm:w-auto ${
+                    !agreedToTerms
+                      ? "cursor-not-allowed border-transparent bg-slate-200 text-slate-400 shadow-none hover:bg-slate-200"
+                      : "transform bg-green-600 text-white hover:bg-green-700 active:scale-[0.99]"
+                  }`}
+                >
+                  {loading
+                    ? t(
+                        "ngo.submitting",
+                      )
+                    : t("ngo.submit")}
+                </Button>
+
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
 }
 
-/* ── INTERACTIVE DESIGN COMPONENT MODULES ────────────────────── */
+/* ============================================================
+   FORM PANEL
+============================================================ */
 
 function FormPanel({
+  step,
   title,
   description,
   children,
 }: {
+  step: number;
   title: string;
   description: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8 space-y-6 transition-all hover:shadow-md/5">
-      <div className="space-y-1">
-        <h2 className="font-bold text-slate-900 text-xl tracking-tight">
-          {title}
-        </h2>
-        <p className="text-xs md:text-sm text-slate-400 font-medium">
-          {description}
-        </p>
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
+
+      <div className="mb-6 flex items-start gap-3">
+
+        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-50 text-sm font-bold text-green-700">
+          {step}
+        </span>
+
+        <div>
+          <h2 className="text-lg font-bold tracking-tight text-slate-900">
+            {title}
+          </h2>
+
+          <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-500">
+            {description}
+          </p>
+        </div>
+
       </div>
+
       {children}
-    </div>
+    </section>
   );
 }
 
-type FieldInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
-  icon: React.ReactNode;
-  error?: string;
-};
+/* ============================================================
+   LABEL
+============================================================ */
 
-function FieldInput({ icon, error, ...props }: FieldInputProps) {
+function Label({
+  htmlFor,
+  required,
+  optional,
+  children,
+}: {
+  htmlFor: string;
+  required?: boolean;
+  optional?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      className="flex items-center gap-1.5 text-sm font-semibold text-slate-700"
+    >
+      {children}
+
+      {required && (
+        <span className="text-green-600">
+          *
+        </span>
+      )}
+
+      {optional && (
+        <span className="text-xs font-normal text-slate-400">
+          optional
+        </span>
+      )}
+    </label>
+  );
+}
+
+/* ============================================================
+   FIELD ERROR
+============================================================ */
+
+function FieldError({
+  id,
+  children,
+}: {
+  id: string;
+  children?: React.ReactNode;
+}) {
+  if (!children) return null;
+
+  return (
+    <p
+      id={id}
+      role="alert"
+      className="text-xs font-medium text-red-600"
+    >
+      {children}
+    </p>
+  );
+}
+
+/* ============================================================
+   INPUT FIELD
+============================================================ */
+
+type FieldProps =
+  React.InputHTMLAttributes<HTMLInputElement> & {
+    icon: React.ReactNode;
+    label: string;
+    name: string;
+    error?: string;
+    hint?: string;
+    optional?: boolean;
+    trailing?: React.ReactNode;
+  };
+
+function Field({
+  icon,
+  label,
+  name,
+  error,
+  hint,
+  optional,
+  trailing,
+  ...props
+}: FieldProps) {
+  const describedBy = error
+    ? `${name}-error`
+    : hint
+      ? `${name}-hint`
+      : undefined;
+
   return (
     <div className="space-y-1.5">
+
+      <Label
+        htmlFor={name}
+        required={props.required}
+        optional={optional}
+      >
+        {label}
+      </Label>
+
       <div
-        className={`flex items-center gap-2 border rounded-xl px-3 bg-white shadow-sm transition-all duration-200 focus-within:ring-2 ${
+        className={`flex items-center gap-2 rounded-xl border bg-white px-3 transition-colors focus-within:ring-2 ${
           error
-            ? "border-red-400 focus-within:ring-red-100/70 focus-within:border-red-400"
-            : "border-slate-200 focus-within:ring-green-50/80 focus-within:border-green-500"
+            ? "border-red-300 focus-within:border-red-400 focus-within:ring-red-100"
+            : "border-slate-200 focus-within:border-green-500 focus-within:ring-green-100"
         }`}
       >
-        <span className="text-green-600 shrink-0 transition-colors">
+
+        <span className="shrink-0 text-green-600">
           {icon}
         </span>
+
         <input
+          id={name}
+          name={name}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy}
           {...props}
-          className="w-full py-3.5 outline-none text-sm bg-transparent text-slate-700 placeholder-slate-400 font-medium"
+          className="w-full bg-transparent py-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
         />
+
+        {trailing}
       </div>
-      {error && (
-        <p className="text-xs text-red-500 font-semibold pl-1">{error}</p>
-      )}
+
+      {error ? (
+        <FieldError id={`${name}-error`}>
+          {error}
+        </FieldError>
+      ) : hint ? (
+        <p
+          id={`${name}-hint`}
+          className="text-xs text-slate-400"
+        >
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
 
+/* ============================================================
+   PASSWORD VISIBILITY
+============================================================ */
+
+function ToggleVisibility({
+  shown,
+  onClick,
+  label,
+}: {
+  shown: boolean;
+  onClick: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`${shown ? "Hide" : "Show"} ${label}`}
+      className="rounded p-1 text-slate-400 transition-colors hover:text-green-600 focus-visible:ring-2 focus-visible:ring-green-500"
+    >
+      {shown ? (
+        <EyeOff size={17} />
+      ) : (
+        <Eye size={17} />
+      )}
+    </button>
+  );
+}
+
+/* ============================================================
+   FILE UPLOAD BOX
+============================================================ */
+
 function UploadBox({
+  id,
   label,
   file,
+  error,
   onChange,
   onClear,
 }: {
+  id: string;
   label: string;
   file?: File;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onClear: (e: React.MouseEvent) => void;
+  error?: string;
+  onChange: (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => void;
+  onClear: (
+    e: React.MouseEvent,
+  ) => void;
 }) {
-  return (
-    <div className="relative group w-full">
-      <label
-        className={`border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-200 bg-white min-h-35 ${
-          file
-            ? "border-green-400 bg-green-50/10"
-            : "border-slate-200 hover:border-green-400 hover:bg-slate-50/30"
-        }`}
-      >
-        {file ? (
-          <div className="animate-in zoom-in-95 duration-150">
-            <div className="h-11 w-11 rounded-full bg-green-100 text-green-600 flex items-center justify-center mb-2.5 mx-auto shadow-inner">
-              <FileCheck size={20} />
-            </div>
-            <p className="text-xs font-bold text-slate-800">{label}</p>
-            <p className="text-xs text-green-600 font-semibold mt-1 max-w-60 truncate px-2">
-              {file.name}
-            </p>
+  const { t } = useLanguage();
 
-            <button
-              type="button"
-              onClick={onClear}
-              className="absolute top-3 right-3 p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-red-50 hover:text-red-600 transition-colors shadow-sm z-10 border border-slate-200/40"
-              title="Remove file attachment"
-            >
-              <X size={13} strokeWidth={2.5} />
-            </button>
-          </div>
-        ) : (
-          <>
-            <div className="h-11 w-11 rounded-full bg-slate-50 text-green-600 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform border border-slate-100 shadow-sm">
+  return (
+    <div className="space-y-1.5">
+
+      <div className="relative">
+
+        <label
+          htmlFor={id}
+          className={`flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
+            error
+              ? "border-red-300 bg-red-50/40"
+              : file
+                ? "border-green-500 bg-green-50/40"
+                : "border-slate-200 bg-white hover:border-green-400 hover:bg-slate-50/60"
+          }`}
+        >
+
+          {/* Icon */}
+          <span
+            className={`mb-2.5 flex h-10 w-10 items-center justify-center rounded-full ${
+              file
+                ? "bg-green-100 text-green-700"
+                : "bg-slate-100 text-green-600"
+            }`}
+          >
+            {file ? (
+              <FileCheck size={19} />
+            ) : (
               <FileUp size={18} />
-            </div>
-            <p className="text-xs font-bold text-slate-700">{label}</p>
-            <p className="text-[11px] text-slate-400 mt-1 font-medium">
-              PDF, PNG, or JPG up to 5MB
-            </p>
-          </>
+            )}
+          </span>
+
+          {/* Label */}
+          <span className="text-sm font-semibold text-slate-800">
+            {label}
+          </span>
+
+          {/* File name */}
+          <span
+            className={`mt-1 max-w-60 truncate px-2 text-xs ${
+              file
+                ? "font-medium text-green-700"
+                : "text-slate-400"
+            }`}
+          >
+            {file
+              ? `${file.name} · ${(
+                  file.size /
+                  1024 /
+                  1024
+                ).toFixed(1)} MB`
+              : t(
+                  "ngo.clickToChoose",
+                )}
+          </span>
+
+          {/* File input */}
+          <input
+            id={id}
+            type="file"
+            accept=".pdf,.png,.jpg,.jpeg"
+            hidden
+            onChange={onChange}
+          />
+        </label>
+
+        {/* Remove file */}
+        {file && (
+          <button
+            type="button"
+            onClick={onClear}
+            aria-label={`Remove ${label}`}
+            className="absolute right-3 top-3 rounded-full border border-slate-200 bg-white p-1.5 text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+          >
+            <X
+              size={13}
+              strokeWidth={2.5}
+            />
+          </button>
         )}
-        <input
-          type="file"
-          accept=".pdf,.png,.jpg,.jpeg"
-          hidden
-          onChange={onChange}
-        />
-      </label>
+      </div>
+
+      <FieldError id={`${id}-error`}>
+        {error}
+      </FieldError>
     </div>
   );
 }
