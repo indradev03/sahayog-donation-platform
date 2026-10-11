@@ -64,7 +64,7 @@ export default function ResetPasswordContent() {
           <div className="absolute inset-0 z-0 opacity-30 mix-blend-luminosity">
             <Image
               src={donorImage}
-              alt="SewaSetu Ecosystem Interface"
+              alt="Sahayog Ecosystem Interface"
               fill
               className="object-cover"
               priority
@@ -78,8 +78,8 @@ export default function ResetPasswordContent() {
               className="inline-block active:scale-98 transition-transform"
             >
               <Image
-                src="/logo.png"
-                alt="SewaSetu Logo"
+                src="/sahayog4.png"
+                alt="Sahayog Logo"
                 width={125}
                 height={40}
                 className="brightness-0 invert object-contain"
@@ -97,7 +97,7 @@ export default function ResetPasswordContent() {
             </div>
 
             <div className="text-[10px] text-emerald-300/40 font-medium tracking-wide uppercase">
-              &copy; {new Date().getFullYear()} SewaSetu Hub
+              &copy; {new Date().getFullYear()} Sahayog Hub
             </div>
           </div>
         </div>
@@ -108,8 +108,8 @@ export default function ResetPasswordContent() {
           <div className="flex flex-col items-center mb-6 md:hidden text-center space-y-2">
             <Link href="/">
               <Image
-                src="/logo.png"
-                alt="SewaSetu Logo"
+                src="/sahayog4.png"
+                alt="Sahayog Logo"
                 width={110}
                 height={35}
                 className="object-contain"
