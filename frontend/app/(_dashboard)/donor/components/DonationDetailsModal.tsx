@@ -11,21 +11,30 @@ import {
   Phone,
   ChevronLeft,
   ChevronRight,
+  Edit,
+  Trash2,
 } from "lucide-react";
 import { Donation } from "@/app/lib/api/donation.api";
 import StatusBadge from "@/app/components/ui/StatusBadge";
+import Button from "@/app/components/ui/button";
+import { useLanguage } from "@/app/contexts/LanguageContext";
 
 interface DonationDetailsModalProps {
   open: boolean;
   donation: Donation | null;
   onClose: () => void;
+  onEdit?: (donation: Donation) => void;
+  onDelete?: (donation: Donation) => void;
 }
 
 export default function DonationDetailsModal({
   open,
   donation,
   onClose,
+  onEdit,
+  onDelete,
 }: DonationDetailsModalProps) {
+  const { t } = useLanguage();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   if (!open || !donation) return null;
@@ -50,11 +59,11 @@ export default function DonationDetailsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 overflow-y-auto py-8">
-      <div className="w-full max-w-4xl rounded-4xl bg-white shadow-xl overflow-hidden">
+      <div className="w-full max-w-4xl rounded-2xl bg-white shadow-xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h2 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
-            Donation Details
+          <h2 className="text-2xl font-semibold tracking-tight text-emerald-600 font-serif">
+            {t("donationDetails.title")}
           </h2>
           <button
             onClick={onClose}
@@ -117,6 +126,30 @@ export default function DonationDetailsModal({
                       ))}
                     </div>
                   )}
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-3 mt-4">
+                    {donation.adminStatus === "Pending" && onEdit && (
+                      <Button
+                        onClick={() => onEdit(donation)}
+                        variant="green"
+                        className="flex-1 flex items-center justify-center gap-2"
+                      >
+                        <Edit size={16} />
+                        {t("donationDetails.edit")}
+                      </Button>
+                    )}
+                    {onDelete && (
+                      <Button
+                        onClick={() => onDelete(donation)}
+                        variant="red"
+                        className="flex-1 flex items-center justify-center gap-2"
+                      >
+                        <Trash2 size={16} />
+                        {t("donationDetails.delete")}
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ) : (
                 <div className="aspect-square rounded-2xl bg-gray-100 flex items-center justify-center">
@@ -130,7 +163,7 @@ export default function DonationDetailsModal({
               {/* Donation Information */}
               <div>
                 <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                  Donation Information
+                  {t("donationDetails.information")}
                 </h4>
                 <div className="space-y-3">
                   <div className="flex items-start justify-between">
@@ -141,7 +174,9 @@ export default function DonationDetailsModal({
                       <div className="flex items-center gap-2 mt-2">
                         <StatusBadge status={donation.adminStatus} />
                         <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">
-                          {donation.category}
+                          {donation.category === "Food" ? t("category.food") :
+                           donation.category === "Clothes" ? t("category.clothes") :
+                           t("category.others")}
                         </span>
                       </div>
                     </div>
@@ -176,7 +211,7 @@ export default function DonationDetailsModal({
                   {donation.adminRejectionReason && (
                     <div className="bg-red-50 border border-red-100 rounded-xl p-3">
                       <p className="text-xs font-semibold text-red-700 mb-1">
-                        Rejection Reason
+                        {t("donationDetails.rejectionReason")}
                       </p>
                       <p className="text-sm text-red-600">
                         {donation.adminRejectionReason}
@@ -190,7 +225,7 @@ export default function DonationDetailsModal({
               {donation.claimedByNgoId && (
                 <div>
                   <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                    NGO Claim Information
+                    {t("donationDetails.ngoClaimInfo")}
                   </h4>
                   <div className="p-4 bg-blue-50 border border-blue-100 rounded-2xl space-y-3">
                     <div className="flex items-center gap-4">
@@ -217,47 +252,46 @@ export default function DonationDetailsModal({
                     </div>
                     <div className="grid grid-cols-2 gap-3 pt-2 border-t border-blue-200">
                       <div>
-                        <p className="text-xs text-gray-500 mb-1">Status</p>
+                        <p className="text-xs text-gray-500 mb-1">{t("donationDetails.status")}</p>
                         <StatusBadge status={donation.status} />
                       </div>
                       <div>
-                        <p className="text-xs text-gray-500 mb-1">Claim Date</p>
+                        <p className="text-xs text-gray-500 mb-1">{t("donationDetails.claimDate")}</p>
                         <p className="text-sm font-medium text-gray-900">
                           {donation.claimedAt
                             ? new Date(donation.claimedAt).toLocaleDateString()
-                            : "N/A"}
+                            : t("donationDetails.na")}
                         </p>
                       </div>
-                    </div>
-                    {donation.claimedByNgoId.contactPerson && (
-                      <div className="pt-2 border-t border-blue-200">
-                        <p className="text-xs text-gray-500 mb-1">
-                          Contact Person
-                        </p>
-                        <p className="text-sm font-medium text-gray-900">
-                          {donation.claimedByNgoId.contactPerson}
-                        </p>
-                      </div>
-                    )}
-                    {donation.claimedByNgoId.address && (
-                      <div className="pt-2 border-t border-blue-200">
-                        <p className="text-xs text-gray-500 mb-1">Location</p>
-                        <div className="flex items-start gap-1 text-sm text-gray-900">
-                          <MapPin size={14} className="mt-0.5 shrink-0" />
-                          <span className="line-clamp-2">
-                            {donation.claimedByNgoId.address}
-                          </span>
+                      {donation.claimedByNgoId.contactPerson && (
+                        <div>
+                          <p className="text-xs text-gray-500 mb-1">
+                            {t("donationDetails.contactPerson")}
+                          </p>
+                          <p className="text-sm font-medium text-gray-900">
+                            {donation.claimedByNgoId.contactPerson}
+                          </p>
                         </div>
-                      </div>
-                    )}
+                      )}
+                      {donation.claimedByNgoId.address && (
+                        <div>
+                          <p className="text-xs text-gray-500 mb-1">{t("donationDetails.location")}</p>
+                          <div className="flex items-start gap-1 text-sm text-gray-900">
+                            <MapPin size={14} className="mt-0.5 shrink-0" />
+                            <span className="line-clamp-2">
+                              {donation.claimedByNgoId.address}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                     {donation.rewardPointsAwarded &&
                       donation.rewardPointsAwarded > 0 && (
                         <div className="pt-2 border-t border-blue-200">
                           <div className="flex items-center gap-2 text-sm text-emerald-700 font-medium bg-emerald-50 rounded-lg p-2">
                             <span className="text-lg">🎉</span>
                             <span>
-                              You earned {donation.rewardPointsAwarded} reward
-                              points
+                              {t("donationDetails.earnedPoints").replace("{points}", donation.rewardPointsAwarded.toString())}
                             </span>
                           </div>
                         </div>
