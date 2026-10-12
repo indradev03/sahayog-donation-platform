@@ -1,329 +1,656 @@
-import {
-  Heart,
-  Gift,
-  Shield,
-  Zap,
-  Award,
-  ArrowRight,
-  Sparkles,
-  Target,
-  CheckCircle,
-  Users,
-  Clock,
-  TrendingUp,
-} from "lucide-react";
+"use client";
+
+import Image from "next/image";
+import { ArrowUpRight, Heart, CheckCircle, ChevronDown, Mail, Phone, Clock, ShieldCheck, FileText, Send } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useLanguage } from "@/app/contexts/LanguageContext";
+import { useState } from "react";
+import community from "@/app/assets/community.png";
+import foodonly from "@/app/assets/foodonly.png";
+import clothesonly from "@/app/assets/clothesonly.png";
+import essentials from "@/app/assets/essentials.png";
+
+/* ---------- Accordion primitive, shared by Privacy + Terms ---------- */
+interface LegalItem {
+  title: string;
+  body: string;
+}
+
+function LegalAccordion({ items }: { items: LegalItem[] }) {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  return (
+    <div className="mt-8 divide-y divide-gray-200 border-t border-gray-200">
+      {items.map((item, i) => {
+        const isOpen = openIndex === i;
+        return (
+          <div key={item.title}>
+            <button
+              onClick={() => setOpenIndex(isOpen ? null : i)}
+              className="flex w-full items-center justify-between gap-4 py-6 text-left"
+              aria-expanded={isOpen}
+            >
+              <span className="text-base font-semibold text-gray-950 sm:text-lg">
+                {item.title}
+              </span>
+              <ChevronDown
+                size={18}
+                className={`shrink-0 text-gray-400 transition-transform duration-300 ${
+                  isOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.25, ease: "easeInOut" }}
+                  className="overflow-hidden"
+                >
+                  <p className="pb-6 max-w-2xl text-sm leading-relaxed text-gray-600">
+                    {item.body}
+                  </p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- Privacy Policy Data ---------- */
+const getPrivacyItems = (t: any) => [
+  {
+    title: t("about.privacy.collectTitle"),
+    body: t("about.privacy.collectBody"),
+  },
+  {
+    title: t("about.privacy.useTitle"),
+    body: t("about.privacy.useBody"),
+  },
+  {
+    title: t("about.privacy.seeTitle"),
+    body: t("about.privacy.seeBody"),
+  },
+  {
+    title: t("about.privacy.controlsTitle"),
+    body: t("about.privacy.controlsBody"),
+  },
+];
+
+/* ---------- Terms & Conditions Data ---------- */
+const getTermsItems = (t: any) => [
+  {
+    title: t("about.terms.donorTitle"),
+    body: t("about.terms.donorBody"),
+  },
+  {
+    title: t("about.terms.ngoTitle"),
+    body: t("about.terms.ngoBody"),
+  },
+  {
+    title: t("about.terms.notAllowedTitle"),
+    body: t("about.terms.notAllowedBody"),
+  },
+  {
+    title: t("about.terms.wrongTitle"),
+    body: t("about.terms.wrongBody"),
+  },
+];
 
 export default function DonorAboutPage() {
+  const { t } = useLanguage();
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [sent, setSent] = useState(false);
+
+  const privacyItems = getPrivacyItems(t);
+  const termsItems = getTermsItems(t);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSent(true);
+  };
+
   return (
-    <div className="w-full space-y-8 py-8 px-2  max-w-8xl mx-auto">
-      {/* Hero Section */}
-      <div className="bg-linear-to-r from-emerald-950 to-emerald-900 rounded-4xl p-8 md:p-12 text-white shadow-xl shadow-emerald-950/5 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.15),transparent_45%)]" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-green-500/10 rounded-full blur-3xl" />
-
-        <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md text-emerald-400 text-sm font-semibold mb-6 border border-emerald-500/20">
-            <Sparkles className="w-4 h-4" />
-            <span>Donor Experience</span>
-          </div>
-          <h1 className="text-3xl md:text-5xl font-black mb-4 leading-tight tracking-tight">
-            Your Impact,{" "}
-            <span className="bg-linear-to-r from-emerald-400 via-green-400 to-emerald-400 bg-clip-text text-transparent">
-              Amplified
+    <div className="w-full">
+      {/* About Section from Landing Page */}
+      <section id="about" className="relative w-full overflow-hidden py-24 md:py-12 bg-[#fcfcfc]">
+        <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
+          {/* Top label */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="flex items-center gap-4"
+          >
+            <span className="text-[15px] font-extrabold uppercase tracking-[0.28em] text-emerald-600">
+              {t("about.label")}
             </span>
-          </h1>
-          <p className="text-lg md:text-xl text-emerald-100/80 max-w-3xl leading-relaxed font-light">
-            SewaSetu empowers donors like you to make a tangible difference
-            through transparent, technology-driven giving. Every donation you
-            make creates real change in communities.
-          </p>
-        </div>
-      </div>
+            <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
+          </motion.div>
 
-      {/* How It Works for Donors */}
-      <section className="bg-white rounded-4xl border border-slate-100 p-8 md:p-12 shadow-sm shadow-slate-100/40">
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-4 mb-6">
-            <div className="w-16 h-16 bg-linear-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
-              <Zap className="w-8 h-8 text-white" />
-            </div>
+          {/* Main editorial area */}
+          <div className="grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+            {/* LEFT — Text */}
+            <motion.div
+              initial={{ opacity: 0, x: -40 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.8 }}
+              className="relative z-10"
+            >
+              {/* Small number */}
+              <div className="mb-7 flex items-center gap-3">
+                <span className="font-mono text-xs text-emerald-600">01</span>
+                <span className="h-px w-8 bg-gray-300" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">
+                  {t("about.subtitle")}
+                </span>
+              </div>
+
+              {/* Heading */}
+              <h2 className="max-w-xl text-5xl font-black leading-[0.98] tracking-[-0.045em] text-gray-950 sm:text-6xl lg:text-[68px]">
+                {t("about.titleStart")}
+                <br />
+                <span className="bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">
+                  {t("about.titleHighlight")}
+                </span>
+              </h2>
+
+              {/* Description */}
+              <p className="mt-8 max-w-lg text-base leading-7 text-gray-600 sm:text-lg">
+                {t("about.description")}
+              </p>
+
+              {/* Small statement */}
+              <div className="mt-10 flex max-w-md items-start gap-4 border-l-2 border-emerald-500 pl-5">
+                <p className="text-sm font-medium leading-6 text-gray-700">
+                  {t("about.statement")}
+                </p>
+              </div>
+            </motion.div>
+
+            {/* RIGHT — Image */}
+            <motion.div
+              initial={{ opacity: 0, x: 50, scale: 0.97 }}
+              whileInView={{ opacity: 1, x: 0, scale: 1 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{
+                duration: 1,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="relative"
+            >
+              {/* Image frame */}
+              <div className="group relative overflow-hidden rounded-[28px]">
+                <motion.img
+                  initial={{ scale: 1.08 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    duration: 1.4,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  src={community.src}
+                  alt="Community donation through Sahayog"
+                  className="h-[420px] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] sm:h-[500px] lg:h-[560px]"
+                />
+
+                {/* Soft image overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+
+                {/* Image label */}
+                <div className="absolute left-6 top-6">
+                  <div className="rounded-full border border-white/30 bg-white/15 px-4 py-2 backdrop-blur-md">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white">
+                      {t("about.imageLabel")}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Bottom image caption */}
+                <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-6">
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.2em] text-white/70">
+                      {t("about.fromSurplus")}
+                    </p>
+                    <p className="mt-1 text-xl font-bold text-white">
+                      {t("about.toSomeone")}
+                    </p>
+                  </div>
+
+                  <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/10 backdrop-blur-md sm:flex">
+                    <ArrowUpRight
+                      size={18}
+                      className="text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Decorative line */}
+              <motion.div
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.5, duration: 1 }}
+                className="absolute -right-8 top-10 hidden h-px w-24 origin-left bg-emerald-400 lg:block"
+              />
+            </motion.div>
           </div>
-          <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">
-            How It Works
-          </h2>
-          <p className="text-slate-600 max-w-2xl mx-auto text-lg font-light">
-            Simple steps to turn your generosity into impact
-          </p>
-        </div>
 
-        <div className="grid md:grid-cols-3 gap-8">
-          <div className="group relative bg-slate-50 rounded-3xl p-8 hover:bg-emerald-50 transition-all duration-300">
-            <div className="w-12 h-12 bg-linear-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform duration-300">
-              <span className="text-white font-black text-xl">1</span>
-            </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-3">
-              List Your Donation
-            </h3>
-            <p className="text-slate-600 leading-relaxed font-light">
-              Upload photos and details of items you want to donate. Our AI
-              helps categorize and describe your items automatically.
-            </p>
-          </div>
+          {/* Vision / Mission / Impact */}
+          <div className="mt-22 border-t border-gray-200">
+            <div className="grid md:grid-cols-3">
+              {/* Vision */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="border-b border-gray-200 py-10 md:border-b-0 md:border-r md:pr-10"
+              >
+                <div className="mb-6 flex items-center justify-between">
+                  <span className="font-mono text-xs text-emerald-600">02</span>
+                  <ArrowUpRight size={17} className="text-gray-300" />
+                </div>
 
-          <div className="group relative bg-slate-50 rounded-3xl p-8 hover:bg-emerald-50 transition-all duration-300">
-            <div className="w-12 h-12 bg-linear-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform duration-300">
-              <span className="text-white font-black text-xl">2</span>
-            </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-3">
-              Get Matched
-            </h3>
-            <p className="text-slate-600 leading-relaxed font-light">
-              Verified NGOs browse and claim donations that match their needs.
-              You'll be notified when your donation is accepted.
-            </p>
-          </div>
+                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400">
+                  {t("vision.label")}
+                </p>
 
-          <div className="group relative bg-slate-50 rounded-3xl p-8 hover:bg-emerald-50 transition-all duration-300">
-            <div className="w-12 h-12 bg-linear-to-br from-emerald-600 to-emerald-700 rounded-xl flex items-center justify-center mb-6 shadow-lg group-hover:scale-110 transition-transform duration-300">
-              <span className="text-white font-black text-xl">3</span>
+                <h3 className="text-2xl font-bold tracking-tight text-gray-950">
+                  {t("vision.title")}
+                </h3>
+
+                <p className="mt-4 text-sm leading-6 text-gray-500">
+                  {t("vision.description")}
+                </p>
+              </motion.div>
+
+              {/* Values */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.15 }}
+                className="border-b border-gray-200 py-10 md:border-b-0 md:border-r md:px-10"
+              >
+                <div className="mb-6 flex items-center justify-between">
+                  <span className="font-mono text-xs text-emerald-600">03</span>
+                  <ArrowUpRight size={17} className="text-gray-300" />
+                </div>
+
+                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400">
+                  {t("values.label")}
+                </p>
+
+                <h3 className="text-2xl font-bold tracking-tight text-gray-950">
+                  {t("values.title")}
+                </h3>
+
+                <p className="mt-4 text-sm leading-6 text-gray-500">
+                  {t("values.description")}
+                </p>
+              </motion.div>
+
+              {/* Impact */}
+              <motion.div
+                className="py-10 md:pl-10"
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.3 }}
+              >
+                <div className="mb-6 flex items-center justify-between">
+                  <span className="font-mono text-xs text-emerald-600">04</span>
+                  <ArrowUpRight size={17} className="text-gray-300" />
+                </div>
+
+                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400">
+                  {t("impact.label")}
+                </p>
+
+                <h3 className="text-2xl font-bold tracking-tight text-gray-950">
+                  {t("impact.title")}
+                </h3>
+
+                <p className="mt-4 text-sm leading-6 text-gray-500">
+                  {t("impact.description")}
+                </p>
+              </motion.div>
             </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-3">
-              Track Your Impact
-            </h3>
-            <p className="text-slate-600 leading-relaxed font-light">
-              Coordinate drop-off and receive impact reports. Earn rewards and
-              see exactly how your donation helped communities.
-            </p>
           </div>
         </div>
       </section>
 
-      {/* Donor Benefits */}
-      <section className="bg-linear-to-b from-slate-50 to-white rounded-4xl p-8 md:p-12 shadow-sm shadow-slate-100/40 border border-slate-100">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">
-            Why Donate With SewaSetu?
-          </h2>
-          <p className="text-slate-600 max-w-2xl mx-auto text-lg font-light">
-            Benefits designed for modern donors
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="group relative bg-white rounded-3xl p-8 shadow-lg border border-slate-100 hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-500 transform hover:-translate-y-1">
-            <div className="absolute inset-0 bg-linear-to-br from-emerald-50/50 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="relative flex gap-5">
-              <div className="w-14 h-14 bg-linear-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300">
-                <Shield className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">
-                  Complete Transparency
-                </h3>
-                <p className="text-slate-600 leading-relaxed font-light">
-                  Track your donation from listing to delivery. See exactly
-                  which NGO received your items and how they're being used.
-                </p>
-              </div>
+      {/* What Can You Donate Section */}
+      <section id="whatToDonate" className="relative w-full overflow-hidden py-20 sm:py-20 lg:py-12">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          {/* Section Header */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="max-w-3xl mx-auto text-center"
+          >
+            <div className="flex items-center justify-center gap-3">
+              <span className="h-px w-10 bg-gradient-to-r from-transparent to-emerald-400" />
+              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-600">
+                {t("whatToDonate.label")}
+              </span>
+              <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
             </div>
-          </div>
 
-          <div className="group relative bg-white rounded-3xl p-8 shadow-lg border border-slate-100 hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-500 transform hover:-translate-y-1">
-            <div className="absolute inset-0 bg-linear-to-br from-emerald-50/50 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="relative flex gap-5">
-              <div className="w-14 h-14 bg-linear-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300">
-                <Zap className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">
-                  AI-Powered Convenience
-                </h3>
-                <p className="text-slate-600 leading-relaxed font-light">
-                  Our AI analyzes your donation photos and automatically
-                  categorizes items, saving you time and ensuring accurate
-                  listings.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="group relative bg-white rounded-3xl p-8 shadow-lg border border-slate-100 hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-500 transform hover:-translate-y-1">
-            <div className="absolute inset-0 bg-linear-to-br from-emerald-50/50 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="relative flex gap-5">
-              <div className="w-14 h-14 bg-linear-to-br from-emerald-600 to-emerald-700 rounded-2xl flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300">
-                <Award className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">
-                  Earn Rewards
-                </h3>
-                <p className="text-slate-600 leading-relaxed font-light">
-                  Accumulate Sewa Points for every successful donation and
-                  redeem them for exclusive rewards and recognition.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="group relative bg-white rounded-3xl p-8 shadow-lg border border-slate-100 hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-500 transform hover:-translate-y-1">
-            <div className="absolute inset-0 bg-linear-to-br from-emerald-50/50 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="relative flex gap-5">
-              <div className="w-14 h-14 bg-linear-to-br from-green-600 to-green-700 rounded-2xl flex items-center justify-center shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300">
-                <Heart className="w-7 h-7 text-white" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-slate-900 mb-2">
-                  Real Impact Visibility
-                </h3>
-                <p className="text-slate-600 leading-relaxed font-light">
-                  Receive impact reports and photos showing how your donations
-                  are making a difference in real communities.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Your Impact Stats */}
-      <section className="bg-white rounded-4xl border border-slate-100 p-8 md:p-12 shadow-sm shadow-slate-100/40 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-green-500/10 rounded-full blur-3xl" />
-
-        <div className="relative">
-          <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-100 text-emerald-700 text-sm font-semibold mb-6">
-              <Target className="w-4 h-4" />
-              <span>Donor Community Impact</span>
-            </div>
-            <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">
-              Together We're Making a Difference
+            <h2 className="mt-6 text-3xl font-black leading-[1.05] tracking-[-0.04em] text-gray-950 sm:text-2xl lg:text-2xl">
+              {t("whatToDonate.titleStart")}
+              <span className="block mt-2 bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">
+                {t("whatToDonate.titleHighlight")}
+              </span>
             </h2>
-            <p className="text-slate-600 max-w-2xl mx-auto text-lg font-light">
-              Join thousands of donors who have transformed their surplus into
-              meaningful community support
+
+            <p className="mt-6 mx-auto max-w-2xl text-base leading-7 text-gray-600 sm:text-lg">
+              {t("whatToDonate.description")}
             </p>
+          </motion.div>
+
+          {/* Donation Categories */}
+          <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:mt-24">
+            {[
+              {
+                image: foodonly,
+                title: t("whatToDonate.food"),
+                number: "01",
+                shortDesc: t("whatToDonate.foodDesc"),
+                longDesc: t("whatToDonate.foodLong"),
+                color: "from-orange-500 to-amber-400",
+                accent: "text-orange-600",
+              },
+              {
+                image: clothesonly,
+                title: t("whatToDonate.clothing"),
+                number: "02",
+                shortDesc: t("whatToDonate.clothingDesc"),
+                longDesc: t("whatToDonate.clothingLong"),
+                color: "from-emerald-500 to-green-400",
+                accent: "text-emerald-600",
+              },
+              {
+                image: essentials,
+                title: t("whatToDonate.essentials"),
+                number: "03",
+                shortDesc: t("whatToDonate.essentialsDesc"),
+                longDesc: t("whatToDonate.essentialsLong"),
+                color: "from-blue-500 to-cyan-400",
+                accent: "text-blue-600",
+              },
+            ].map((category, i) => (
+              <motion.div
+                key={category.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.6,
+                  delay: i * 0.1,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="group relative"
+              >
+                <motion.div
+                  whileHover={{ scale: 1.02 }}
+                  transition={{ duration: 0.4 }}
+                  className="relative overflow-hidden rounded-2xl shadow-lg"
+                >
+                  <img
+                    src={category.image.src}
+                    alt={`${category.title} donation`}
+                    className="h-[350px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                  />
+
+                  {/* Gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+
+                  {/* Number badge - top corner */}
+                  <div className="absolute top-4 left-4 sm:top-6 sm:left-6">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 backdrop-blur-sm shadow-lg">
+                      <span className="text-sm font-black text-gray-900">
+                        {category.number}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Content overlay */}
+                  <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6">
+                    <div className="mb-3">
+                      <h3 className="text-2xl sm:text-2xl font-black text-white tracking-tight leading-tight">
+                        {category.title}
+                      </h3>
+                    </div>
+
+                    <div className="mb-3">
+                      <p className="text-sm sm:text-base font-semibold text-white/95 leading-snug">
+                        {category.shortDesc}
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
+                        {category.longDesc}
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            ))}
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-            <div className="text-center p-6 bg-slate-50 rounded-3xl">
-              <div className="text-4xl md:text-5xl font-black bg-linear-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent mb-2">
-                200K+
-              </div>
-              <div className="text-slate-600 font-medium text-sm">
-                Donations Processed
-              </div>
-            </div>
-            <div className="text-center p-6 bg-slate-50 rounded-3xl">
-              <div className="text-4xl md:text-5xl font-black bg-linear-to-r from-green-600 to-emerald-500 bg-clip-text text-transparent mb-2">
-                15K+
-              </div>
-              <div className="text-slate-600 font-medium text-sm">
-                Active Donors
-              </div>
-            </div>
-            <div className="text-center p-6 bg-slate-50 rounded-3xl">
-              <div className="text-4xl md:text-5xl font-black bg-linear-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent mb-2">
-                98%
-              </div>
-              <div className="text-slate-600 font-medium text-sm">
-                Satisfaction Rate
-              </div>
-            </div>
-            <div className="text-center p-6 bg-slate-50 rounded-3xl">
-              <div className="text-4xl md:text-5xl font-black bg-linear-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-2">
-                50K+
-              </div>
-              <div className="text-slate-600 font-medium text-sm">
-                Families Helped
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* Safety & Trust */}
-      <section className="bg-linear-to-br from-emerald-50 to-green-50 rounded-4xl p-8 md:p-12 border border-emerald-100">
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 mb-6">
-            <div className="w-16 h-16 bg-linear-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg">
-              <Shield className="w-8 h-8 text-white" />
+      {/* Policies and Support Main Heading */}
+      <section className="relative w-full overflow-hidden py-16 bg-white">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="max-w-3xl mx-auto text-center"
+          >
+            <div className="flex items-center justify-center gap-3">
+              <span className="h-px w-10 bg-gradient-to-r from-transparent to-emerald-400" />
+              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-600">
+                {t("about.policiesSupport.label")}
+              </span>
+              <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
             </div>
-          </div>
-          <h2 className="text-3xl md:text-4xl font-black text-slate-900 mb-4">
-            Your Safety Matters
-          </h2>
-          <p className="text-slate-600 max-w-2xl mx-auto text-lg font-light">
-            We've built robust safeguards to protect you throughout the donation
-            process
-          </p>
-        </div>
 
-        <div className="grid md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-            <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mb-4">
-              <CheckCircle className="w-6 h-6 text-emerald-600" />
-            </div>
-            <h3 className="text-lg font-bold text-slate-900 mb-2">
-              Verified NGOs Only
-            </h3>
-            <p className="text-slate-600 font-light text-sm">
-              Every NGO on our platform undergoes rigorous verification to
-              ensure legitimacy and proper use of donations.
+            <p className="mt-6 mx-auto max-w-2xl text-base leading-7 text-gray-600 sm:text-lg">
+              {t("about.policiesSupport.description")}
             </p>
-          </div>
-
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-            <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mb-4">
-              <Users className="w-6 h-6 text-emerald-600" />
-            </div>
-            <h3 className="text-lg font-bold text-slate-900 mb-2">
-              Secure Coordination
-            </h3>
-            <p className="text-slate-600 font-light text-sm">
-              Our in-app messaging system keeps your contact information private
-              while enabling smooth logistics coordination.
-            </p>
-          </div>
-
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-            <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mb-4">
-              <Clock className="w-6 h-6 text-emerald-600" />
-            </div>
-            <h3 className="text-lg font-bold text-slate-900 mb-2">
-              Real-Time Tracking
-            </h3>
-            <p className="text-slate-600 font-light text-sm">
-              Monitor your donation status at every step, from listing to
-              delivery, with complete transparency.
-            </p>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="bg-linear-to-br from-emerald-600 via-emerald-700 to-emerald-800 rounded-4xl p-8 md:p-16 text-white shadow-xl overflow-hidden relative">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.1),transparent_50%)]" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full blur-3xl" />
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-400/20 rounded-full blur-3xl" />
+      {/* Privacy Policy Section - New Accordion Design */}
+      <section id="privacy" className="relative w-full overflow-hidden py-24 md:py-16 bg-[#fcfcfc]">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="mb-12"
+          >
+            <div className="flex items-center gap-2 text-emerald-600 mb-4">
 
-        <div className="relative text-center">
-          <div className="w-20 h-20 bg-white/20 backdrop-blur-xl rounded-full flex items-center justify-center mx-auto mb-8 shadow-2xl">
-            <Heart className="w-10 h-10 text-white animate-pulse" />
-          </div>
-          <h2 className="text-3xl md:text-5xl font-black mb-6 leading-tight">
-            Ready to Make an Impact?
-          </h2>
-          <p className="text-lg text-emerald-100 mb-10 max-w-2xl mx-auto leading-relaxed font-light">
-            Your surplus items can transform lives. Start your donation journey
-            today and see the difference you can make.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-white text-emerald-700 font-bold rounded-full hover:bg-emerald-50 transition-all duration-300 transform hover:scale-105 shadow-xl hover:shadow-2xl">
-              Create Your First Donation
-              <ArrowRight className="w-5 h-5" />
-            </button>
+              <span className="text-base font-extrabold uppercase tracking-wider">{t("about.privacy.label")}</span>
+            </div>
+            <h2 className="text-xl font-bold tracking-tight text-gray-650 sm:text-xl">
+              {t("about.privacy.title")}
+            </h2>
+            <p className="mt-3 max-w-2xl text-gray-600 text-sm">
+              {t("about.privacy.description")}
+            </p>
+          </motion.div>
+
+          <LegalAccordion items={privacyItems} />
+        </div>
+      </section>
+
+      {/* Divider Line */}
+      <div className="w-full border-t border-gray-200"></div>
+
+      {/* Terms & Conditions Section - New Accordion Design */}
+      <section id="terms" className="relative w-full overflow-hidden py-24 md:py-16 bg-white">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="mb-12"
+          >
+            <div className="flex items-center gap-2 text-emerald-600 mb-4">
+
+              <span className="text-base font-extrabold uppercase tracking-wider">{t("about.terms.label")}</span>
+            </div>
+            <h2 className="text-xl font-bold tracking-tight text-gray-950 sm:text-xl">
+              {t("about.terms.title")}
+            </h2>
+            <p className="mt-3 max-w-2xl text-gray-600 text-sm">
+              {t("about.terms.description")}
+            </p>
+          </motion.div>
+
+          <LegalAccordion items={termsItems} />
+        </div>
+      </section>
+
+      {/* Divider Line */}
+      <div className="w-full border-t border-gray-200"></div>
+
+      {/* Contact Support Section - New Form Design */}
+      <section id="support" className="relative w-full overflow-hidden py-24 md:py-16 bg-[#fcfcfc]">
+        <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="mb-12"
+          >
+            <div className="flex items-center gap-2 text-emerald-600 mb-4">
+
+              <span className="text-base font-extrabold uppercase tracking-wider">{t("about.support.label")}</span>
+            </div>
+            <h2 className="text-xl font-bold tracking-tight text-gray-950 sm:text-xl">
+              {t("about.support.title")}
+            </h2>
+            <p className="mt-3 max-w-2xl text-gray-600 text-sm">
+              {t("about.support.description")}
+            </p>
+          </motion.div>
+
+          <div className="grid gap-12 md:grid-cols-[1.4fr_1fr]">
+            <motion.form
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              onSubmit={handleSubmit}
+              className="space-y-5"
+            >
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700">{t("about.support.formName")}</label>
+                <input
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                  placeholder={t("about.support.formNamePlaceholder")}
+                />
+              </div>
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700">{t("about.support.formEmail")}</label>
+                <input
+                  required
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                  placeholder={t("about.support.formEmailPlaceholder")}
+                />
+              </div>
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700">{t("about.support.formMessage")}</label>
+                <textarea
+                  required
+                  rows={5}
+                  value={form.message}
+                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all resize-none"
+                  placeholder={t("about.support.formMessagePlaceholder")}
+                />
+              </div>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-emerald-700 shadow-lg shadow-emerald-500/20"
+              >
+                <Send size={16} />
+                {sent ? t("about.support.formSent") : t("about.support.formSubmit")}
+              </button>
+              {sent && (
+                <p className="text-sm text-emerald-600 font-medium">
+                  {t("about.support.formSuccess", { email: form.email })}
+                </p>
+              )}
+            </motion.form>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="space-y-8 border-t border-gray-200 pt-8 md:border-l md:border-t-0 md:pl-12 md:pt-0"
+            >
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0">
+                  <Mail size={20} className="text-emerald-600" />
+                </div>
+                <div>
+                  <p className="text-base font-semibold text-gray-950">{t("about.support.contactEmail")}</p>
+                  <p className="text-sm text-gray-600 mt-1">{t("about.support.emailValue")}</p>
+                  <p className="text-xs text-gray-400 mt-1">{t("about.support.emailResponse")}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center shrink-0">
+                  <Phone size={20} className="text-green-600" />
+                </div>
+                <div>
+                  <p className="text-base font-semibold text-gray-950">{t("about.support.contactPhone")}</p>
+                  <p className="text-sm text-gray-600 mt-1">{t("about.support.phoneValue")}</p>
+                  <p className="text-xs text-gray-400 mt-1">{t("about.support.phoneUrgent")}</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-4">
+                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center shrink-0">
+                  <Clock size={20} className="text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-base font-semibold text-gray-950">{t("about.support.contactHours")}</p>
+                  <p className="text-sm text-gray-600 mt-1">{t("about.support.hoursValue")}</p>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
