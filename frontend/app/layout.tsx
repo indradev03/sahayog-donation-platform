@@ -10,8 +10,16 @@ import LanguageWrapper from "./components/LanguageWrapper";
 export const metadata: Metadata = {
   title: "Sahayog",
   description: "Donation Platform",
+  manifest: "/manifest.json",
+  themeColor: "#10b981",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Sahayog",
+  },
   icons: {
-    icon: "icon.png",
+    icon: "/smalllogo.png",
+    apple: "/smalllogo.png",
   },
 };
 
