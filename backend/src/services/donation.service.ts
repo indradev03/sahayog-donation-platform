@@ -2,6 +2,7 @@ import { DonationRepository } from "../repositories/donation.repository";
 import { DonorRepository } from "../repositories/donor.repository";
 import { RewardHistoryRepository } from "../repositories/rewardHistory.repository";
 import { NGORepository } from "../repositories/ngo.repository";
+import { NotificationRepository } from "../repositories/notification.repository";
 import { CreateDonationType, UpdateDonationType } from "../dtos/donation.dto";
 import mongoose from "mongoose";
 import Donation from "../models/donation.model";
@@ -134,6 +135,34 @@ export class DonationService {
       adminRejectionReason,
     );
 
+    // Create notification when donation is approved or rejected
+    if (adminStatus === "Approved") {
+      try {
+        const donorId = (donation.donorId as any)._id?.toString() || donation.donorId.toString();
+        await NotificationRepository.create({
+          donorId: donorId,
+          donationId: donation._id.toString(),
+          type: "Approved",
+          title: `${donation.quantity} ${donation.unit} ${donation.title}`,
+        });
+      } catch (error) {
+        console.error("Failed to create approval notification:", error);
+      }
+    } else if (adminStatus === "Rejected") {
+      try {
+        const donorId = (donation.donorId as any)._id?.toString() || donation.donorId.toString();
+        await NotificationRepository.create({
+          donorId: donorId,
+          donationId: donation._id.toString(),
+          type: "Rejected",
+          title: `${donation.quantity} ${donation.unit} ${donation.title}`,
+          rejectionReason: adminRejectionReason,
+        });
+      } catch (error) {
+        console.error("Failed to create rejection notification:", error);
+      }
+    }
+
     return updated;
   }
 
@@ -251,6 +280,26 @@ export class DonationService {
         .populate("claimedByNgoId", "organizationName email contactPerson profileImage address");
 
       console.log("Successfully claimed donation, points awarded:", pointsAwarded);
+
+      // Create notification when donation is claimed (with NGO name and reward points)
+      if (updated && updated.claimedByNgoId) {
+        try {
+          const ngo = await NGORepository.findById(ngoId);
+          const donorId = (donation.donorId as any)._id?.toString() || donation.donorId.toString();
+          await NotificationRepository.create({
+            donorId: donorId,
+            donationId: donation._id.toString(),
+            ngoId: ngoId,
+            type: "Claimed",
+            title: `${donation.quantity} ${donation.unit} ${donation.title}`,
+            ngoName: ngo?.organizationName || "Unknown NGO",
+            rewardPoints: pointsAwarded ? rewardPoints : 0,
+          });
+        } catch (error) {
+          console.error("Failed to create claim notification:", error);
+        }
+      }
+
       return updated;
     } catch (error) {
       console.error("Failed to claim donation:", error);
@@ -274,6 +323,25 @@ export class DonationService {
     }
 
     const updated = await DonationRepository.markPickedUp(id);
+
+    // Create notification when donation is picked up
+    if (updated && donation.claimedByNgoId) {
+      try {
+        const ngo = await NGORepository.findById(ngoId);
+        const donorId = (donation.donorId as any)._id?.toString() || donation.donorId.toString();
+        await NotificationRepository.create({
+          donorId: donorId,
+          donationId: donation._id.toString(),
+          ngoId: ngoId,
+          type: "PickedUp",
+          title: `${donation.quantity} ${donation.unit} ${donation.title}`,
+          ngoName: ngo?.organizationName || "Unknown NGO",
+        });
+      } catch (error) {
+        console.error("Failed to create pickup notification:", error);
+      }
+    }
+
     return updated;
   }
 
@@ -334,6 +402,25 @@ export class DonationService {
       id,
       donation.rewardPointsAwarded || 0,
     );
+
+    // Create notification when donation is completed
+    if (updated && donation.claimedByNgoId) {
+      try {
+        const ngo = await NGORepository.findById(ngoId);
+        const donorId = (donation.donorId as any)._id?.toString() || donation.donorId.toString();
+        await NotificationRepository.create({
+          donorId: donorId,
+          donationId: donation._id.toString(),
+          ngoId: ngoId,
+          type: "Completed",
+          title: `${donation.quantity} ${donation.unit} ${donation.title}`,
+          ngoName: ngo?.organizationName || "Unknown NGO",
+        });
+      } catch (error) {
+        console.error("Failed to create completion notification:", error);
+      }
+    }
+
     return updated;
   }
 
