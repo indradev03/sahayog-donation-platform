@@ -12,10 +12,13 @@ import {
   ChevronRight,
   ShieldCheck,
   Phone,
+  CheckCircle2,
 } from "lucide-react";
 import { Donation } from "@/app/lib/api/donation.api";
 import StatusBadge from "@/app/components/ui/StatusBadge";
 import Button from "@/app/components/ui/button";
+import { useLanguage } from "@/app/contexts/LanguageContext";
+import { convertToNepaliNumerals } from "@/app/lib/utils/numberConverter";
 
 interface DonationDetailsModalProps {
   open: boolean;
@@ -32,7 +35,23 @@ export default function DonationDetailsModal({
   onClaim,
   claimingId,
 }: DonationDetailsModalProps) {
+  const { t, language } = useLanguage();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  const getCategoryColor = (category: string) => {
+    const colors: Record<string, string> = {
+      Food: "bg-orange-50 text-orange-700 border-orange-200",
+      Clothes: "bg-blue-50 text-blue-700 border-blue-200",
+      Others: "bg-purple-50 text-purple-700 border-purple-200",
+    };
+    return colors[category] || "bg-slate-100 text-slate-600 border-slate-200";
+  };
+
+  const getCategoryTranslation = (category: string) => {
+    return category === "Food" ? t("category.food") :
+           category === "Clothes" ? t("category.clothes") :
+           t("category.others");
+  };
 
   if (!open || !donation) return null;
 
@@ -60,11 +79,11 @@ export default function DonationDetailsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 overflow-y-auto py-8">
-      <div className="w-full max-w-4xl rounded-4xl bg-white shadow-xl overflow-hidden">
+      <div className="w-full max-w-4xl rounded-2xl bg-white shadow-xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h2 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
-            Donation Details
+          <h2 className="text-2xl font-semibold tracking-tight text-emerald-600 font-serif">
+            {t("ngoDonations.modal.title")}
           </h2>
           <button
             onClick={onClose}
@@ -77,7 +96,7 @@ export default function DonationDetailsModal({
         <div className="p-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Left Column - Images */}
-            <div>
+            <div className="flex flex-col">
               {hasPhotos ? (
                 <div className="relative">
                   <div className="aspect-square rounded-2xl overflow-hidden bg-gray-100">
@@ -133,6 +152,30 @@ export default function DonationDetailsModal({
                   <Package className="w-16 h-16 text-gray-400" />
                 </div>
               )}
+
+              {/* Claim Button */}
+              <div className="mt-4">
+                <Button
+                  onClick={handleClaim}
+                  disabled={
+                    claimingId === donation._id ||
+                    donation.status !== "Available"
+                  }
+                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2"
+                >
+                  {claimingId === donation._id ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      {t("ngoDonations.modal.claiming")}
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 size={16} />
+                      {t("ngoDonations.modal.claim")}
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
 
             {/* Right Column - Details */}
@@ -140,7 +183,7 @@ export default function DonationDetailsModal({
               {/* Donation Information */}
               <div>
                 <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                  Donation Information
+                  {t("ngoDonations.modal.information")}
                 </h4>
                 <div className="space-y-3">
                   <div className="flex items-start justify-between">
@@ -150,8 +193,8 @@ export default function DonationDetailsModal({
                       </h2>
                       <div className="flex items-center gap-2 mt-2">
                         <StatusBadge status={donation.status} />
-                        <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">
-                          {donation.category}
+                        <span className={`text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md border ${getCategoryColor(donation.category)}`}>
+                          {getCategoryTranslation(donation.category)}
                         </span>
                       </div>
                     </div>
@@ -165,7 +208,7 @@ export default function DonationDetailsModal({
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <Package size={16} className="text-gray-400" />
                       <span>
-                        {donation.quantity} {donation.unit}
+                        {convertToNepaliNumerals(donation.quantity, language === "ne")} {donation.unit}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -186,7 +229,7 @@ export default function DonationDetailsModal({
                   {donation.adminRejectionReason && (
                     <div className="bg-red-50 border border-red-100 rounded-xl p-3">
                       <p className="text-xs font-semibold text-red-700 mb-1">
-                        Rejection Reason
+                        {t("ngoDonations.modal.rejectionReason")}
                       </p>
                       <p className="text-sm text-red-600">
                         {donation.adminRejectionReason}
@@ -199,7 +242,7 @@ export default function DonationDetailsModal({
               {/* Donor Information */}
               <div>
                 <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                  Donor Information
+                  {t("ngoDonations.modal.donorInfo")}
                 </h4>
                 <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl space-y-3">
                   <div className="flex items-center gap-4">
@@ -248,25 +291,9 @@ export default function DonationDetailsModal({
                 <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 mt-3">
                   <ShieldCheck className="w-4 h-4 text-blue-600" />
                   <p className="text-xs text-blue-700 font-medium">
-                    Handled by Admin
+                    {t("ngoDonations.modal.handledByAdmin")}
                   </p>
                 </div>
-              </div>
-
-              {/* Action Button */}
-              <div className="pt-4 border-t border-gray-200">
-                <Button
-                  onClick={handleClaim}
-                  disabled={
-                    claimingId === donation._id ||
-                    donation.status !== "Available"
-                  }
-                  className="w-full bg-linear-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white py-3 rounded-2xl text-sm font-medium shadow-md hover:shadow-lg transition-all duration-300"
-                >
-                  {claimingId === donation._id
-                    ? "Claiming..."
-                    : "Claim This Donation"}
-                </Button>
               </div>
             </div>
           </div>
