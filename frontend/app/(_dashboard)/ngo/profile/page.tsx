@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { NGO, getNgoProfileApi } from "@/app/lib/api/ngo.api";
 import {
   updateNgoProfileAction,
@@ -8,6 +9,7 @@ import {
 } from "@/app/lib/actions/ngo.actions";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { useLanguage } from "@/app/contexts/LanguageContext";
 
 import {
   Building2,
@@ -27,6 +29,8 @@ import {
 import Button from "@/app/components/ui/button";
 
 export default function NGOProfilePage() {
+  const searchParams = useSearchParams();
+  const { language, t } = useLanguage();
   const [user, setUser] = useState<NGO | null>(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -66,12 +70,22 @@ export default function NGOProfilePage() {
         setImpactDescription(d.impactDescription || "");
         setAddress(d.address || "");
       } catch (err) {
-        toast.error("Failed to load profile data.");
+        toast.error(t("profile.error.loadFailed"));
       } finally {
         setLoading(false);
       }
     })();
   }, []);
+
+  // Check for password tab in URL and open modal
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab === 'password') {
+      setShowPasswordModal(true);
+    } else if (tab === 'edit') {
+      setIsEditing(true);
+    }
+  }, [searchParams]);
 
   const image =
     preview ||
@@ -98,16 +112,16 @@ export default function NGOProfilePage() {
         setIsEditing(false);
         setFile(null);
         setPreview(null);
-        toast.success("Profile updated successfully!");
+        toast.success(t("profile.success.updated"));
         window.dispatchEvent(new Event("profile-updated"));
       } else {
         const errorMsg = res.errors
           ? Object.values(res.errors)[0]
-          : "Failed to update profile.";
+          : t("profile.error.updateFailed");
         toast.error(errorMsg);
       }
     } catch (error) {
-      toast.error("An unexpected error occurred.");
+      toast.error(t("profile.error.unexpected"));
     } finally {
       setIsSaving(false);
     }
@@ -142,18 +156,18 @@ export default function NGOProfilePage() {
       });
 
       if (res.success) {
-        toast.success("Password changed successfully!");
+        toast.success(t("profile.success.passwordChanged"));
         setShowPasswordModal(false);
         resetPasswordForm();
       } else {
         setPasswordErrors(res.errors || {});
         const errorMsg = res.errors
           ? Object.values(res.errors)[0]
-          : "Failed to change password.";
+          : t("profile.error.passwordFailed");
         toast.error(errorMsg);
       }
     } catch (error) {
-      toast.error("An unexpected error occurred.");
+      toast.error(t("profile.error.unexpected"));
     } finally {
       setIsChangingPassword(false);
     }
@@ -162,7 +176,7 @@ export default function NGOProfilePage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-green-700">
-        <div className="animate-pulse font-medium">Loading profile...</div>
+        <div className="animate-pulse font-medium">{t("profile.loading")}</div>
       </div>
     );
   }
@@ -178,18 +192,21 @@ export default function NGOProfilePage() {
       <div className="max-w-8xl mx-auto">
         {/* HEADER */}
         <div className="mb-10">
-          <h1 className="text-4xl font-semibold tracking-tight text-emerald-600 font-serif">
-            Profile Settings
+          <h1 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
+            {t("profile.title")}
           </h1>
+                  <p className="text-sm text-gray-500 mt-2">
+            {t("profile.description")}
+          </p>
         </div>
 
         {/* MAIN GRID */}
         <div className="grid md:grid-cols-3 gap-8 items-start">
           {/* LEFT PROFILE CARD */}
           <div className="space-y-6">
-            <div className="bg-white border border-gray-100 rounded-[2.5rem] p-8 shadow-[0_8px_32px_0_rgba(0,0,0,0.04)] flex flex-col items-center text-center">
+            <div className="bg-white border border-gray-100 rounded-2xl p-8 shadow-[0_8px_32px_0_rgba(0,0,0,0.04)] flex flex-col items-center text-center">
               <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-6">
-                NGO Profile
+                {t("profile.ngoProfile")}
               </p>
 
               {/* AVATAR CONTAINER */}
@@ -221,7 +238,7 @@ export default function NGOProfilePage() {
 
               {/* NAME & EMAIL */}
               <h2 className="text-2xl font-medium text-gray-900 font-serif">
-                {user?.organizationName || "Anonymous NGO"}
+                {user?.organizationName || t("profile.anonymousNgo")}
               </h2>
               <p className="text-sm text-gray-500/90 mt-1.5">{user?.email}</p>
 
@@ -231,7 +248,7 @@ export default function NGOProfilePage() {
                   size={6}
                   className={`fill-green-500 stroke-green-500 ${user?.isVerified ? "" : "animate-pulse"}`}
                 />
-                {user?.isVerified ? "Verified NGO" : "Pending Verification"}
+                {user?.isVerified ? t("profile.verifiedNgo") : t("profile.pendingVerification")}
               </span>
 
               {/* DYNAMIC EDIT / CANCEL BUTTON */}
@@ -244,7 +261,7 @@ export default function NGOProfilePage() {
                     !isEditing ? "bg-green-500 hover:bg-green-400" : ""
                   }`}
                 >
-                  {isEditing ? "Cancel Editing" : "Edit Profile"}
+                  {isEditing ? t("profile.cancelEditing") : t("profile.editProfile")}
                 </Button>
               </div>
 
@@ -253,11 +270,11 @@ export default function NGOProfilePage() {
                 <Button
                   onClick={() => setShowPasswordModal(true)}
                   disabled={isSaving}
-                  variant="orange"
+                  variant="secondary_outline"
                   className="rounded-2xl! flex items-center justify-center gap-2"
                 >
                   <Lock size={16} />
-                  Change Password
+                  {t("profile.changePassword")}
                 </Button>
               </div>
             </div>
@@ -265,10 +282,10 @@ export default function NGOProfilePage() {
             {/* LOWER STATS BADGE */}
             <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center justify-between shadow-sm">
               <span className="text-sm text-gray-600 font-medium">
-                Account Status
+                {t("profile.accountStatus")}
               </span>
               <span className="text-xs bg-green-500/10 text-green-800 px-3 py-1 rounded-full font-semibold flex items-center gap-1">
-                Active
+                {t("profile.active")}
               </span>
             </div>
           </div>
@@ -279,7 +296,7 @@ export default function NGOProfilePage() {
               <div>
                 <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-100">
                   <h3 className="text-xl font-semibold text-green-600 font-serif">
-                    Organization Information
+                    {t("profile.organizationInfo")}
                   </h3>
                 </div>
 
@@ -294,7 +311,7 @@ export default function NGOProfilePage() {
                         </div>
                         <div>
                           <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                            Organization Name
+                            {t("profile.organizationName")}
                           </span>
                           <span className="text-base font-medium text-gray-900">
                             {organizationName || "—"}
@@ -309,7 +326,7 @@ export default function NGOProfilePage() {
                         </div>
                         <div>
                           <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                            Contact Person
+                            {t("profile.contactPerson")}
                           </span>
                           <span className="text-base font-medium text-gray-900">
                             {contactPerson || "—"}
@@ -324,7 +341,7 @@ export default function NGOProfilePage() {
                         </div>
                         <div>
                           <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                            Registration Number
+                            {t("profile.registrationNumber")}
                           </span>
                           <span className="text-base font-medium text-gray-800 tracking-wide">
                             {user?.registrationNumber || "—"}
@@ -339,7 +356,7 @@ export default function NGOProfilePage() {
                         </div>
                         <div>
                           <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                            Year Established
+                            {t("profile.yearEstablished")}
                           </span>
                           <span className="text-base font-medium text-gray-800">
                             {user?.yearEstablished || "—"}
@@ -354,7 +371,7 @@ export default function NGOProfilePage() {
                         </div>
                         <div>
                           <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                            Address
+                            {t("profile.address")}
                           </span>
                           <span className="text-base font-medium text-gray-800">
                             {address || "—"}
@@ -371,11 +388,11 @@ export default function NGOProfilePage() {
                             <FileText size={18} />
                           </div>
                           <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                            Impact Description
+                            {t("profile.impactDescription")}
                           </span>
                         </div>
                         <p className="text-sm text-gray-700 leading-relaxed pl-14">
-                          {impactDescription || "No description provided."}
+                          {impactDescription || t("profile.noDescription")}
                         </p>
                       </div>
                     </div>
@@ -389,7 +406,7 @@ export default function NGOProfilePage() {
                           </div>
                           <div>
                             <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                              Email Address
+                              {t("profile.emailAddress")}
                             </span>
                             <span className="text-sm md:text-base font-medium text-gray-900">
                               {user?.email || "—"}
@@ -406,7 +423,7 @@ export default function NGOProfilePage() {
                           <FileText size={18} />
                         </div>
                         <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                          Documents
+                          {t("profile.documents")}
                         </span>
                       </div>
                       <div className="pl-14 grid sm:grid-cols-2 gap-4">
@@ -418,19 +435,19 @@ export default function NGOProfilePage() {
                             </div>
                             {user?.registrationDocPath ? (
                               <span className="text-xs bg-green-100 text-green-700 px-2.5 py-1 rounded-full font-medium">
-                                Uploaded
+                                {t("profile.uploaded")}
                               </span>
                             ) : (
                               <span className="text-xs bg-gray-100 text-gray-500 px-2.5 py-1 rounded-full font-medium">
-                                Pending
+                                {t("profile.pending")}
                               </span>
                             )}
                           </div>
                           <h4 className="text-sm font-semibold text-gray-900 mb-1">
-                            Registration Document
+                            {t("profile.registrationDoc")}
                           </h4>
                           <p className="text-xs text-gray-500 mb-4">
-                            Official registration certificate
+                            {t("profile.registrationDocDesc")}
                           </p>
                           {user?.registrationDocPath ? (
                             <div className="flex gap-2">
@@ -441,13 +458,13 @@ export default function NGOProfilePage() {
                                 className="flex-1 text-center text-sm bg-green-500 hover:bg-green-600 text-white py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
                               >
                                 <Eye size={14} />
-                                View
+                                {t("profile.view")}
                               </a>
                             </div>
                           ) : (
                             <div className="text-center py-2.5 bg-gray-50 rounded-xl">
                               <span className="text-xs text-gray-400">
-                                Document not uploaded
+                                {t("profile.documentNotUploaded")}
                               </span>
                             </div>
                           )}
@@ -461,19 +478,19 @@ export default function NGOProfilePage() {
                             </div>
                             {user?.panCardPath ? (
                               <span className="text-xs bg-green-100 text-green-700 px-2.5 py-1 rounded-full font-medium">
-                                Uploaded
+                                {t("profile.uploaded")}
                               </span>
                             ) : (
                               <span className="text-xs bg-gray-100 text-gray-500 px-2.5 py-1 rounded-full font-medium">
-                                Pending
+                                {t("profile.pending")}
                               </span>
                             )}
                           </div>
                           <h4 className="text-sm font-semibold text-gray-900 mb-1">
-                            PAN Card
+                            {t("profile.panCard")}
                           </h4>
                           <p className="text-xs text-gray-500 mb-4">
-                            Permanent Account Number card
+                            {t("profile.panCardDesc")}
                           </p>
                           {user?.panCardPath ? (
                             <div className="flex gap-2">
@@ -484,13 +501,13 @@ export default function NGOProfilePage() {
                                 className="flex-1 text-center text-sm bg-green-500 hover:bg-green-600 text-white py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
                               >
                                 <Eye size={14} />
-                                View
+                                {t("profile.view")}
                               </a>
                             </div>
                           ) : (
                             <div className="text-center py-2.5 bg-gray-50 rounded-xl">
                               <span className="text-xs text-gray-400">
-                                Document not uploaded
+                                {t("profile.documentNotUploaded")}
                               </span>
                             </div>
                           )}
@@ -508,7 +525,7 @@ export default function NGOProfilePage() {
                     {/* ORGANIZATION NAME */}
                     <div>
                       <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-                        Organization Name
+                        {t("profile.organizationName")}
                       </label>
                       <div className="relative flex items-center">
                         <div className="absolute left-4 text-gray-400 flex items-center justify-center">
@@ -519,7 +536,7 @@ export default function NGOProfilePage() {
                           className="w-full bg-white border border-gray-200 text-gray-800 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-green-500 focus:ring-4 focus:ring-green-500/10 focus:outline-none transition duration-200"
                           value={organizationName}
                           onChange={(e) => setOrganizationName(e.target.value)}
-                          placeholder="Enter organization name"
+                          placeholder={t("profile.organizationNamePlaceholder")}
                         />
                       </div>
                     </div>
@@ -527,7 +544,7 @@ export default function NGOProfilePage() {
                     {/* CONTACT PERSON */}
                     <div>
                       <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-                        Contact Person
+                        {t("profile.contactPerson")}
                       </label>
                       <div className="relative flex items-center">
                         <div className="absolute left-4 text-gray-400 flex items-center justify-center">
@@ -538,7 +555,7 @@ export default function NGOProfilePage() {
                           className="w-full bg-white border border-gray-200 text-gray-800 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-green-500 focus:ring-4 focus:ring-green-500/10 focus:outline-none transition duration-200"
                           value={contactPerson}
                           onChange={(e) => setContactPerson(e.target.value)}
-                          placeholder="Contact person name"
+                          placeholder={t("profile.contactPersonPlaceholder")}
                         />
                       </div>
                     </div>
@@ -546,7 +563,7 @@ export default function NGOProfilePage() {
                     {/* REGISTRATION NUMBER (LOCKED) */}
                     <div>
                       <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-                        Registration Number (Locked)
+                        {t("profile.registrationNumberLocked")}
                       </label>
                       <div className="relative flex items-center">
                         <div className="absolute left-4 text-gray-400 flex items-center justify-center">
@@ -564,7 +581,7 @@ export default function NGOProfilePage() {
                     {/* YEAR ESTABLISHED (LOCKED) */}
                     <div>
                       <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-                        Year Established (Locked)
+                        {t("profile.yearEstablished")} ({t("profile.locked")})
                       </label>
                       <div className="relative flex items-center">
                         <div className="absolute left-4 text-gray-400 flex items-center justify-center">
@@ -582,7 +599,7 @@ export default function NGOProfilePage() {
                     {/* ADDRESS */}
                     <div className="sm:col-span-2">
                       <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-                        Address
+                        {t("profile.address")}
                       </label>
                       <div className="relative flex items-center">
                         <div className="absolute left-4 text-gray-400 flex items-center justify-center">
@@ -593,7 +610,7 @@ export default function NGOProfilePage() {
                           className="w-full bg-white border border-gray-200 text-gray-800 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-green-500 focus:ring-4 focus:ring-green-500/10 focus:outline-none transition duration-200"
                           value={address}
                           onChange={(e) => setAddress(e.target.value)}
-                          placeholder="City, Country"
+                          placeholder={t("profile.placeholder.address")}
                         />
                       </div>
                     </div>
@@ -601,7 +618,7 @@ export default function NGOProfilePage() {
                     {/* EMAIL ADDRESS (LOCKED) */}
                     <div className="sm:col-span-2">
                       <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-                        Email Address (Locked)
+                        {t("profile.emailLocked")}
                       </label>
                       <div className="relative flex items-center">
                         <div className="absolute left-4 text-gray-400 flex items-center justify-center">
@@ -619,13 +636,13 @@ export default function NGOProfilePage() {
                     {/* IMPACT DESCRIPTION */}
                     <div className="sm:col-span-2">
                       <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-                        Impact Description
+                        {t("profile.impactDescription")}
                       </label>
                       <textarea
                         className="w-full bg-white border border-gray-200 text-gray-800 px-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-green-500 focus:ring-4 focus:ring-green-500/10 focus:outline-none transition duration-200 min-h-32 resize-none"
                         value={impactDescription}
                         onChange={(e) => setImpactDescription(e.target.value)}
-                        placeholder="Describe your organization's impact and mission..."
+                        placeholder={t("profile.impactPlaceholder")}
                       />
                     </div>
                   </form>
@@ -636,7 +653,7 @@ export default function NGOProfilePage() {
               <div className="mt-10 border-t border-gray-100 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5 text-xs md:text-sm text-green-800 font-medium bg-green-50/60 border border-green-100/50 px-4 py-2.5 rounded-xl">
                   <CheckCircle2 size={16} className="text-green-600 shrink-0" />
-                  Available for donation claims
+                  {t("profile.availableForClaims")}
                 </div>
 
                 {isEditing && (
@@ -648,7 +665,7 @@ export default function NGOProfilePage() {
                       variant="green"
                       className="px-8! py-3.5! rounded-full! text-sm tracking-wide shadow-md shadow-green-600/10 bg-green-500 hover:bg-green-400"
                     >
-                      {isSaving ? "Saving..." : "Save Changes"}
+                      {isSaving ? t("profile.saving") : t("profile.save")}
                     </Button>
                   </div>
                 )}
@@ -661,31 +678,30 @@ export default function NGOProfilePage() {
       {/* CHANGE PASSWORD MODAL */}
       {showPasswordModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white w-full max-w-md rounded-4xl shadow-[0_8px_32px_0_rgba(0,0,0,0.12)] p-8 relative">
-            {/* CLOSE BUTTON */}
-            <button
-              onClick={closePasswordModal}
-              disabled={isChangingPassword}
-              className="absolute top-6 right-6 text-gray-400 hover:text-gray-600 transition disabled:opacity-50"
-            >
-              <X size={20} />
-            </button>
-
-            <div className="flex items-center gap-3 mb-6">
-              <div className="bg-amber-50 border border-amber-100 text-orange-600 p-3 rounded-2xl">
-                <Lock size={20} />
-              </div>
-              <h3 className="text-xl font-medium text-gray-900 font-serif">
-                Change Password
-              </h3>
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.12)] overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between p-6 border-b border-gray-100">
+              
+              <h2 className="text-2xl font-semibold tracking-tight text-emerald-600 font-serif">
+                {t("profile.passwordModal.title")}
+              </h2>
+              <button
+                onClick={closePasswordModal}
+                disabled={isChangingPassword}
+                className="group flex h-9 w-9 items-center justify-center rounded-full bg-red-100 transition-colors hover:bg-red-600 disabled:opacity-50"
+              >
+                <X className="h-5 w-5 text-red-600 transition-colors group-hover:text-white" />
+              </button>
             </div>
+
+            <div className="p-6">
 
             <form
               onSubmit={handleChangePassword}
               className="flex flex-col gap-4"
             >
               <PasswordField
-                label="Current Password"
+                label={t("profile.passwordModal.currentPassword")}
                 value={currentPassword}
                 setValue={setCurrentPassword}
                 show={showCurrentPw}
@@ -693,7 +709,7 @@ export default function NGOProfilePage() {
                 error={passwordErrors.currentPassword}
               />
               <PasswordField
-                label="New Password"
+                label={t("profile.passwordModal.newPassword")}
                 value={newPassword}
                 setValue={setNewPassword}
                 show={showNewPw}
@@ -701,7 +717,7 @@ export default function NGOProfilePage() {
                 error={passwordErrors.newPassword}
               />
               <PasswordField
-                label="Confirm New Password"
+                label={t("profile.passwordModal.confirmPassword")}
                 value={confirmNewPassword}
                 setValue={setConfirmNewPassword}
                 show={showConfirmPw}
@@ -721,20 +737,21 @@ export default function NGOProfilePage() {
                   onClick={closePasswordModal}
                   disabled={isChangingPassword}
                   variant="secondary"
-                  className="rounded-3xl!"
+                  className="rounded-2xl!"
                 >
-                  Cancel
+                  {t("profile.passwordModal.cancel")}
                 </Button>
                 <Button
                   type="submit"
                   disabled={isChangingPassword}
-                  variant="orange"
-                  className="rounded-3xl!"
+                  variant="green"
+                  className="rounded-2xl!"
                 >
-                  {isChangingPassword ? "Updating..." : "Update Password"}
+                  {isChangingPassword ? t("profile.passwordModal.updating") : t("profile.passwordModal.update")}
                 </Button>
               </div>
             </form>
+            </div>
           </div>
         </div>
       )}
@@ -765,7 +782,7 @@ function PasswordField({
         {label}
       </label>
       <div className="relative flex items-center">
-        <div className="absolute left-4 text-orange-500 flex items-center justify-center">
+        <div className="absolute left-4 text-emerald-500 flex items-center justify-center">
           <Lock size={18} />
         </div>
         <input
@@ -773,7 +790,7 @@ function PasswordField({
           className={`w-full bg-gray-50 border text-gray-700 pl-12 pr-12 py-3.5 rounded-2xl text-sm focus:ring-2 focus:bg-white focus:outline-none transition duration-200 ${
             error
               ? "border-red-300 focus:ring-red-200"
-              : "border-gray-200/60 focus:ring-orange-200"
+              : "border-gray-200/60 focus:ring-emerald-200"
           }`}
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -784,7 +801,7 @@ function PasswordField({
           onClick={() => setShow(!show)}
           className="absolute right-4 text-gray-400 hover:text-gray-600 transition"
         >
-          {show ? <EyeOff size={18} /> : <Eye size={18} />}
+          {show ? <Eye size={18} /> : <EyeOff size={18} />}
         </button>
       </div>
       {error && (
