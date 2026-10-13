@@ -49,7 +49,11 @@ const createCloudinaryStorage = (mainFolder: string): multer.StorageEngine => ({
       },
       (error, result) => {
         if (error || !result) {
-          return cb(error || new Error("Cloudinary upload failed"));
+          // Cloudinary errors are plain objects; wrap them so the message is logged
+          console.error("Cloudinary upload error:", error?.http_code, error?.message);
+          return cb(
+            new Error(`Cloudinary upload failed: ${error?.message || "Unknown error"}`),
+          );
         }
 
         cb(null, {
