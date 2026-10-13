@@ -38,6 +38,30 @@ type StatusFilter =
   | "Completed";
 type CategoryFilter = "All" | "Food" | "Clothes" | "Others";
 
+// Function to get initials from name
+const getInitials = (name: string) => {
+  return name
+    .split(' ')
+    .map(word => word[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+};
+
+// Function to get color based on name
+const getAvatarColor = (name: string) => {
+  const colors = [
+    { bg: 'bg-emerald-100', text: 'text-emerald-700' },
+    { bg: 'bg-blue-100', text: 'text-blue-700' },
+    { bg: 'bg-purple-100', text: 'text-purple-700' },
+    { bg: 'bg-pink-100', text: 'text-pink-700' },
+    { bg: 'bg-orange-100', text: 'text-orange-700' },
+    { bg: 'bg-teal-100', text: 'text-teal-700' },
+  ];
+  const index = name.charCodeAt(0) % colors.length;
+  return colors[index];
+};
+
 export default function AdminDonations() {
   const [donations, setDonations] = useState<Donation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -224,8 +248,11 @@ export default function AdminDonations() {
   if (loading) {
     return (
       <div className=" w-full space-y-6 py-8 px-2 md:px-6 max-w-8xl mx-auto font-sans antialiased text-gray-800">
-        <div className="mb-8">
-          <div className="h-10 bg-gray-200 rounded-lg w-64 animate-pulse mb-3"></div>
+        <div className="mb-8 space-y-2">
+          <div className="flex items-center gap-3">
+            <div className="h-10 bg-gray-200 rounded-lg w-64 animate-pulse"></div>
+            <div className="h-6 bg-gray-200 rounded-full w-32 animate-pulse"></div>
+          </div>
           <div className="h-5 bg-gray-200 rounded-lg w-96 animate-pulse"></div>
         </div>
 
@@ -266,12 +293,17 @@ export default function AdminDonations() {
 
       <div className="max-w-8xl mx-auto">
         {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-semibold tracking-tight text-emerald-600 font-serif">
-            Donation Management
-          </h1>
-          <p className="text-gray-500 mt-2">
-            Review and manage all donation requests.
+        <div className="mb-8 space-y-2">
+          <div className="flex items-center gap-3">
+            <h1 className="text-4xl font-extrabold tracking-tight text-emerald-900">
+              Donation Management
+            </h1>
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+              {donations.length} Total Donation{donations.length === 1 ? "" : "s"}
+            </span>
+          </div>
+          <p className="text-sm text-slate-500 max-w-xl">
+            Review and manage all donation requests. Approve, reject, or track donation status.
           </p>
         </div>
 
@@ -280,13 +312,13 @@ export default function AdminDonations() {
           <div className="flex flex-col lg:flex-row gap-4">
             {/* Search */}
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
               <input
                 type="text"
                 placeholder="Search by title, donor, category, or address..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 focus:outline-none transition"
+                className="w-full pl-12 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200"
               />
             </div>
 
@@ -297,7 +329,7 @@ export default function AdminDonations() {
                 onChange={(e) =>
                   setStatusFilter(e.target.value as StatusFilter)
                 }
-                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 focus:outline-none transition cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%236b7280%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-size-[0.75rem_0.75rem] bg-position-[right_1rem_center] bg-no-repeat pr-10"
+                className="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200 cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-size-[0.75rem_0.75rem] bg-position-[right_1rem_center] bg-no-repeat pr-10"
               >
                 <option value="All">All Status</option>
                 <option value="Pending">Pending</option>
@@ -317,7 +349,7 @@ export default function AdminDonations() {
                 onChange={(e) =>
                   setCategoryFilter(e.target.value as CategoryFilter)
                 }
-                className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10 focus:outline-none transition cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%236b7280%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-size-[0.75rem_0.75rem] bg-position-[right_1rem_center] bg-no-repeat pr-10"
+                className="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200 cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-size-[0.75rem_0.75rem] bg-position-[right_1rem_center] bg-no-repeat pr-10"
               >
                 <option value="All">All Categories</option>
                 <option value="Food">Food</option>
@@ -384,9 +416,14 @@ export default function AdminDonations() {
                       <p className="text-sm font-semibold text-gray-900 truncate">
                         {donation.title}
                       </p>
-                      <p className="text-xs text-gray-500 md:hidden">
-                        {donation.category}
-                      </p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${getAvatarColor(donation.donorId.fullName).bg} ${getAvatarColor(donation.donorId.fullName).text}`}>
+                          {getInitials(donation.donorId.fullName)}
+                        </div>
+                        <p className="text-xs text-gray-500">
+                          {donation.donorId.fullName}
+                        </p>
+                      </div>
                     </div>
 
                     {/* Category */}

@@ -126,10 +126,53 @@ export class DonationController {
     }
   }
 
+  // GET ALL DONATIONS FOR A DONOR BY ID (ADMIN)
+  async getDonorDonationsById(req: Request, res: Response) {
+    try {
+      const { donorId } = req.params;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      const donations = await donationService.getDonorDonations(donorId, limit);
+
+      return ApiResponseHelper.success(
+        res,
+        donations,
+        200,
+        "Donations fetched successfully",
+      );
+    } catch (error: any) {
+      return ApiResponseHelper.error(
+        res,
+        error.message || "Failed to fetch donations",
+        error.status || 500,
+      );
+    }
+  }
+
   // GET DONOR STATISTICS
   async getDonorStatistics(req: Request, res: Response) {
     try {
       const statistics = await donationService.getDonorStatistics(req.user!.id);
+
+      return ApiResponseHelper.success(
+        res,
+        statistics,
+        200,
+        "Donor statistics fetched successfully",
+      );
+    } catch (error: any) {
+      return ApiResponseHelper.error(
+        res,
+        error.message || "Failed to fetch donor statistics",
+        error.status || 500,
+      );
+    }
+  }
+
+  // GET DONOR STATISTICS BY ID (ADMIN)
+  async getDonorStatisticsById(req: Request, res: Response) {
+    try {
+      const { donorId } = req.params;
+      const statistics = await donationService.getDonorStatistics(donorId);
 
       return ApiResponseHelper.success(
         res,
@@ -517,6 +560,49 @@ export class DonationController {
       return ApiResponseHelper.error(
         res,
         error.message || "Failed to fetch NGO statistics",
+        error.status || 500,
+      );
+    }
+  }
+
+  // GET NGO STATISTICS BY ID (ADMIN)
+  async getNgoStatisticsById(req: Request, res: Response) {
+    try {
+      const { ngoId } = req.params;
+      const statistics = await donationService.getNgoStatistics(ngoId);
+
+      return ApiResponseHelper.success(
+        res,
+        statistics,
+        200,
+        "NGO statistics fetched successfully",
+      );
+    } catch (error: any) {
+      return ApiResponseHelper.error(
+        res,
+        error.message || "Failed to fetch NGO statistics",
+        error.status || 500,
+      );
+    }
+  }
+
+  // GET NGO CLAIMED DONATIONS BY ID (ADMIN)
+  async getNgoClaimedDonationsById(req: Request, res: Response) {
+    try {
+      const { ngoId } = req.params;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      const donations = await donationService.getNgoClaimedDonations(ngoId, limit);
+
+      return ApiResponseHelper.success(
+        res,
+        donations,
+        200,
+        "NGO claimed donations fetched successfully",
+      );
+    } catch (error: any) {
+      return ApiResponseHelper.error(
+        res,
+        error.message || "Failed to fetch NGO claimed donations",
         error.status || 500,
       );
     }
