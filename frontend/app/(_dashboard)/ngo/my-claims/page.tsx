@@ -32,6 +32,7 @@ import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donatio
 import StatusBadge from "@/app/components/ui/StatusBadge";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { convertToNepaliNumerals } from "@/app/lib/utils/numberConverter";
+import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 export default function NGOMyClaimsPage() {
   const { t, language } = useLanguage();
@@ -296,7 +297,7 @@ export default function NGOMyClaimsPage() {
               {donation.photos && donation.photos.length > 0 ? (
                 <div className="w-full h-36 bg-slate-100 overflow-hidden">
                   <img
-                    src={`/uploads/donations/${donation.photos[0]}`}
+                    src={resolveUploadUrl("donations", donation.photos[0])}
                     alt={donation.title}
                     className="w-full h-full object-cover"
                   />
@@ -502,7 +503,7 @@ export default function NGOMyClaimsPage() {
                     <div className="relative">
                       <div className="aspect-square rounded-2xl overflow-hidden bg-gray-100">
                         <img
-                          src={`/uploads/donations/${selectedDonation.photos[currentImageIndex]}`}
+                          src={resolveUploadUrl("donations", selectedDonation.photos[currentImageIndex])}
                           alt={`Donation photo ${currentImageIndex + 1}`}
                           className="w-full h-full object-cover"
                         />
@@ -539,7 +540,7 @@ export default function NGOMyClaimsPage() {
                               }`}
                             >
                               <img
-                                src={`/uploads/donations/${photo}`}
+                                src={resolveUploadUrl("donations", photo)}
                                 alt={`Thumbnail ${index + 1}`}
                                 className="w-full h-full object-cover"
                               />
@@ -694,7 +695,7 @@ export default function NGOMyClaimsPage() {
                       <div className="flex items-center gap-4">
                         {selectedDonation.donorId.profileImage ? (
                           <img
-                            src={`/uploads/profile/${selectedDonation.donorId.profileImage}`}
+                            src={resolveUploadUrl("profile", selectedDonation.donorId.profileImage)}
                             alt={selectedDonation.donorId.fullName}
                             className="w-12 h-12 rounded-full object-cover"
                           />

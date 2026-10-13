@@ -9,6 +9,7 @@ import { useAuth } from "@/app/lib/context/AuthContext";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import englishFlag from "@/app/assets/english.png";
 import nepalFlag from "@/app/assets/nepali.png";
+import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 type User = {
   organizationName?: string;
@@ -66,7 +67,7 @@ const NgoNavbar = () => {
   }, [settingsDropdownOpen, langDropdownOpen]);
 
   const image = user?.profileImage
-    ? `/uploads/profile/${user.profileImage}?t=${Date.now()}`
+    ? `${resolveUploadUrl("profile", user.profileImage)}?t=${Date.now()}`
     : "/default.png";
 
   return (

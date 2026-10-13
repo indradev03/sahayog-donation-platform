@@ -33,7 +33,7 @@ import {
   deleteNGOAction,
   verifyNGOAction,
 } from "@/app/lib/actions/admin.actions";
-import { getImageUrl } from "@/app/lib/utils/getImageUrl";
+import { getImageUrl, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donation/DeleteConfirmationModal";
 import { Donation } from "@/app/lib/api/donor.api";
 
@@ -457,7 +457,7 @@ export default function AdminNGODetailPage() {
                       <div className="w-16 h-16 rounded-lg overflow-hidden bg-slate-200 flex-shrink-0">
                         {donation.photos && donation.photos.length > 0 ? (
                           <Image
-                            src={donation.photos[0].startsWith('http') ? donation.photos[0] : `/uploads/donations/${donation.photos[0]}`}
+                            src={resolveUploadUrl("donations", donation.photos[0])}
                             alt={donation.title}
                             width={64}
                             height={64}
@@ -531,8 +531,9 @@ export default function AdminNGODetailPage() {
 }
 
 function DocumentCard({ title, path }: { title: string; path: string }) {
-  const filename = path.split('/').pop();
-  const documentPath = `/uploads/documents/${filename}`;
+  const documentPath = path.startsWith('http')
+    ? path
+    : `/uploads/documents/${path.split('/').pop()}`;
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-emerald-300 transition-all duration-200">

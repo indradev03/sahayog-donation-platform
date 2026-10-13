@@ -27,6 +27,7 @@ import {
   Calendar,
 } from "lucide-react";
 import Button from "@/app/components/ui/button";
+import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 function NGOProfilePageContent() {
   const searchParams = useSearchParams();
@@ -90,7 +91,7 @@ function NGOProfilePageContent() {
   const image =
     preview ||
     (user?.profileImage
-      ? `/uploads/profile/${user.profileImage}?t=${Date.now()}`
+      ? `${resolveUploadUrl("profile", user.profileImage)}?t=${Date.now()}`
       : "/default.png");
 
   const handleUpdate = async (e: React.FormEvent) => {
@@ -452,7 +453,7 @@ function NGOProfilePageContent() {
                           {user?.registrationDocPath ? (
                             <div className="flex gap-2">
                               <a
-                                href={`/uploads/documents/${user.registrationDocPath.split("/").pop()}`}
+                                href={resolveUploadUrl("documents", user.registrationDocPath)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex-1 text-center text-sm bg-green-500 hover:bg-green-600 text-white py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
@@ -495,7 +496,7 @@ function NGOProfilePageContent() {
                           {user?.panCardPath ? (
                             <div className="flex gap-2">
                               <a
-                                href={`/uploads/documents/${user.panCardPath.split("/").pop()}`}
+                                href={resolveUploadUrl("documents", user.panCardPath)}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="flex-1 text-center text-sm bg-green-500 hover:bg-green-600 text-white py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"

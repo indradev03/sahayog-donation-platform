@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import Button from "@/app/components/ui/button";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 function ProfilePageContent() {
   const { t } = useLanguage();
@@ -92,7 +93,7 @@ function ProfilePageContent() {
   const image =
     preview ||
     (user?.profileImage
-      ? `/uploads/profile/${user.profileImage}?t=${Date.now()}`
+      ? `${resolveUploadUrl("profile", user.profileImage)}?t=${Date.now()}`
       : "/default.png");
 
   const handleUpdate = async (e: React.FormEvent) => {

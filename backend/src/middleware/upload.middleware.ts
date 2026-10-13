@@ -2,6 +2,11 @@ import multer, { FileFilterCallback } from "multer";
 import { Request } from "express";
 import path from "path";
 import fs from "fs";
+import {
+  cloudinary,
+  isCloudinaryEnabled,
+  CLOUDINARY_ROOT_FOLDER,
+} from "../config/cloudinary";
 
 const createFolder = (folderPath: string) => {
   if (!fs.existsSync(folderPath)) {
@@ -25,12 +30,53 @@ const allowedTypes = [
 
 const allowedTypesAI = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
-export const createUpload = (
-  mainFolder: string,
-  subFolder: string,
-  allowedTypesList?: string[],
-) => {
-  const storage = multer.diskStorage({
+/**
+ * Multer storage engine that streams files to Cloudinary.
+ * Sets file.filename and file.path to the Cloudinary secure URL so existing
+ * controllers that persist `file.filename` store the full URL in MongoDB.
+ */
+const createCloudinaryStorage = (mainFolder: string): multer.StorageEngine => ({
+  _handleFile(req, file, cb) {
+    const isPdf = file.mimetype === "application/pdf";
+
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: `${CLOUDINARY_ROOT_FOLDER}/${mainFolder}`,
+        resource_type: isPdf ? "raw" : "image",
+        ...(isPdf && {
+          public_id: `${Date.now()}-${Math.round(Math.random() * 1e9)}.pdf`,
+        }),
+      },
+      (error, result) => {
+        if (error || !result) {
+          return cb(error || new Error("Cloudinary upload failed"));
+        }
+
+        cb(null, {
+          filename: result.secure_url,
+          path: result.secure_url,
+          size: result.bytes,
+          public_id: result.public_id,
+          resource_type: result.resource_type,
+        } as Partial<Express.Multer.File>);
+      },
+    );
+
+    file.stream.pipe(uploadStream);
+  },
+
+  _removeFile(req, file, cb) {
+    const { public_id, resource_type } = file as any;
+    if (!public_id) return cb(null);
+    cloudinary.uploader
+      .destroy(public_id, { resource_type })
+      .then(() => cb(null))
+      .catch((err) => cb(err));
+  },
+});
+
+const createDiskStorage = (mainFolder: string) =>
+  multer.diskStorage({
     destination: (req: Request, file, cb) => {
       const folder = getUploadsPath(mainFolder);
       createFolder(folder);
@@ -43,6 +89,29 @@ export const createUpload = (
       cb(null, uniqueSuffix + path.extname(file.originalname));
     },
   });
+
+export const createUpload = (
+  mainFolder: string,
+  subFolder: string,
+  allowedTypesList?: string[],
+  options: { localOnly?: boolean } = {},
+) => {
+  const diskStorage = createDiskStorage(mainFolder);
+  const cloudStorage = createCloudinaryStorage(mainFolder);
+
+  // Decide per request so env vars are always read after dotenv has loaded.
+  // Cloudinary is used when credentials are configured, local disk otherwise.
+  const storage: multer.StorageEngine = {
+    _handleFile(req, file, cb) {
+      const engine =
+        !options.localOnly && isCloudinaryEnabled() ? cloudStorage : diskStorage;
+      engine._handleFile(req, file, cb);
+    },
+    _removeFile(req, file, cb) {
+      const engine = (file as any).public_id ? cloudStorage : diskStorage;
+      engine._removeFile(req, file, cb);
+    },
+  };
 
   const fileFilter = (
     req: Request,
@@ -91,4 +160,7 @@ export const uploadRewardImage = createUpload("rewards", "images");
 export const uploadDonationPhotos = createUpload("donations", "photos");
 
 // AI image upload (for donation item analysis)
-export const uploadAIImage = createUpload("ai", "temp", allowedTypesAI);
+// Kept on local disk: the file is only read for analysis and deleted right after
+export const uploadAIImage = createUpload("ai", "temp", allowedTypesAI, {
+  localOnly: true,
+});
