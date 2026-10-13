@@ -85,7 +85,14 @@ export const getNgoStatisticsApi = async (): Promise<{
 
 export type NgoDonation = {
   _id: string;
-  donorId: string;
+  donorId: string | {
+    _id: string;
+    username: string;
+    fullName: string;
+    email: string;
+    phoneNumber?: string;
+    profileImage?: string;
+  };
   category: "Food" | "Clothes" | "Others";
   title: string;
   description: string;
@@ -95,15 +102,20 @@ export type NgoDonation = {
   pickupAddress: string;
   adminStatus: "Pending" | "Approved" | "Rejected";
   adminRejectionReason?: string;
-  claimedByNgoId?: string;
+  claimedByNgoId?: string | {
+    _id: string;
+    organizationName: string;
+    email: string;
+    contactPerson: string;
+    profileImage?: string;
+    address?: string;
+  };
   claimedAt?: string;
   status: "Available" | "Claimed" | "PickedUp" | "Completed";
   rewardPointsAwarded: number;
   rewardGranted: boolean;
   createdAt: string;
   updatedAt: string;
-  donor?: any;
-  claimedByNgo?: any;
 };
 
 export const getRecentNgoClaimsApi = async (limit: number = 5): Promise<{

@@ -1,6 +1,6 @@
 import axiosInstance from "./axios-instance";
 import { API } from "./endpoints";
-import { Donor } from "./donor.api";
+import { Donor, DonorStatistics, Donation } from "./donor.api";
 
 // ── Types ──────────────────────────────────────────────
 
@@ -93,6 +93,23 @@ export const deleteDonorApi = async (id: string) => {
   return res.data;
 };
 
+export const getDonorStatisticsByIdApi = async (
+  donorId: string,
+): Promise<{ success: boolean; message: string; data: DonorStatistics }> => {
+  const res = await axiosInstance.get(API.ADMIN.DONOR_STATISTICS(donorId));
+  return res.data;
+};
+
+export const getDonorDonationsByIdApi = async (
+  donorId: string,
+  limit?: number,
+): Promise<{ success: boolean; message: string; data: Donation[] }> => {
+  const res = await axiosInstance.get(API.ADMIN.DONOR_DONATIONS(donorId), {
+    params: { limit },
+  });
+  return res.data;
+};
+
 // ── NGOs ───────────────────────────────────────────────
 
 export const getAllNGOsApi = async (
@@ -116,5 +133,29 @@ export const deleteNGOApi = async (id: string) => {
 
 export const verifyNGOApi = async (id: string, isVerified: boolean) => {
   const res = await axiosInstance.patch(API.NGO.VERIFY(id), { isVerified });
+  return res.data;
+};
+
+export type NGOStatistics = {
+  totalClaimed: number;
+  completedPickups: number;
+  inProgress: number;
+  availableDonations: number;
+};
+
+export const getNgoStatisticsByIdApi = async (
+  ngoId: string,
+): Promise<{ success: boolean; message: string; data: NGOStatistics }> => {
+  const res = await axiosInstance.get(API.ADMIN.NGO_STATISTICS(ngoId));
+  return res.data;
+};
+
+export const getNgoClaimedDonationsByIdApi = async (
+  ngoId: string,
+  limit?: number,
+): Promise<{ success: boolean; message: string; data: Donation[] }> => {
+  const res = await axiosInstance.get(API.ADMIN.NGO_DONATIONS(ngoId), {
+    params: { limit },
+  });
   return res.data;
 };
