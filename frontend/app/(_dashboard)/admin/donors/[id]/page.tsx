@@ -27,7 +27,7 @@ import {
 
 import { getDonorByIdApi, AdminDonorRow, getDonorStatisticsByIdApi, getDonorDonationsByIdApi } from "@/app/lib/api/admin.api";
 import { deleteDonorAction } from "@/app/lib/actions/admin.actions";
-import { getImageUrl } from "@/app/lib/utils/getImageUrl";
+import { getImageUrl, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donation/DeleteConfirmationModal";
 import { DonorStatistics, Donation } from "@/app/lib/api/donor.api";
 
@@ -493,7 +493,7 @@ export default function AdminDonorDetailPage() {
                       <div className="w-16 h-16 rounded-lg overflow-hidden bg-slate-200 flex-shrink-0">
                         {donation.photos && donation.photos.length > 0 ? (
                           <Image
-                            src={donation.photos[0].startsWith('http') ? donation.photos[0] : `/uploads/donations/${donation.photos[0]}`}
+                            src={resolveUploadUrl("donations", donation.photos[0])}
                             alt={donation.title}
                             width={64}
                             height={64}

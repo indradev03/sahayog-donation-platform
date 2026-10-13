@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { deleteFromCloudinary, isCloudinaryUrl } from "../config/cloudinary";
 
 /**
  * Deletes a file from the uploads folder
@@ -8,6 +9,12 @@ import path from "path";
 
 export const deleteFile = (filePath?: string) => {
   if (!filePath) return;
+
+  // Files stored on Cloudinary are removed via the Cloudinary API
+  if (isCloudinaryUrl(filePath)) {
+    void deleteFromCloudinary(filePath);
+    return;
+  }
 
   try {
     // If it's already an absolute path, use it directly

@@ -1,2 +1,2 @@
-export { getImageUrl } from "./getImageUrl";
+export { getImageUrl, resolveUploadUrl } from "./getImageUrl";
 export { convertToNepaliNumerals } from "./numberConverter";

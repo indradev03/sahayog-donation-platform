@@ -20,6 +20,7 @@ import {
 import { getDonorByIdApi } from "@/app/lib/api/admin.api";
 import { getCookie } from "@/app/lib/cookies";
 import { useAuth } from "@/app/lib/context/AuthContext";
+import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 type UserProfile = {
   fullName?: string;
@@ -138,7 +139,7 @@ const AdminSidebar = () => {
   };
 
   const image = user?.profileImage
-    ? `/uploads/profile/${user.profileImage}?t=${imageTimestamp}`
+    ? `${resolveUploadUrl("profile", user.profileImage)}?t=${imageTimestamp}`
     : "/default.png";
 
   return (

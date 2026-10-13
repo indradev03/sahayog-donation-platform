@@ -13,6 +13,7 @@ import Button from "@/app/components/ui/button";
 import { useRouter, useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 const MapPicker = dynamic(
   () => import("@/app/components/MapPicker"),
@@ -369,7 +370,7 @@ export default function EditDonation() {
                   {existingPhotos.map((photo, index) => (
                     <div key={index} className="relative group border border-emerald-300 rounded-lg overflow-hidden">
                       <img
-                        src={`/uploads/donations/${photo}`}
+                        src={resolveUploadUrl("donations", photo)}
                         alt={`Existing photo ${index + 1}`}
                         className="w-full h-32 object-cover"
                       />

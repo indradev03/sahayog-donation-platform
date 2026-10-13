@@ -27,6 +27,7 @@ import {
 import { getDonorProfileApi } from "@/app/lib/api/donor.api";
 import { useAuth } from "@/app/lib/context/AuthContext";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 type UserProfile = {
   fullName?: string;
@@ -209,7 +210,7 @@ const DonorSidebar = () => {
   };
 
   const image = user?.profileImage
-    ? `/uploads/profile/${user.profileImage}?t=${imageTimestamp}`
+    ? `${resolveUploadUrl("profile", user.profileImage)}?t=${imageTimestamp}`
     : "/default.png";
 
   return (

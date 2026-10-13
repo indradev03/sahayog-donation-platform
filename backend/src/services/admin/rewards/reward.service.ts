@@ -8,10 +8,19 @@ import {
   RewardQueryType,
 } from "../../../dtos/rewards/reward.dto";
 import { HttpException } from "../../../exceptions/http-exception";
+import {
+  deleteFromCloudinary,
+  isCloudinaryUrl,
+} from "../../../config/cloudinary";
 
 class RewardService {
   private deleteImage(filename?: string) {
     if (!filename) return;
+
+    if (isCloudinaryUrl(filename)) {
+      void deleteFromCloudinary(filename);
+      return;
+    }
 
     const imagePath = path.join(process.cwd(), "uploads", "rewards", filename);
 

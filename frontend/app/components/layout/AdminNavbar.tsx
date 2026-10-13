@@ -7,6 +7,7 @@ import { getDonorByIdApi } from "@/app/lib/api/admin.api";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/app/lib/context/AuthContext";
 import { getCookie } from "@/app/lib/cookies";
+import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 type User = {
   fullName?: string;
@@ -43,7 +44,7 @@ const AdminNavbar = () => {
   }, []);
 
   const image = user?.profileImage
-    ? `/uploads/profile/${user.profileImage}?t=${Date.now()}`
+    ? `${resolveUploadUrl("profile", user.profileImage)}?t=${Date.now()}`
     : "/default.png";
 
   return (

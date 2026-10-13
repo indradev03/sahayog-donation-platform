@@ -36,15 +36,19 @@ export class NGOController {
       let panCardPath: string | undefined;
 
       if (files?.registrationDoc && files.registrationDoc[0]) {
-        registrationDocPath = `${req.protocol}://${req.get(
-          "host",
-        )}/uploads/documents/${files.registrationDoc[0].filename}`;
+        const { filename } = files.registrationDoc[0];
+        // Cloudinary uploads already provide a full URL
+        registrationDocPath = filename.startsWith("http")
+          ? filename
+          : `${req.protocol}://${req.get("host")}/uploads/documents/${filename}`;
       }
 
       if (files?.panCard && files.panCard[0]) {
-        panCardPath = `${req.protocol}://${req.get(
-          "host",
-        )}/uploads/documents/${files.panCard[0].filename}`;
+        const { filename } = files.panCard[0];
+        // Cloudinary uploads already provide a full URL
+        panCardPath = filename.startsWith("http")
+          ? filename
+          : `${req.protocol}://${req.get("host")}/uploads/documents/${filename}`;
       }
 
       const ngo = await ngoService.registerNGO({

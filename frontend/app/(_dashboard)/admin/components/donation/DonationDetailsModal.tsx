@@ -17,6 +17,7 @@ import {
 import { Donation } from "@/app/lib/api/donation.api";
 import StatusBadge from "../../../../components/ui/StatusBadge";
 import Button from "../../../../components/ui/button";
+import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 interface DonationDetailsModalProps {
   open: boolean;
@@ -86,7 +87,7 @@ export default function DonationDetailsModal({
                 <div className="relative">
                   <div className="aspect-square rounded-2xl overflow-hidden bg-gray-100">
                     <img
-                      src={`/uploads/donations/${currentPhoto}`}
+                      src={resolveUploadUrl("donations", currentPhoto)}
                       alt={`Donation photo ${currentImageIndex + 1}`}
                       className="w-full h-full object-cover"
                     />
@@ -123,7 +124,7 @@ export default function DonationDetailsModal({
                           }`}
                         >
                           <img
-                            src={`/uploads/donations/${photo}`}
+                            src={resolveUploadUrl("donations", photo)}
                             alt={`Thumbnail ${index + 1}`}
                             className="w-full h-full object-cover"
                           />
@@ -208,7 +209,7 @@ export default function DonationDetailsModal({
                 <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl">
                   {donation.donorId.profileImage ? (
                     <img
-                      src={`/uploads/profile/${donation.donorId.profileImage}`}
+                      src={resolveUploadUrl("profile", donation.donorId.profileImage)}
                       alt={donation.donorId.fullName}
                       className="w-12 h-12 rounded-full object-cover"
                     />
@@ -239,7 +240,7 @@ export default function DonationDetailsModal({
                     <div className="flex items-center gap-4">
                       {donation.claimedByNgoId.profileImage ? (
                         <img
-                          src={`/uploads/profile/${donation.claimedByNgoId.profileImage}`}
+                          src={resolveUploadUrl("profile", donation.claimedByNgoId.profileImage)}
                           alt={donation.claimedByNgoId.organizationName}
                           className="w-12 h-12 rounded-full object-cover"
                         />
