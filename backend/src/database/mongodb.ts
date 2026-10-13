@@ -15,7 +15,7 @@ export const connectToMongoDB = async () => {
 
 export const connectToMongoDBTest = async () => {
   try {
-    const testUri = process.env.MONGODB_TEST_URI || "mongodb://localhost:27017/sewasetu_test";
+    const testUri = process.env.MONGODB_TEST_URI || "mongodb://localhost:27017/sahayog_test";
     await mongoose.connect(testUri);
     console.log("✅ Connected to MongoDB Test Database");
   } catch (error) {

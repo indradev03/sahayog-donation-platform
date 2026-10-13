@@ -19,18 +19,22 @@ export class AIService {
   }
 
   async analyzeDonationImage(imagePath: string): Promise<AIGeneratedItemType> {
-    try {
-      // Check if file exists
-      if (!fs.existsSync(imagePath)) {
-        throw new HttpException(400, "Image file not found");
-      }
+    const maxRetries = 3;
+    const retryDelay = 2000; // 2 seconds
 
-      // Read image file
-      const imageBuffer = fs.readFileSync(imagePath);
-      const mimeType = this.getMimeType(imagePath);
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        // Check if file exists
+        if (!fs.existsSync(imagePath)) {
+          throw new HttpException(400, "Image file not found");
+        }
 
-      // Prepare the prompt
-      const prompt = `You are an assistant that helps users create donation listings.
+        // Read image file
+        const imageBuffer = fs.readFileSync(imagePath);
+        const mimeType = this.getMimeType(imagePath);
+
+        // Prepare the prompt
+        const prompt = `You are an assistant that helps users create donation listings.
 
 Analyze the uploaded donation item image.
 
@@ -84,70 +88,87 @@ Do not include markdown.
 Do not include explanations.
 Return ONLY valid JSON.`;
 
-      // Call Gemini Vision API
-      const imagePart = {
-        inlineData: {
-          data: imageBuffer.toString("base64"),
-          mimeType: mimeType,
-        },
-      };
+        // Call Gemini Vision API
+        const imagePart = {
+          inlineData: {
+            data: imageBuffer.toString("base64"),
+            mimeType: mimeType,
+          },
+        };
 
-      const result = await this.model.generateContent([prompt, imagePart]);
-      const response = result.response;
-      const content = response.text();
+        const result = await this.model.generateContent([prompt, imagePart]);
+        const response = result.response;
+        const content = response.text();
 
-      if (!content) {
-        throw new HttpException(500, "Failed to get response from AI");
+        if (!content) {
+          throw new HttpException(500, "Failed to get response from AI");
+        }
+
+        // Parse JSON response
+        let parsedResponse: any;
+        try {
+          // Remove markdown code blocks if present
+          const cleanedContent = content.replace(/```json\n?|\n?```/g, "").trim();
+          parsedResponse = JSON.parse(cleanedContent);
+        } catch (parseError) {
+          throw new HttpException(500, "Invalid AI response format");
+        }
+
+        // Validate the response against our schema
+        const validated = AIGeneratedItemDTO.safeParse(parsedResponse);
+
+        if (!validated.success) {
+          const errors = validated.error.issues
+            .map((e: any) => `${e.path.join(".")} - ${e.message}`)
+            .join(", ");
+          throw new HttpException(
+            500,
+            `AI response validation failed: ${errors}`,
+          );
+        }
+
+        return validated.data;
+      } catch (error: any) {
+        if (error instanceof HttpException) {
+          throw error;
+        }
+
+        // Handle Gemini API errors
+        if (error?.status === 429) {
+          throw new HttpException(
+            429,
+            "Rate limit exceeded. Please try again later.",
+          );
+        }
+
+        if (error?.status === 401 || error?.message?.includes("API key")) {
+          throw new HttpException(500, "Invalid Gemini API key");
+        }
+
+        if (error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT") {
+          throw new HttpException(504, "Request timeout. Please try again.");
+        }
+
+        // Handle 503 Service Unavailable with retry
+        if (error?.status === 503 && attempt < maxRetries) {
+          console.warn(`Gemini API 503 error, retrying (${attempt}/${maxRetries})...`);
+          await new Promise(resolve => setTimeout(resolve, retryDelay * attempt));
+          continue;
+        }
+
+        if (error?.status === 503) {
+          throw new HttpException(
+            503,
+            "AI service is currently experiencing high demand. Please try again later.",
+          );
+        }
+
+        console.error("Gemini API Error:", error);
+        throw new HttpException(500, "Failed to analyze image with AI");
       }
-
-      // Parse JSON response
-      let parsedResponse: any;
-      try {
-        // Remove markdown code blocks if present
-        const cleanedContent = content.replace(/```json\n?|\n?```/g, "").trim();
-        parsedResponse = JSON.parse(cleanedContent);
-      } catch (parseError) {
-        throw new HttpException(500, "Invalid AI response format");
-      }
-
-      // Validate the response against our schema
-      const validated = AIGeneratedItemDTO.safeParse(parsedResponse);
-
-      if (!validated.success) {
-        const errors = validated.error.issues
-          .map((e: any) => `${e.path.join(".")} - ${e.message}`)
-          .join(", ");
-        throw new HttpException(
-          500,
-          `AI response validation failed: ${errors}`,
-        );
-      }
-
-      return validated.data;
-    } catch (error: any) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
-
-      // Handle Gemini API errors
-      if (error?.status === 429) {
-        throw new HttpException(
-          429,
-          "Rate limit exceeded. Please try again later.",
-        );
-      }
-
-      if (error?.status === 401 || error?.message?.includes("API key")) {
-        throw new HttpException(500, "Invalid Gemini API key");
-      }
-
-      if (error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT") {
-        throw new HttpException(504, "Request timeout. Please try again.");
-      }
-
-      console.error("Gemini API Error:", error);
-      throw new HttpException(500, "Failed to analyze image with AI");
     }
+
+    throw new HttpException(500, "Failed to analyze image with AI after multiple attempts");
   }
 
   private getMimeType(filePath: string): string {

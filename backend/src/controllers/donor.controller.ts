@@ -232,7 +232,9 @@ export class DonorController {
   // Get reward history
   async getRewardHistory(req: Request, res: Response) {
     try {
-      const rewardHistory = await RewardHistoryRepository.findByDonorId(req.user!.id);
+      const rewardHistory = await RewardHistoryRepository.findByDonorId(
+        req.user!.id,
+      );
 
       return ApiResponseHelper.success(
         res,

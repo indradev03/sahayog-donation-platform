@@ -1,4 +1,4 @@
-# SewaSetu
+# Sahayog
 
 A full-stack web application connecting communities through service and support. Built with modern technologies to provide a seamless user experience.
 
@@ -39,7 +39,7 @@ A full-stack web application connecting communities through service and support.
 ### 1. Clone the repository
 ```bash
 git clone <repository-url>
-cd sewasetu
+cd sahayog
 ```
 
 ### 2. Backend Setup
@@ -51,7 +51,7 @@ npm install
 Create a `.env` file in the backend directory with the following variables:
 ```env
 PORT=5000
-MONGODB_URI=mongodb://localhost:27017/sewasetu
+MONGODB_URI=mongodb://localhost:27017/sahayog
 SECRET_KEY=your_secret_key_here
 
 # Email Configuration
@@ -60,7 +60,7 @@ EMAIL_PORT=587
 EMAIL_SECURE=false
 EMAIL_USER=your_email@gmail.com
 EMAIL_PASS=your_app_password
-EMAIL_FROM="SewaSetu Support" <sewasetu@gmail.com>
+EMAIL_FROM="Sahayog Support" <sahayog@gmail.com>
 
 # Gemini Configuration
 GEMINI_API_KEY=your_gemini_api_key
@@ -107,7 +107,7 @@ npm start
 ## 📁 Project Structure
 
 ```
-sewasetu/
+sahayog/
 ├── backend/
 │   ├── src/
 │   │   ├── config/       # Configuration files

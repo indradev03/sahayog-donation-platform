@@ -202,7 +202,11 @@ export class NGOService {
     await NGORepository.setResetCode(data.email, resetCode, expires);
 
     try {
-      await emailService.sendPasswordResetEmail(data.email, resetCode, ngo.organizationName);
+      await emailService.sendPasswordResetEmail(
+        data.email,
+        resetCode,
+        ngo.organizationName,
+      );
     } catch (error) {
       console.error("Failed to send password reset email:", error);
     }
