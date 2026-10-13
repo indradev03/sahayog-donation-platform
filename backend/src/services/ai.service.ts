@@ -16,7 +16,9 @@ export class AIService {
     }
 
     this.genAI = new GoogleGenerativeAI(apiKey);
-    this.model = this.genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    // Override with GEMINI_MODEL when Google retires a model
+    const modelName = cleanEnv(process.env.GEMINI_MODEL) || "gemini-3.8-flash";
+    this.model = this.genAI.getGenerativeModel({ model: modelName });
   }
 
   async analyzeDonationImage(imagePath: string): Promise<AIGeneratedItemType> {
@@ -109,7 +111,9 @@ Return ONLY valid JSON.`;
         let parsedResponse: any;
         try {
           // Remove markdown code blocks if present
-          const cleanedContent = content.replace(/```json\n?|\n?```/g, "").trim();
+          const cleanedContent = content
+            .replace(/```json\n?|\n?```/g, "")
+            .trim();
           parsedResponse = JSON.parse(cleanedContent);
         } catch (parseError) {
           throw new HttpException(500, "Invalid AI response format");
@@ -153,8 +157,12 @@ Return ONLY valid JSON.`;
 
         // Handle 503 Service Unavailable with retry
         if (error?.status === 503 && attempt < maxRetries) {
-          console.warn(`Gemini API 503 error, retrying (${attempt}/${maxRetries})...`);
-          await new Promise(resolve => setTimeout(resolve, retryDelay * attempt));
+          console.warn(
+            `Gemini API 503 error, retrying (${attempt}/${maxRetries})...`,
+          );
+          await new Promise((resolve) =>
+            setTimeout(resolve, retryDelay * attempt),
+          );
           continue;
         }
 
@@ -175,7 +183,10 @@ Return ONLY valid JSON.`;
       }
     }
 
-    throw new HttpException(500, "Failed to analyze image with AI after multiple attempts");
+    throw new HttpException(
+      500,
+      "Failed to analyze image with AI after multiple attempts",
+    );
   }
 
   private getMimeType(filePath: string): string {
