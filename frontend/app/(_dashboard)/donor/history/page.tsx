@@ -49,9 +49,9 @@ export default function DonationHistory() {
     try {
       const res = await getMyDonationsAction();
       if (res.success) setDonations(res.data!.donations);
-      else toast.error(t("createDonation.error.fetchFailed"));
+      else toast.error(t("donationHistory.error.fetchFailed"));
     } catch {
-      toast.error(t("createDonation.error.unexpected"));
+      toast.error(t("donationHistory.error.unexpected"));
     } finally {
       setLoading(false);
     }

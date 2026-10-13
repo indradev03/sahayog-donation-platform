@@ -543,6 +543,7 @@ type TranslationKey =
   | "donationHistory.noDonationsDesc"
   | "donationHistory.noFilteredDonations"
   | "donationHistory.noFilteredDesc"
+  | "donationHistory.filter.all"
   | "donationHistory.rejectionReason"
   | "donationHistory.claimedBy"
   | "donationHistory.points"

@@ -289,7 +289,9 @@ export default function DonorDashboardHome() {
                     cy="50%"
                     labelLine={false}
                     label={({ name, percent }) =>
-                      `${name} ${convertToNepaliNumerals(Math.round(percent * 100), language === "ne")}%`
+                      percent === undefined
+                        ? name
+                        : `${name} ${convertToNepaliNumerals(Math.round(percent * 100), language === "ne")}%`
                     }
                     outerRadius={80}
                     innerRadius={50}
@@ -363,7 +365,12 @@ export default function DonorDashboardHome() {
                     border: "1px solid #e2e8f0",
                     boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
                   }}
-                  formatter={(value) => [convertToNepaliNumerals(value, language === "ne"), t("donorDashboard.analytics.donationCount")]}
+                  formatter={(value) => [
+                    typeof value === "string" || typeof value === "number"
+                      ? convertToNepaliNumerals(value, language === "ne")
+                      : "",
+                    t("donorDashboard.analytics.donationCount"),
+                  ]}
                 />
                 <Bar dataKey="count" fill="#10b981" radius={[6, 6, 0, 0]} name="Donations" />
                 <Legend 
