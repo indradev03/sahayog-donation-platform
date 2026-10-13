@@ -2,126 +2,222 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
-import {
-  Menu,
-  X,
-  LayoutDashboard,
-  HandHeart,
-  ClipboardList,
-  BarChart3,
-  User,
-  LogOut,
-} from "lucide-react";
+import { Moon, Settings, Lock, User, Info, LogOut, Globe } from "lucide-react";
+import { getNgoProfileApi } from "@/app/lib/api/ngo.api";
+import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/app/lib/context/AuthContext";
+import { useLanguage } from "@/app/contexts/LanguageContext";
+import englishFlag from "@/app/assets/english.png";
+import nepalFlag from "@/app/assets/nepali.png";
+
+type User = {
+  organizationName?: string;
+  email?: string;
+  profileImage?: string;
+  role?: string;
+};
 
 const NgoNavbar = () => {
-  const pathname = usePathname();
   const { logout } = useAuth();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { language, setLanguage, t } = useLanguage();
+  const [user, setUser] = useState<User | null>(null);
+  const [settingsDropdownOpen, setSettingsDropdownOpen] = useState(false);
+  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+  const settingsRef = useRef<HTMLDivElement>(null);
+  const langRef = useRef<HTMLDivElement>(null);
 
-  const navLinks = [
-    { name: "Dashboard", path: "/ngo/dashboard", icon: LayoutDashboard },
-    { name: "Requests", path: "/ngo/requests", icon: ClipboardList },
-    { name: "Campaigns", path: "/ngo/campaigns", icon: HandHeart },
-    { name: "Reports", path: "/ngo/reports", icon: BarChart3 },
-    { name: "Profile", path: "/ngo/profile", icon: User },
-  ];
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await getNgoProfileApi();
+        setUser(res.data);
+      } catch (err) {
+        console.log("Failed to load user in navbar", err);
+      }
+    };
 
-  const handleLogout = () => {
-    logout();
-  };
+    fetchUser();
 
-  const isActive = (path: string) => pathname === path;
+    const handleProfileUpdate = () => fetchUser();
+    window.addEventListener("profile-updated", handleProfileUpdate);
+
+    return () => {
+      window.removeEventListener("profile-updated", handleProfileUpdate);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (settingsRef.current && !settingsRef.current.contains(event.target as Node)) {
+        setSettingsDropdownOpen(false);
+      }
+      if (langRef.current && !langRef.current.contains(event.target as Node)) {
+        setLangDropdownOpen(false);
+      }
+    };
+
+    if (settingsDropdownOpen || langDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [settingsDropdownOpen, langDropdownOpen]);
+
+  const image = user?.profileImage
+    ? `/uploads/profile/${user.profileImage}?t=${Date.now()}`
+    : "/default.png";
 
   return (
-    <header className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] md:w-[78%] bg-white/95 backdrop-blur-md border border-gray-200 shadow-md rounded-2xl px-4 md:px-8 py-3">
-      <div className="flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/ngo/dashboard" className="flex items-center gap-2">
-          <Image src="/logo.png" alt="SewaSetu NGO" width={110} height={36} />
-        </Link>
-
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-1">
-          {navLinks.map(({ name, path, icon: Icon }) => (
-            <Link
-              key={path}
-              href={path}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition
-                ${
-                  isActive(path)
-                    ? "bg-blue-50 text-blue-700"
-                    : "text-gray-600 hover:text-blue-700 hover:bg-gray-50"
-                }`}
-            >
-              <Icon size={15} />
-              {name}
-            </Link>
-          ))}
-        </nav>
-
-        {/* Right Actions */}
-        <div className="hidden md:flex items-center gap-2">
-          {/* Profile quick access */}
-          <Link
-            href="/ngo/profile"
-            className="flex items-center gap-2 px-3 py-2 rounded-full text-sm text-gray-600 hover:bg-gray-100"
-          >
-            <User size={16} />
-            NGO Panel
+    <>
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white">
+        <div className="flex items-center justify-between px-6 md:px-12 py-3">
+          {/* Logo */}
+          <Link href="/ngo" className="flex items-center">
+            <Image
+              src="/sahayog4.png"
+              alt="Sahayog Logo"
+              width={120}
+              height={40}
+              className="h-auto w-auto"
+            />
           </Link>
 
-          {/* Logout */}
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium text-red-500 hover:bg-red-50 transition"
-          >
-            <LogOut size={15} />
-            Logout
-          </button>
-        </div>
+          {/* Right side - Profile and actions */}
+          <div className="flex items-center gap-[15px]">
+            {/* Language Selector */}
+            <div className="relative" ref={langRef}>
+              <button
+                onClick={() => setLangDropdownOpen(!langDropdownOpen)}
+                className="flex items-center gap-2 px-3 py-2 rounded-full font-medium transition text-gray-700 hover:text-emerald-500 border border-gray-200 hover:border-emerald-300"
+              >
+                <Globe className="h-4 w-4" />
+                <Image
+                  src={language === "en" ? englishFlag : nepalFlag}
+                  alt={language === "en" ? "English" : "Nepali"}
+                  width={18}
+                  height={8}
+                  className="rounded-sm object-cover"
+                />
+              </button>
 
-        {/* Mobile Toggle */}
-        <button
-          className="md:hidden text-gray-700"
-          onClick={() => setMobileOpen(!mobileOpen)}
-        >
-          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
-      </div>
+              {langDropdownOpen && (
+                <div className="absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-50">
+                  <button
+                    onClick={() => {
+                      setLanguage("en");
+                      setLangDropdownOpen(false);
+                    }}
+                    className={`w-full text-left px-4 py-2 text-sm transition flex items-center gap-2 ${
+                      language === "en" ? "bg-emerald-50 text-emerald-700" : "text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    <Image
+                      src={englishFlag}
+                      alt="English"
+                      width={18}
+                      height={8}
+                      className="rounded-sm object-cover"
+                    />
+                    {t("nav.english")}
+                  </button>
+                  <button
+                    onClick={() => {
+                      setLanguage("ne");
+                      setLangDropdownOpen(false);
+                    }}
+                    className={`w-full text-left px-4 py-2 text-sm transition flex items-center gap-2 ${
+                      language === "ne" ? "bg-emerald-50 text-emerald-700" : "text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    <Image
+                      src={nepalFlag}
+                      alt="Nepali"
+                      width={18}
+                      height={8}
+                      className="rounded-sm object-cover"
+                    />
+                    {t("nav.nepali")}
+                  </button>
+                </div>
+              )}
+            </div>
 
-      {/* Mobile Menu */}
-      {mobileOpen && (
-        <div className="md:hidden mt-4 flex flex-col gap-1 border-t pt-3">
-          {navLinks.map(({ name, path, icon: Icon }) => (
-            <Link
-              key={path}
-              href={path}
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition
-                ${
-                  isActive(path)
-                    ? "bg-blue-50 text-blue-700"
-                    : "text-gray-600 hover:bg-gray-50"
-                }`}
-            >
-              <Icon size={16} />
-              {name}
+
+
+            {/* Settings */}
+            <div className="relative" ref={settingsRef}>
+              <button
+                onClick={() => setSettingsDropdownOpen(!settingsDropdownOpen)}
+                className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+              >
+                <Settings size={20} className="text-gray-600" />
+              </button>
+
+              {settingsDropdownOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-50">
+                  <Link
+                    href="/ngo/profile?tab=password"
+                    className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                    onClick={() => setSettingsDropdownOpen(false)}
+                  >
+                    <Lock size={16} className="text-gray-500" />
+                    {t("navbar.changePassword")}
+                  </Link>
+                  <Link
+                    href="/ngo/profile?tab=edit"
+                    className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                    onClick={() => setSettingsDropdownOpen(false)}
+                  >
+                    <User size={16} className="text-gray-500" />
+                    {t("navbar.editProfile")}
+                  </Link>
+                  <Link
+                    href="/ngo/about"
+                    className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+                    onClick={() => setSettingsDropdownOpen(false)}
+                  >
+                    <Info size={16} className="text-gray-500" />
+                    {t("navbar.about")}
+                  </Link>
+                  <button
+                    onClick={() => {
+                      logout();
+                      setSettingsDropdownOpen(false);
+                    }}
+                    className="flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors w-full"
+                  >
+                    <LogOut size={16} className="text-red-500" />
+                    {t("navbar.logout")}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* User Profile */}
+            <Link href="/ngo/profile" className="flex items-center gap-3 pl-4 cursor-pointer">
+              <div className="text-right hidden sm:block">
+                <p className="font-semibold text-sm text-gray-800">
+                  {user?.organizationName || "Loading..."}
+                </p>
+                <p className="text-xs text-gray-500">{user?.role || "NGO"}</p>
+              </div>
+              <div className="relative w-10 h-10 rounded-full overflow-hidden bg-gradient-to-br from-emerald-100 to-emerald-200 ring-2 ring-emerald-500/20">
+                <Image
+                  src={image}
+                  alt="profile"
+                  fill
+                  sizes="40px"
+                  className="object-cover"
+                  unoptimized
+                />
+              </div>
             </Link>
-          ))}
-
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 mt-1"
-          >
-            <LogOut size={16} />
-            Logout
-          </button>
+          </div>
         </div>
-      )}
-    </header>
+      </header>
+    </>
   );
 };
 
