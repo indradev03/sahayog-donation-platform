@@ -2,13 +2,18 @@ import { v2 as cloudinary } from "cloudinary";
 
 let configured = false;
 
+// Strips whitespace and accidental surrounding quotes from env values
+export const cleanEnv = (value?: string): string =>
+  (value || "").trim().replace(/^["']|["']$/g, "").trim();
+
 /**
  * Cloudinary is used only when all credentials are present in the environment.
  * Otherwise uploads fall back to local disk storage (uploads/ folder).
  */
 export const isCloudinaryEnabled = (): boolean => {
-  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
-    process.env;
+  const CLOUDINARY_CLOUD_NAME = cleanEnv(process.env.CLOUDINARY_CLOUD_NAME);
+  const CLOUDINARY_API_KEY = cleanEnv(process.env.CLOUDINARY_API_KEY);
+  const CLOUDINARY_API_SECRET = cleanEnv(process.env.CLOUDINARY_API_SECRET);
 
   if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
     return false;

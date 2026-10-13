@@ -2,13 +2,14 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { HttpException } from "../exceptions/http-exception";
 import { AIGeneratedItemDTO, AIGeneratedItemType } from "../dtos/ai.dto";
 import fs from "fs";
+import { cleanEnv } from "../config/cloudinary";
 
 export class AIService {
   private genAI: GoogleGenerativeAI;
   private model: any;
 
   constructor() {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = cleanEnv(process.env.GEMINI_API_KEY);
 
     if (!apiKey) {
       throw new Error("GEMINI_API_KEY environment variable is not set");
@@ -142,6 +143,7 @@ Return ONLY valid JSON.`;
         }
 
         if (error?.status === 401 || error?.message?.includes("API key")) {
+          console.error("Gemini API key error:", error?.status, error?.message);
           throw new HttpException(500, "Invalid Gemini API key");
         }
 
@@ -163,8 +165,13 @@ Return ONLY valid JSON.`;
           );
         }
 
-        console.error("Gemini API Error:", error);
-        throw new HttpException(500, "Failed to analyze image with AI");
+        console.error("Gemini API Error:", error?.status, error?.message);
+        throw new HttpException(
+          500,
+          `Failed to analyze image with AI${
+            error?.status ? ` (Gemini ${error.status})` : ""
+          }: ${error?.message || "Unknown error"}`,
+        );
       }
     }
 
