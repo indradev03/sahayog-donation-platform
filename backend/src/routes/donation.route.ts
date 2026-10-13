@@ -107,6 +107,22 @@ router.delete(
   donationController.deleteDonation.bind(donationController),
 );
 
+// Admin get donor statistics by donor ID
+router.get(
+  "/admin/donor/:donorId/statistics",
+  authorizedMiddleware,
+  authorizeRoles("admin"),
+  donationController.getDonorStatisticsById.bind(donationController),
+);
+
+// Admin get donor donations by donor ID
+router.get(
+  "/admin/donor/:donorId/donations",
+  authorizedMiddleware,
+  authorizeRoles("admin"),
+  donationController.getDonorDonationsById.bind(donationController),
+);
+
 /**
  * NGO ROUTES (for claiming donations)
  */
@@ -173,6 +189,22 @@ router.get(
   authorizedMiddleware,
   authorizeRoles("ngo"),
   donationController.getNgoStatistics.bind(donationController),
+);
+
+// Admin get NGO statistics by NGO ID
+router.get(
+  "/admin/ngo/:ngoId/statistics",
+  authorizedMiddleware,
+  authorizeRoles("admin"),
+  donationController.getNgoStatisticsById.bind(donationController),
+);
+
+// Admin get NGO claimed donations by NGO ID
+router.get(
+  "/admin/ngo/:ngoId/donations",
+  authorizedMiddleware,
+  authorizeRoles("admin"),
+  donationController.getNgoClaimedDonationsById.bind(donationController),
 );
 
 export default router;
