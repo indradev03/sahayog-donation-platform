@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { NGO, getNgoProfileApi } from "@/app/lib/api/ngo.api";
 import {
@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import Button from "@/app/components/ui/button";
 
-export default function NGOProfilePage() {
+function NGOProfilePageContent() {
   const searchParams = useSearchParams();
   const { language, t } = useLanguage();
   const [user, setUser] = useState<NGO | null>(null);
@@ -756,6 +756,14 @@ export default function NGOProfilePage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function NGOProfilePage() {
+  return (
+    <Suspense fallback={null}>
+      <NGOProfilePageContent />
+    </Suspense>
   );
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Donor, getDonorProfileApi } from "@/app/lib/api/donor.api";
 import {
@@ -28,7 +28,7 @@ import {
 import Button from "@/app/components/ui/button";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 
-export default function ProfilePage() {
+function ProfilePageContent() {
   const { t } = useLanguage();
   const searchParams = useSearchParams();
   const [user, setUser] = useState<Donor | null>(null);
@@ -690,6 +690,14 @@ export default function ProfilePage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ProfilePage() {
+  return (
+    <Suspense fallback={null}>
+      <ProfilePageContent />
+    </Suspense>
   );
 }
 
