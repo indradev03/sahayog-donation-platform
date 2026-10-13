@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
         hostname: "api.sarojkumarayer.com.np",
         pathname: "/uploads/**",
       },
+      {
+        protocol: "https",
+        hostname: "unpkg.com",
+        pathname: "/leaflet@1.9.4/dist/images/**",
+      },
     ],
   },
 

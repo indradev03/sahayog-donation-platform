@@ -6,11 +6,20 @@ import path from "path";
  * Works with full URL or relative path
  */
 
-export const deleteFile = (fileName?: string) => {
-  if (!fileName) return;
+export const deleteFile = (filePath?: string) => {
+  if (!filePath) return;
 
   try {
-    const fullPath = path.join(process.cwd(), "uploads/profile", fileName);
+    // If it's already an absolute path, use it directly
+    // If it's a relative path, resolve it from the uploads directory
+    let fullPath: string;
+    
+    if (path.isAbsolute(filePath)) {
+      fullPath = filePath;
+    } else {
+      // Legacy support: if it's just a filename, assume it's in uploads/profile
+      fullPath = path.join(process.cwd(), "uploads/profile", filePath);
+    }
 
     if (fs.existsSync(fullPath)) {
       fs.unlinkSync(fullPath);

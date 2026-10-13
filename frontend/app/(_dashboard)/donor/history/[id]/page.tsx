@@ -8,16 +8,27 @@ import {
 import { Donation } from "@/app/lib/api/donation.api";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { Package, MapPin, Upload, X, ArrowLeft } from "lucide-react";
+import { Package, MapPin, Upload, X, ArrowLeft, Loader2, ImageIcon, Sparkles } from "lucide-react";
 import Button from "@/app/components/ui/button";
 import { useRouter, useParams } from "next/navigation";
+import dynamic from "next/dynamic";
+import { useLanguage } from "@/app/contexts/LanguageContext";
+
+const MapPicker = dynamic(
+  () => import("@/app/components/MapPicker"),
+  {
+    ssr: false,
+  }
+);
 
 export default function EditDonation() {
+  const { t } = useLanguage();
   const params = useParams();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [donation, setDonation] = useState<Donation | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [formData, setFormData] = useState({
     category: "Food" as "Food" | "Clothes" | "Others",
     title: "",
@@ -53,11 +64,11 @@ export default function EditDonation() {
         });
         setExistingPhotos(d.photos || []);
       } else {
-        toast.error("Failed to fetch donation");
+        toast.error(t("editDonation.error.fetchFailed"));
         router.push("/donor/history");
       }
     } catch (error) {
-      toast.error("An error occurred");
+      toast.error(t("editDonation.error.occurred"));
       router.push("/donor/history");
     } finally {
       setLoading(false);
@@ -69,7 +80,7 @@ export default function EditDonation() {
     const totalPhotos = existingPhotos.length + photos.length + files.length;
 
     if (totalPhotos > 5) {
-      toast.error("Maximum 5 photos allowed");
+      toast.error(t("createDonation.error.maxPhotos"));
       return;
     }
 
@@ -92,6 +103,49 @@ export default function EditDonation() {
 
   const removeExistingPhoto = (photoPath: string) => {
     setExistingPhotos(existingPhotos.filter((p) => p !== photoPath));
+  };
+
+  const handleLocationSelect = async (location: { latitude: number; longitude: number; address?: string }) => {
+    setSelectedLocation(location);
+    
+    // If address is provided from map, use it directly
+    if (location.address) {
+      setFormData({
+        ...formData,
+        pickupAddress: location.address,
+      });
+      return;
+    }
+    
+    // Otherwise use reverse geocoding for clicked locations
+    try {
+      const response = await fetch(
+        `/api/geocoding?type=reverse&lat=${location.latitude}&lon=${location.longitude}`
+      );
+      
+      if (response.ok) {
+        const data = await response.json();
+        
+        // Use formatted_address if available, otherwise display_name
+        const address = data.formatted_address || data.display_name;
+        
+        if (address) {
+          setFormData({
+            ...formData,
+            pickupAddress: address,
+          });
+          return;
+        }
+      }
+    } catch (error) {
+      console.error("Reverse geocoding error:", error);
+    }
+    
+    // Fallback to coordinates
+    setFormData({
+      ...formData,
+      pickupAddress: `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`,
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -120,16 +174,16 @@ export default function EditDonation() {
       const res = await updateDonationAction(params.id as string, data);
 
       if (res.success) {
-        toast.success("Donation updated successfully!");
+        toast.success(t("editDonation.success.updated"));
         router.push("/donor/history");
       } else {
         const errorMsg = res.errors
           ? Object.values(res.errors)[0]
-          : "Failed to update donation";
+          : t("editDonation.error.updateFailed");
         toast.error(errorMsg);
       }
     } catch (error) {
-      toast.error("An unexpected error occurred");
+      toast.error(t("editDonation.error.unexpected"));
     } finally {
       setSaving(false);
     }
@@ -138,7 +192,7 @@ export default function EditDonation() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-emerald-700">
-        <div className="animate-pulse font-medium">Loading donation...</div>
+        <div className="animate-pulse font-medium">{t("editDonation.loading")}</div>
       </div>
     );
   }
@@ -148,285 +202,305 @@ export default function EditDonation() {
   }
 
   return (
-    <div className="w-full max-w-8xl mx-auto px-4 py-8 font-sans antialiased text-gray-800">
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        hideProgressBar={false}
-      />
+    <div className="w-full max-w-[1400px] mx-auto px-6 py-12 font-sans antialiased text-gray-900">
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} />
 
-      <div className="max-w-8xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl font-semibold tracking-tight text-emerald-600 font-serif">
-            Edit Donation
-          </h1>
-          <p className="text-gray-500 mt-2">Update your donation details</p>
+      {/* Document header */}
+      <div className="mb-10 pb-6 border-b-2 border-emerald-600">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-serif font-semibold text-emerald-600">
+              {t("editDonation.title")}
+            </h1>
+            <p className="text-sm text-gray-500 mt-2">
+              {t("editDonation.description")}
+            </p>
+          </div>
+          <button
+            onClick={() => router.back()}
+            className="group flex items-center gap-2 text-emerald-600 hover:text-emerald-700 transition-colors font-medium text-sm"
+          >
+            <div className="p-2 bg-emerald-50 rounded-full group-hover:bg-emerald-100 transition-colors">
+              <ArrowLeft size={18} />
+            </div>
+            {t("editDonation.backToHistory")}
+          </button>
         </div>
       </div>
 
-      <div className="bg-white border border-gray-100 rounded-[2.5rem] p-8 md:p-10 shadow-[0_8px_32px_0_rgba(0,0,0,0.04)]">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* back button */}
-          <div className="mb-6">
-            <button
-              onClick={() => router.back()}
-              className="group flex items-center gap-2 text-emerald-600 hover:text-emerald-700 transition-colors font-medium text-sm"
-            >
-              <div className="p-2 bg-emerald-50 rounded-full group-hover:bg-emerald-100 transition-colors">
-                <ArrowLeft size={18} />
-              </div>
-              Back to History
-            </button>
+      <form onSubmit={handleSubmit} className="space-y-10">
+
+        {/* Section 1 — two-column layout: fields left, photos right */}
+        <section>
+          <div className="flex items-baseline gap-3 mb-6">
+            <span className="text-xs font-mono text-emerald-600">01</span>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-800 border-b border-emerald-200 pb-2 flex-1">
+              {t("createDonation.section.itemDetails")}
+            </h2>
           </div>
-          {/* Category */}
-          <div>
-            <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-3 block">
-              Category
-            </label>
-            <div className="grid grid-cols-3 gap-4">
-              {(["Food", "Clothes", "Others"] as const).map((cat) => (
-                <label
-                  key={cat}
-                  className={`flex items-center gap-3 py-3.5 px-4 rounded-2xl text-sm font-semibold cursor-pointer transition-all border uppercase tracking-wider select-none shadow-sm
-                      ${
-                        formData.category === cat
-                          ? "bg-emerald-500/10 border-emerald-500 text-emerald-800 ring-1 ring-emerald-500"
-                          : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
-                      }`}
-                >
+
+          <div className="grid lg:grid-cols-3 gap-10">
+            {/* Left: main fields, spans 2 cols */}
+            <div className="lg:col-span-2 space-y-6">
+              <div className="grid sm:grid-cols-2 gap-6">
+                {/* Category */}
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-semibold text-gray-600 mb-2 block">
+                    {t("createDonation.label.category")} <span className="text-gray-400">{t("createDonation.hint.required")}</span>
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(["Food", "Clothes", "Others"] as const).map((cat) => (
+                      <label
+                        key={cat}
+                        className={`flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium cursor-pointer transition-all select-none rounded-lg border
+                          ${
+                            formData.category === cat
+                              ? "bg-emerald-600 text-white border-emerald-600"
+                              : "bg-white text-gray-600 border-gray-300 hover:bg-emerald-50"
+                          }`}
+                      >
+                        <input
+                          type="radio"
+                          name="category"
+                          value={cat}
+                          checked={formData.category === cat}
+                          onChange={(e) =>
+                            setFormData({ ...formData, category: e.target.value as any })
+                          }
+                          className="hidden"
+                        />
+                        {cat === "Food" ? t("category.food") :
+                         cat === "Clothes" ? t("category.clothes") :
+                         t("category.others")}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Title */}
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-semibold text-gray-600 mb-2 block">
+                    {t("createDonation.label.title")} <span className="text-gray-400">{t("createDonation.hint.required")}</span>
+                  </label>
+                  <div className="relative flex items-center">
+                    <div className="absolute left-3 text-emerald-600">
+                      <Package size={16} />
+                    </div>
+                    <input
+                      type="text"
+                      className="w-full bg-white border border-gray-300 text-gray-900 pl-10 pr-4 py-3 text-sm focus:outline-none transition rounded-lg"
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      placeholder={t("createDonation.placeholder.title")}
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* Quantity */}
+                <div>
+                  <label className="text-xs font-semibold text-gray-600 mb-2 block">
+                    {t("createDonation.label.quantity")} <span className="text-gray-400">{t("createDonation.hint.required")}</span>
+                  </label>
                   <input
-                    type="radio"
-                    name="category"
-                    value={cat}
-                    checked={formData.category === cat}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        category: e.target.value as any,
-                      })
-                    }
-                    className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500"
+                    type="number"
+                    className="w-full bg-white border border-gray-300 text-gray-900 px-4 py-3 text-sm focus:outline-none transition rounded-lg"
+                    value={formData.quantity}
+                    onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
+                    placeholder={t("createDonation.placeholder.quantity")}
+                    min="1"
+                    required
                   />
-                  {cat}
+                </div>
+
+                {/* Unit */}
+                <div>
+                  <label className="text-xs font-semibold text-gray-600 mb-2 block">
+                    {t("createDonation.label.unit")} <span className="text-gray-400">{t("createDonation.hint.required")}</span>
+                  </label>
+                  <select
+                    className="w-full bg-white border border-gray-300 text-gray-900 px-4 py-3 text-sm focus:outline-none transition rounded-lg"
+                    value={formData.unit}
+                    onChange={(e) => setFormData({ ...formData, unit: e.target.value as any })}
+                    required
+                  >
+                    <option value="Pieces">{t("createDonation.unit.pieces")}</option>
+                    <option value="Kgs">{t("createDonation.unit.kgs")}</option>
+                    <option value="Packets">{t("createDonation.unit.packets")}</option>
+                    <option value="Liters">{t("createDonation.unit.liters")}</option>
+                  </select>
+                </div>
+
+                {/* Description */}
+                <div className="sm:col-span-2">
+                  <label className="text-xs font-semibold text-gray-600 mb-2 block">
+                    {t("createDonation.label.description")} <span className="text-gray-400">{t("createDonation.hint.requiredMinChars")}</span>
+                  </label>
+                  <textarea
+                    className="w-full bg-white border border-gray-300 text-gray-900 px-4 py-3 text-sm focus:outline-none transition resize-none rounded-lg"
+                    rows={5}
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    placeholder={t("createDonation.placeholder.description")}
+                    required
+                    minLength={10}
+                    maxLength={200}
+                  />
+                  <p className="text-xs text-gray-400 mt-1 text-right font-mono">
+                    {t("createDonation.charCount").replace("{current}", formData.description.length.toString())}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: photos, 1 col */}
+            <div>
+              <label className="text-xs font-semibold text-gray-600 mb-2 flex items-center justify-between">
+                <span className="flex items-center gap-1.5">
+                  <ImageIcon size={14} className="text-emerald-600" />
+                  {t("createDonation.label.photographs")}
+                </span>
+                <span className="text-gray-400 font-normal">{t("createDonation.hint.optionalMaxPhotos")}</span>
+              </label>
+
+              {/* Existing Photos */}
+              {existingPhotos.length > 0 && (
+                <div className="grid grid-cols-2 gap-3 mb-3">
+                  {existingPhotos.map((photo, index) => (
+                    <div key={index} className="relative group border border-emerald-300 rounded-lg overflow-hidden">
+                      <img
+                        src={`/uploads/donations/${photo}`}
+                        alt={`Existing photo ${index + 1}`}
+                        className="w-full h-32 object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeExistingPhoto(photo)}
+                        className="absolute -top-2 -right-2 bg-red-600 text-white p-2 opacity-0 group-hover:opacity-100 transition rounded-full shadow-md"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* New Photos Upload */}
+              <div className="border border-dashed border-emerald-300 p-6 hover:border-emerald-500 transition rounded-lg">
+                <input
+                  type="file"
+                  multiple
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden"
+                  id="photo-upload"
+                  disabled={existingPhotos.length + photos.length >= 5}
+                />
+                <label
+                  htmlFor="photo-upload"
+                  className={`flex flex-col items-center justify-center cursor-pointer ${
+                    existingPhotos.length + photos.length >= 5
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  }`}
+                >
+                  <Upload size={20} className="text-emerald-400 mb-2" />
+                  <span className="text-xs text-gray-600 font-medium text-center">{t("createDonation.hint.clickToUpload")}</span>
+                  <span className="text-xs text-gray-400 mt-1">{t("createDonation.hint.fileTypes")} ({t("editDonation.hint.maxMorePhotos").replace("{remaining}", (5 - existingPhotos.length - photos.length).toString())})</span>
                 </label>
-              ))}
+              </div>
+
+              {/* New Photo Previews */}
+              {previews.length > 0 && (
+                <div className="grid grid-cols-2 gap-3 mt-3">
+                  {previews.map((preview, index) => (
+                    <div key={index} className="relative group border border-emerald-300 rounded-lg overflow-hidden">
+                      <img
+                        src={preview}
+                        alt={`Preview ${index + 1}`}
+                        className="w-full h-32 object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeNewPhoto(index)}
+                        className="absolute -top-2 -right-2 bg-red-600 text-white p-2 opacity-0 group-hover:opacity-100 transition rounded-full shadow-md"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
+        </section>
 
-          {/* Title */}
-          <div>
-            <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-              Title
-            </label>
+        {/* Section 2 */}
+        <section>
+          <div className="flex items-baseline gap-3 mb-6">
+            <span className="text-xs font-mono text-emerald-600">02</span>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-800 border-b border-emerald-200 pb-2 flex-1">
+              {t("createDonation.section.collectionAddress")}
+            </h2>
+          </div>
+          <div className="lg:w-2/3">
             <div className="relative flex items-center">
-              <div className="absolute left-4 text-gray-400">
-                <Package size={18} />
+              <div className="absolute left-3 text-emerald-600">
+                <MapPin size={16} />
               </div>
               <input
                 type="text"
-                className="w-full bg-white border border-gray-200 text-gray-800 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none transition"
-                value={formData.title}
-                onChange={(e) =>
-                  setFormData({ ...formData, title: e.target.value })
-                }
-                placeholder="e.g., Rice and Wheat Donation"
-                required
-              />
-            </div>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-              Description
-            </label>
-            <textarea
-              className="w-full bg-white border border-gray-200 text-gray-800 px-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none transition resize-none"
-              rows={4}
-              value={formData.description}
-              onChange={(e) =>
-                setFormData({ ...formData, description: e.target.value })
-              }
-              placeholder="Describe your donation in detail (min 10 characters)"
-              required
-              minLength={10}
-              maxLength={200}
-            />
-            <p className="text-xs text-gray-400 mt-1">
-              {formData.description.length}/200 characters
-            </p>
-          </div>
-
-          {/* Quantity & Unit */}
-          <div className="grid sm:grid-cols-2 gap-6">
-            <div>
-              <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-                Quantity
-              </label>
-              <input
-                type="number"
-                className="w-full bg-white border border-gray-200 text-gray-800 px-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none transition"
-                value={formData.quantity}
-                onChange={(e) =>
-                  setFormData({ ...formData, quantity: e.target.value })
-                }
-                placeholder="Enter quantity"
-                min="1"
-                required
-              />
-            </div>
-            <div>
-              <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-                Unit
-              </label>
-              <select
-                className="w-full bg-white border border-gray-200 text-gray-800 px-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none transition"
-                value={formData.unit}
-                onChange={(e) =>
-                  setFormData({ ...formData, unit: e.target.value as any })
-                }
-                required
-              >
-                <option value="Pieces">Pieces</option>
-                <option value="Kgs">Kgs</option>
-                <option value="Packets">Packets</option>
-                <option value="Liters">Liters</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Pickup Address */}
-          <div>
-            <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-              Pickup Address
-            </label>
-            <div className="relative flex items-center">
-              <div className="absolute left-4 text-gray-400">
-                <MapPin size={18} />
-              </div>
-              <input
-                type="text"
-                className="w-full bg-white border border-gray-200 text-gray-800 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none transition"
+                className="w-full bg-white border border-gray-300 text-gray-900 pl-10 pr-4 py-3 text-sm focus:outline-none transition rounded-lg"
                 value={formData.pickupAddress}
-                onChange={(e) =>
-                  setFormData({ ...formData, pickupAddress: e.target.value })
-                }
-                placeholder="Enter pickup address"
+                onChange={(e) => setFormData({ ...formData, pickupAddress: e.target.value })}
+                placeholder={t("createDonation.placeholder.address")}
                 required
                 minLength={5}
               />
             </div>
-          </div>
 
-          {/* Existing Photos */}
-          {existingPhotos.length > 0 && (
-            <div>
-              <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-3 block">
-                Current Photos
-              </label>
-              <div className="grid grid-cols-5 gap-3">
-                {existingPhotos.map((photo, index) => (
-                  <div key={index} className="relative group">
-                    <img
-                      src={`/uploads/donations/${photo}`}
-                      alt={`Existing photo ${index + 1}`}
-                      className="w-full h-20 object-cover rounded-xl"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeExistingPhoto(photo)}
-                      className="absolute -top-2 -right-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                ))}
-              </div>
+            <div className="mt-4">
+              <p className="text-xs text-gray-500 mb-2">
+                {t("createDonation.hint.selectOnMap")}
+              </p>
+              <MapPicker onLocationSelect={handleLocationSelect} />
             </div>
-          )}
+          </div>
+        </section>
 
-          {/* New Photos Upload */}
-          <div>
-            <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-3 block">
-              Add New Photos (Max {5 - existingPhotos.length - photos.length}{" "}
-              more)
-            </label>
-            <div className="border-2 border-dashed border-gray-200 rounded-2xl p-6 hover:border-emerald-300 transition">
-              <input
-                type="file"
-                multiple
-                accept="image/*"
-                onChange={handleFileChange}
-                className="hidden"
-                id="photo-upload"
-                disabled={existingPhotos.length + photos.length >= 5}
-              />
-              <label
-                htmlFor="photo-upload"
-                className={`flex flex-col items-center justify-center cursor-pointer ${
-                  existingPhotos.length + photos.length >= 5
-                    ? "opacity-50 cursor-not-allowed"
-                    : ""
-                }`}
+        {/* Certification / submit */}
+        <div className="pt-8 border-t-2 border-emerald-600">
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-gray-500 max-w-md leading-relaxed">
+              {t("createDonation.certification")}
+            </p>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => router.push("/donor/history")}
+                disabled={saving}
+                className="shrink-0 px-6 py-3 text-xs font-bold uppercase tracking-wider border border-gray-300 text-gray-600 rounded-xl hover:bg-gray-50 transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <div className="bg-emerald-50 text-emerald-600 p-3 rounded-full mb-3">
-                  <Upload size={24} />
-                </div>
-                <span className="text-sm text-gray-600 font-medium">
-                  Click to upload photos
-                </span>
-                <span className="text-xs text-gray-400 mt-1">
-                  PNG, JPG up to {5 - existingPhotos.length - photos.length}{" "}
-                  files
-                </span>
-              </label>
+                {t("editDonation.button.cancel")}
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="shrink-0 px-6 py-3 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {saving ? (
+                  <span className="flex items-center justify-center gap-3">
+                    <Loader2 size={14} className="animate-spin" />
+                    {t("editDonation.button.updating")}
+                  </span>
+                ) : (
+                  t("editDonation.button.update")
+                )}
+              </button>
             </div>
-
-            {/* New Photo Previews */}
-            {previews.length > 0 && (
-              <div className="grid grid-cols-5 gap-3 mt-4">
-                {previews.map((preview, index) => (
-                  <div key={index} className="relative group">
-                    <img
-                      src={preview}
-                      alt={`New preview ${index + 1}`}
-                      className="w-full h-20 object-cover rounded-xl"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeNewPhoto(index)}
-                      className="absolute -top-2 -right-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
-                    >
-                      <X size={14} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
-
-          {/* Submit Button */}
-          <div className="pt-4 flex gap-4">
-            <Button
-              type="button"
-              onClick={() => router.push("/donor/history")}
-              variant="secondary"
-              className="flex-1 py-4 rounded-2xl text-base font-semibold"
-              disabled={saving}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={saving}
-              variant="green"
-              className="flex-1 py-4 rounded-2xl text-base font-semibold shadow-md shadow-emerald-600/10"
-            >
-              {saving ? "Updating..." : "Update Donation"}
-            </Button>
-          </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </div>
   );
 }

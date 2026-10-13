@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Donor, getDonorProfileApi } from "@/app/lib/api/donor.api";
 import {
   updateDonorProfileAction,
@@ -25,8 +26,11 @@ import {
   Gift,
 } from "lucide-react";
 import Button from "@/app/components/ui/button";
+import { useLanguage } from "@/app/contexts/LanguageContext";
 
 export default function ProfilePage() {
+  const { t } = useLanguage();
+  const searchParams = useSearchParams();
   const [user, setUser] = useState<Donor | null>(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -68,12 +72,22 @@ export default function ProfilePage() {
         setAddress(d.address || "");
         setGender(d.gender || "");
       } catch (err) {
-        toast.error("Failed to load profile data.");
+        toast.error(t("profile.error.loadFailed"));
       } finally {
         setLoading(false);
       }
     })();
   }, []);
+
+  // Check for password tab in URL and open modal
+  useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (tab === 'password') {
+      setShowPasswordModal(true);
+    } else if (tab === 'edit') {
+      setIsEditing(true);
+    }
+  }, [searchParams]);
 
   const image =
     preview ||
@@ -100,16 +114,16 @@ export default function ProfilePage() {
         setIsEditing(false);
         setFile(null);
         setPreview(null);
-        toast.success("Profile updated successfully!");
+        toast.success(t("profile.success.updated"));
         window.dispatchEvent(new Event("profile-updated"));
       } else {
         const errorMsg = res.errors
           ? Object.values(res.errors)[0]
-          : "Failed to update profile.";
+          : t("profile.error.updateFailed");
         toast.error(errorMsg);
       }
     } catch (error) {
-      toast.error("An unexpected error occurred.");
+      toast.error(t("profile.error.unexpected"));
     } finally {
       setIsSaving(false);
     }
@@ -144,18 +158,18 @@ export default function ProfilePage() {
       });
 
       if (res.success) {
-        toast.success("Password changed successfully!");
+        toast.success(t("profile.success.passwordChanged"));
         setShowPasswordModal(false);
         resetPasswordForm();
       } else {
         setPasswordErrors(res.errors || {});
         const errorMsg = res.errors
           ? Object.values(res.errors)[0]
-          : "Failed to change password.";
+          : t("profile.error.passwordFailed");
         toast.error(errorMsg);
       }
     } catch (error) {
-      toast.error("An unexpected error occurred.");
+      toast.error(t("profile.error.unexpected"));
     } finally {
       setIsChangingPassword(false);
     }
@@ -164,13 +178,13 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-emerald-700">
-        <div className="animate-pulse font-medium">Loading profile...</div>
+        <div className="animate-pulse font-medium">{t("profile.loading")}</div>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-8xl mx-auto px-4 py-8 font-sans antialiased text-gray-800">
+    <div className="w-full max-w-8xl mx-auto px-4 py-8 font-sans antialiased text-gray-800 ">
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -180,30 +194,35 @@ export default function ProfilePage() {
       <div className="max-w-8xl mx-auto">
         {/* HEADER */}
         <div className="mb-10">
-          <h1 className="text-4xl font-semibold tracking-tight text-emerald-600 font-serif">
-            Profile Settings
+          <h1 className="text-3xl font-semibold tracking-tight text-emerald-600  font-serif">
+            {t("profile.title")}
           </h1>
+        <p className="text-sm text-gray-500 mt-2">
+            {t("profile.description")}
+          </p>
         </div>
 
         {/* MAIN GRID */}
         <div className="grid md:grid-cols-3 gap-8 items-start">
           {/* LEFT PROFILE CARD */}
           <div className="space-y-6">
-            <div className="bg-white border border-gray-100 rounded-[2.5rem] p-8 shadow-[0_8px_32px_0_rgba(0,0,0,0.04)] flex flex-col items-center text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-6">
-                Donor Profile
+            <div className="relative bg-white  border border-gray-100  rounded-2xl p-8 shadow-[0_8px_32px_0_rgba(0,0,0,0.04)] flex flex-col items-center text-center">
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-400  mb-6">
+                {t("profile.donorProfile")}
               </p>
 
-              {/* AVATAR CONTAINER */}
-              <div className="relative group mb-6">
-                <div className="w-40 h-40 rounded-full overflow-hidden ring-4  ring-emerald-500 shadow-inner bg-gray-100">
+              {/* BACKGROUND IMAGE */}
+              <div className="absolute top-0 left-0 right-0 h-32 bg-cover bg-center bg-no-repeat rounded-t-2xl" style={{ backgroundImage: 'url("/profileback.png")' }}></div>
+
+              {/* FLOATING AVATAR */}
+              <div className="relative mb-4">
+                <div className="relative w-40 h-40 rounded-full overflow-hidden border-4 border-white bg-gray-100 mx-auto">
                   <img
                     src={image}
-                    className="w-full h-full object-cover"
+                    className="w-full  object-cover"
                     alt="profile"
                   />
                 </div>
-
                 {isEditing && (
                   <label className="absolute bottom-1 right-1 bg-white border border-gray-100 text-emerald-600 p-3 rounded-full cursor-pointer shadow-xl hover:scale-105 active:scale-95 transition duration-200 flex items-center justify-center">
                     <Camera size={18} />
@@ -222,29 +241,20 @@ export default function ProfilePage() {
               </div>
 
               {/* NAME & EMAIL */}
-              <h2 className="text-2xl font-medium text-gray-900 font-serif">
-                {user?.fullName || "Anonymous User"}
+              <h2 className="text-2xl font-medium text-gray-900  font-serif">
+                {user?.fullName || t("profile.anonymous")}
               </h2>
-              <p className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md mt-1">
+              <p className="text-xs font-medium text-emerald-600  bg-emerald-50  px-2 py-0.5 rounded-md mt-1">
                 @{username}
               </p>
-              <p className="text-sm text-gray-500/90 mt-1.5">{user?.email}</p>
-
-              {/* STATUS BADGE */}
-              <span className="mt-4 inline-flex items-center gap-1.5 text-xs bg-emerald-50 border border-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-medium">
-                <Circle
-                  size={6}
-                  className="fill-emerald-500 stroke-emerald-500 animate-pulse"
-                />
-                {user?.role || "Donor"}
-              </span>
+              <p className="text-sm text-gray-500/90  mt-1.5">{user?.email}</p>
 
               {/* REWARD POINTS */}
-              <div className="mt-4 bg-linear-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 w-full">
+              <div className="mt-4 w-full p-4">
                 <div className="flex items-center justify-center gap-2">
                   <Gift className="w-5 h-5 text-amber-600" />
                   <span className="text-sm font-semibold text-amber-800">
-                    {user?.rewardPoints || 0} Reward Points
+                    {t("profile.rewardPoints").replace("{points}", (user?.rewardPoints || 0).toString())}
                   </span>
                 </div>
               </div>
@@ -255,9 +265,14 @@ export default function ProfilePage() {
                   onClick={() => setIsEditing(!isEditing)}
                   disabled={isSaving}
                   variant={isEditing ? "secondary" : "green"}
-                  className="rounded-3xl!"
+                  className="rounded-2xl! flex items-center justify-center gap-2"
                 >
-                  {isEditing ? "Cancel Editing" : "Edit Profile"}
+                  {isEditing ? t("profile.cancelEditing") : (
+                    <>
+                      <Camera size={16} />
+                      {t("profile.editProfile")}
+                    </>
+                  )}
                 </Button>
               </div>
 
@@ -266,33 +281,24 @@ export default function ProfilePage() {
                 <Button
                   onClick={() => setShowPasswordModal(true)}
                   disabled={isSaving}
-                  variant="orange"
-                  className="rounded-3xl! flex items-center justify-center gap-2"
+                  variant="secondary_outline"
+                  className="rounded-2xl! flex items-center justify-center gap-2"
                 >
                   <Lock size={16} />
-                  Change Password
+                  {t("profile.changePassword")}
                 </Button>
               </div>
             </div>
 
-            {/* LOWER STATS BADGE */}
-            <div className="bg-white border border-gray-100 rounded-2xl p-4 flex items-center justify-between shadow-sm">
-              <span className="text-sm text-gray-600 font-medium">
-                Account Status
-              </span>
-              <span className="text-xs bg-emerald-500/10 text-emerald-800 px-3 py-1 rounded-full font-semibold flex items-center gap-1">
-                Active
-              </span>
-            </div>
           </div>
 
           {/* RIGHT CONTENT CARD */}
           <div className="md:col-span-2">
-            <div className="bg-white border border-gray-100 rounded-[2.5rem] p-8 md:p-10 shadow-[0_8px_32px_0_rgba(0,0,0,0.03)] min-h-115] flex flex-col justify-between">
+            <div className="bg-white  border border-gray-100  rounded-2xl p-8 md:p-8 shadow-[0_8px_32px_0_rgba(0,0,0,0.03)] min-h-115] flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-100">
-                  <h3 className="text-xl font-semibold text-emerald-600 font-serif">
-                    Personal Information
+                <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-100 ">
+                  <h3 className="text-xl font-semibold text-emerald-600  font-serif">
+                    {t("profile.personalInfo")}
                   </h3>
                 </div>
 
@@ -301,46 +307,46 @@ export default function ProfilePage() {
                   <div className="space-y-6">
                     <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
                       {/* FULL NAME */}
-                      <div className="flex items-start gap-4 p-2 rounded-xl hover:bg-gray-50/50 transition">
-                        <div className="bg-emerald-50 text-emerald-600 p-2.5 rounded-xl mt-0.5">
+                      <div className="flex items-start gap-4 p-2 rounded-2xl hover:bg-gray-50/50 /50 transition">
+                        <div className="bg-emerald-50  text-emerald-600  p-2.5 rounded-2xl mt-0.5">
                           <User size={18} />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                            Full Name
+                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400  block mb-0.5">
+                            {t("profile.fullName")}
                           </span>
-                          <span className="text-base font-medium text-gray-900">
+                          <span className="text-base font-medium text-gray-900 ">
                             {fullName || "—"}
                           </span>
                         </div>
                       </div>
 
                       {/* USERNAME */}
-                      <div className="flex items-start gap-4 p-2 rounded-xl hover:bg-gray-50/50 transition">
-                        <div className="bg-emerald-50 text-emerald-600 p-2.5 rounded-xl mt-0.5">
+                      <div className="flex items-start gap-4 p-2 rounded-2xl hover:bg-gray-50/50 /50 transition">
+                        <div className="bg-emerald-50  text-emerald-600  p-2.5 rounded-2xl mt-0.5">
                           <AtSign size={18} />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-1">
-                            Username
+                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400  block mb-1">
+                            {t("profile.username")}
                           </span>
-                          <span className="inline-flex items-center text-sm font-mono font-medium text-emerald-700 bg-emerald-50/60 px-2.5 py-0.5 rounded-md border border-emerald-100/50">
+                          <span className="inline-flex items-center text-sm font-mono font-medium text-emerald-700  bg-emerald-50/60  px-2.5 py-0.5 rounded-md border border-emerald-100/50 /50">
                             @{username || "—"}
                           </span>
                         </div>
                       </div>
 
                       {/* PHONE NUMBER */}
-                      <div className="flex items-start gap-4 p-2 rounded-xl hover:bg-gray-50/50 transition group">
-                        <div className="bg-emerald-50 text-emerald-600 p-2.5 rounded-xl mt-0.5">
+                      <div className="flex items-start gap-4 p-2 rounded-2xl hover:bg-gray-50/50 /50 transition group">
+                        <div className="bg-emerald-50  text-emerald-600  p-2.5 rounded-2xl mt-0.5">
                           <Phone size={18} />
                         </div>
                         <div className="flex-1">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                            Phone Number
+                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400  block mb-0.5">
+                            {t("profile.phoneNumber")}
                           </span>
                           <div className="flex items-center justify-between">
-                            <span className="text-base font-medium text-gray-800 tracking-wide">
+                            <span className="text-base font-medium text-gray-800  tracking-wide">
                               {phoneNumber || "—"}
                             </span>
                             {phoneNumber && (
@@ -348,11 +354,11 @@ export default function ProfilePage() {
                                 type="button"
                                 onClick={() => {
                                   navigator.clipboard.writeText(phoneNumber);
-                                  toast.info("Copied phone number!");
+                                  toast.info(t("profile.copiedPhone"));
                                 }}
-                                className="text-xs text-emerald-600 opacity-0 group-hover:opacity-100 transition px-2 py-0.5 bg-emerald-50 rounded hover:bg-emerald-100"
+                                className="text-xs text-emerald-600  opacity-0 group-hover:opacity-100 transition px-2 py-0.5 bg-emerald-50  rounded hover:bg-emerald-100 "
                               >
-                                Copy
+                                {t("profile.copy")}
                               </button>
                             )}
                           </div>
@@ -360,43 +366,45 @@ export default function ProfilePage() {
                       </div>
 
                       {/* ADDRESS */}
-                      <div className="flex items-start gap-4 p-2 rounded-xl hover:bg-gray-50/50 transition">
-                        <div className="bg-emerald-50 text-emerald-600 p-2.5 rounded-xl mt-0.5">
+                      <div className="flex items-start gap-4 p-2 rounded-2xl hover:bg-gray-50/50 /50 transition">
+                        <div className="bg-emerald-50  text-emerald-600  p-2.5 rounded-2xl mt-0.5">
                           <MapPin size={18} />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                            Address
+                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400  block mb-0.5">
+                            {t("profile.address")}
                           </span>
-                          <span className="text-base font-medium text-gray-800">
+                          <span className="text-base font-medium text-gray-800 ">
                             {address || "—"}
                           </span>
                         </div>
                       </div>
 
                       {/* GENDER */}
-                      <div className="flex items-start gap-4 p-2 rounded-xl hover:bg-gray-50/50 transition">
-                        <div className="bg-emerald-50 text-emerald-600 p-2.5 rounded-xl mt-0.5">
+                      <div className="flex items-start gap-4 p-2 rounded-2xl hover:bg-gray-50/50 /50 transition">
+                        <div className="bg-emerald-50  text-emerald-600  p-2.5 rounded-2xl mt-0.5">
                           <User size={18} />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-1">
-                            Gender
+                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400  block mb-1">
+                            {t("profile.gender")}
                           </span>
                           {gender ? (
                             <span
                               className={`inline-flex items-center text-xs px-2.5 py-0.5 rounded-full font-medium border uppercase tracking-wider ${
                                 gender === "male"
-                                  ? "bg-blue-50 border-blue-100 text-blue-700"
+                                  ? "bg-blue-50  border-blue-100  text-blue-700 "
                                   : gender === "female"
-                                    ? "bg-pink-50 border-pink-100 text-pink-700"
-                                    : "bg-purple-50 border-purple-100 text-purple-700"
+                                    ? "bg-pink-50  border-pink-100  text-pink-700 "
+                                    : "bg-purple-50  border-purple-100  text-purple-700 "
                               }`}
                             >
-                              {gender}
+                              {gender === "male" ? t("profile.gender.male") :
+                               gender === "female" ? t("profile.gender.female") :
+                               t("profile.gender.other")}
                             </span>
                           ) : (
-                            <span className="text-base font-medium text-gray-400">
+                            <span className="text-base font-medium text-gray-400 ">
                               —
                             </span>
                           )}
@@ -405,17 +413,17 @@ export default function ProfilePage() {
                     </div>
 
                     {/* EMAIL ADDRESS */}
-                    <div className="mt-4 pt-4 border-t border-gray-100/70">
-                      <div className="bg-gray-50/50 border border-gray-100 rounded-2xl p-4 flex items-center justify-between group hover:bg-gray-50 transition">
+                    <div className=" pt-2 ">
+                      <div className=" rounded-2xl p-4 flex items-center justify-between group hover:bg-gray-50  transition">
                         <div className="flex items-center gap-4">
-                          <div className="bg-white border border-gray-200/60 text-gray-500 p-3 rounded-xl shadow-sm">
+                          <div className="bg-emerald-50 text-green-600  p-3 rounded-2xl ">
                             <Mail size={18} />
                           </div>
                           <div>
-                            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
-                              Primary Email Address
+                            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400  block mb-0.5">
+                             {t("profile.emailAddress")}
                             </span>
-                            <span className="text-sm md:text-base font-medium text-gray-900">
+                            <span className="text-sm md:text-base font-medium text-emerald-600 ">
                               {user?.email || "—"}
                             </span>
                           </div>
@@ -425,15 +433,22 @@ export default function ProfilePage() {
                             type="button"
                             onClick={() => {
                               navigator.clipboard.writeText(user.email);
-                              toast.info("Copied email address!");
+                              toast.info(t("profile.copiedEmail"));
                             }}
-                            className="text-xs text-gray-600 bg-white border border-gray-200 shadow-sm px-3 py-1.5 rounded-xl hover:bg-gray-50 transition"
+                            className="text-xs text-gray-600  bg-white  border border-gray-200  px-3 py-1.5 rounded-2xl hover:bg-gray-50  transition"
                           >
-                            Copy Link
+                            {t("profile.copyLink")}
                           </button>
                         )}
                       </div>
                     </div>
+                                    <div className="flex items-center gap-2.5 text-xs md:text-sm text-emerald-800  font-medium bg-emerald-50/60  border border-emerald-100/50 /50 px-4 py-2.5 rounded-2xl">
+                  <CheckCircle2
+                    size={16}
+                    className="text-emerald-600  shrink-0"
+                  />
+                  {t("profile.availableForDonations")}
+                </div>
                   </div>
                 ) : (
                   /* ELEVATED EDIT MODE FORM */
@@ -444,17 +459,17 @@ export default function ProfilePage() {
                   >
                     {/* USERNAME (LOCKED) */}
                     <div className="relative group">
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-                        Username (Locked)
+                      <label className="text-xs uppercase tracking-wider text-gray-400  font-semibold mb-2 block">
+                        Username 
                       </label>
                       <div className="relative flex items-center">
-                        <div className="absolute left-4 text-gray-400 flex items-center justify-center">
+                        <div className="absolute left-4 text-emerald-600  flex items-center justify-center">
                           <Lock size={16} />
                         </div>
                         <input
                           type="text"
                           disabled
-                          className="w-full bg-gray-50 border border-gray-200 text-gray-400/80 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-mono cursor-not-allowed select-none transition"
+                          className="w-full bg-white   text-emerald-600 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-mono cursor-not-allowed select-none transition"
                           value={username ? `@${username}` : ""}
                         />
                       </div>
@@ -462,83 +477,83 @@ export default function ProfilePage() {
 
                     {/* FULL NAME */}
                     <div>
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
+                      <label className="text-xs uppercase tracking-wider text-gray-400  font-semibold mb-2 block">
                         Full Name
                       </label>
                       <div className="relative flex items-center">
-                        <div className="absolute left-4 text-gray-400 flex items-center justify-center">
+                        <div className="absolute left-4 text-gray-400  flex items-center justify-center">
                           <User size={16} />
                         </div>
                         <input
                           type="text"
-                          className="w-full bg-white border border-gray-200 text-gray-800 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none transition duration-200"
+                          className="w-full bg-white  border border-gray-200  text-gray-800  pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none transition duration-200"
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
-                          placeholder="Enter your full name"
+                          placeholder={t("profile.placeholder.fullName")}
                         />
                       </div>
                     </div>
 
                     {/* PHONE NUMBER */}
                     <div>
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
+                      <label className="text-xs uppercase tracking-wider text-gray-400  font-semibold mb-2 block">
                         Phone Number
                       </label>
                       <div className="relative flex items-center">
-                        <div className="absolute left-4 text-gray-400 flex items-center justify-center">
+                        <div className="absolute left-4 text-gray-400  flex items-center justify-center">
                           <Phone size={16} />
                         </div>
                         <input
                           type="text"
-                          className="w-full bg-white border border-gray-200 text-gray-800 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none transition duration-200"
+                          className="w-full bg-white  border border-gray-200  text-gray-800  pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none transition duration-200"
                           value={phoneNumber}
                           onChange={(e) => setPhoneNumber(e.target.value)}
-                          placeholder="Enter your phone number"
+                          placeholder={t("profile.placeholder.phoneNumber")}
                         />
                       </div>
                     </div>
 
                     {/* ADDRESS */}
                     <div>
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
+                      <label className="text-xs uppercase tracking-wider text-gray-400  font-semibold mb-2 block">
                         Address
                       </label>
                       <div className="relative flex items-center">
-                        <div className="absolute left-4 text-gray-400 flex items-center justify-center">
+                        <div className="absolute left-4 text-gray-400  flex items-center justify-center">
                           <MapPin size={16} />
                         </div>
                         <input
                           type="text"
-                          className="w-full bg-white border border-gray-200 text-gray-800 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none transition duration-200"
+                          className="w-full bg-white  border border-gray-200  text-gray-800  pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 focus:outline-none transition duration-200"
                           value={address}
                           onChange={(e) => setAddress(e.target.value)}
-                          placeholder="City, Country"
+                          placeholder={t("profile.placeholder.address")}
                         />
                       </div>
                     </div>
 
                     {/* EMAIL ADDRESS (LOCKED) */}
                     <div className="sm:col-span-2">
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
-                        Email Address (Locked)
+                      <label className="text-xs uppercase tracking-wider text-gray-400  font-semibold mb-2 block">
+                        Email Address 
                       </label>
                       <div className="relative flex items-center">
-                        <div className="absolute left-4 text-gray-400 flex items-center justify-center">
+                        <div className="absolute left-4 text-emerald-600  flex items-center justify-center">
                           <Lock size={16} />
                         </div>
                         <input
                           type="text"
                           disabled
-                          className="w-full bg-gray-50 border border-gray-200 text-gray-400/80 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium cursor-not-allowed select-none transition"
+                          className="w-full  bg-white   text-emerald-600 pl-11 pr-4 py-3.5 rounded-2xl text-sm font-medium cursor-not-allowed select-none transition"
                           value={user?.email || ""}
                         />
                       </div>
                     </div>
 
                     {/* RADIO GENDER INPUTS (WITH ENHANCED CONTAINERS) */}
-                    <div className="sm:col-span-2 flex flex-col mt-2">
-                      <label className="text-xs text-gray-400 font-semibold tracking-wide mb-3 uppercase">
-                        Gender
+                    <div className="sm:col-span-2 flex flex-col ">
+                      <label className="text-xs text-gray-400  font-semibold tracking-wide mb-3 uppercase">
+                        {t("profile.gender")}
                       </label>
                       <div className="grid grid-cols-3 gap-4">
                         {(["male", "female", "other"] as const).map((g) => {
@@ -546,11 +561,11 @@ export default function ProfilePage() {
                           return (
                             <label
                               key={g}
-                              className={`flex items-center gap-3 py-3.5 px-4 rounded-2xl text-xs font-semibold cursor-pointer transition-all border uppercase tracking-wider select-none shadow-sm
+                              className={`flex items-center gap-3 py-3.5 px-4 rounded-2xl text-xs font-semibold cursor-pointer transition-all border uppercase tracking-wider select-none
                                 ${
                                   isSelected
-                                    ? "bg-emerald-500/10 border-emerald-500 text-emerald-800 ring-1 ring-emerald-500"
-                                    : "bg-white border-gray-200 text-gray-600 hover:bg-gray-50"
+                                    ? "bg-emerald-500/10  border-emerald-500 text-emerald-800  ring-1 ring-emerald-500 dark:ring-emerald-500"
+                                    : "bg-white  border-gray-200  text-gray-600  hover:bg-gray-50"
                                 }`}
                             >
                               <input
@@ -559,9 +574,11 @@ export default function ProfilePage() {
                                 value={g}
                                 checked={isSelected}
                                 onChange={() => setGender(g)}
-                                className="w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500 focus:ring-offset-0 cursor-pointer"
+                                className="w-4 h-4 text-emerald-600 border-gray-300 dark:border-slate-500 focus:ring-emerald-500 focus:ring-offset-0 cursor-pointer"
                               />
-                              {g}
+                              {g === "male" ? t("profile.gender.male") :
+                               g === "female" ? t("profile.gender.female") :
+                               t("profile.gender.other")}
                             </label>
                           );
                         })}
@@ -572,14 +589,7 @@ export default function ProfilePage() {
               </div>
 
               {/* ACTION LOWER BAR */}
-              <div className="mt-10 border-t border-gray-100 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-2.5 text-xs md:text-sm text-emerald-800 font-medium bg-emerald-50/60 border border-emerald-100/50 px-4 py-2.5 rounded-xl">
-                  <CheckCircle2
-                    size={16}
-                    className="text-emerald-600 shrink-0"
-                  />
-                  Available for donations and collaboration
-                </div>
+              <div className="mt-6 flex flex-col sm:flex-row ">
 
                 {isEditing && (
                   <div className="w-full sm:w-auto">
@@ -588,9 +598,9 @@ export default function ProfilePage() {
                       form="profileForm"
                       disabled={isSaving}
                       variant="green"
-                      className="px-8! py-3.5! rounded-full! text-sm tracking-wide shadow-md shadow-emerald-600/10"
+                      className="px-8! py-3.5! rounded-full! text-sm tracking-wide"
                     >
-                      {isSaving ? "Saving..." : "Save Changes"}
+                      {isSaving ? t("profile.saving") : t("profile.save")}
                     </Button>
                   </div>
                 )}
@@ -603,31 +613,29 @@ export default function ProfilePage() {
       {/* CHANGE PASSWORD MODAL */}
       {showPasswordModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white w-full max-w-md rounded-4xl shadow-[0_8px_32px_0_rgba(0,0,0,0.12)] p-8 relative">
-            {/* CLOSE BUTTON */}
-            <button
-              onClick={closePasswordModal}
-              disabled={isChangingPassword}
-              className="absolute top-6 right-6 text-gray-400 hover:text-gray-600 transition disabled:opacity-50"
-            >
-              <X size={20} />
-            </button>
-
-            <div className="flex items-center gap-3 mb-6">
-              <div className="bg-amber-50 border border-amber-100 text-orange-600 p-3 rounded-2xl">
-                <Lock size={20} />
-              </div>
-              <h3 className="text-xl font-medium text-gray-900 font-serif">
-                Change Password
-              </h3>
+          <div className="bg-white  w-full max-w-md rounded-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.4)] overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between p-6 border-b border-gray-100">
+              <h2 className="text-2xl font-semibold tracking-tight text-emerald-600 font-serif">
+                {t("profile.passwordModal.title")}
+              </h2>
+              <button
+                onClick={closePasswordModal}
+                disabled={isChangingPassword}
+                className="group flex h-9 w-9 items-center justify-center rounded-full bg-red-100 transition-colors hover:bg-red-600 disabled:opacity-50"
+              >
+                <X className="h-5 w-5 text-red-600 transition-colors group-hover:text-white" />
+              </button>
             </div>
+
+            <div className="p-6">
 
             <form
               onSubmit={handleChangePassword}
               className="flex flex-col gap-4"
             >
               <PasswordField
-                label="Current Password"
+                label={t("profile.passwordModal.currentPassword")}
                 value={currentPassword}
                 setValue={setCurrentPassword}
                 show={showCurrentPw}
@@ -635,7 +643,7 @@ export default function ProfilePage() {
                 error={passwordErrors.currentPassword}
               />
               <PasswordField
-                label="New Password"
+                label={t("profile.passwordModal.newPassword")}
                 value={newPassword}
                 setValue={setNewPassword}
                 show={showNewPw}
@@ -643,7 +651,7 @@ export default function ProfilePage() {
                 error={passwordErrors.newPassword}
               />
               <PasswordField
-                label="Confirm New Password"
+                label={t("profile.passwordModal.confirmPassword")}
                 value={confirmNewPassword}
                 setValue={setConfirmNewPassword}
                 show={showConfirmPw}
@@ -663,20 +671,21 @@ export default function ProfilePage() {
                   onClick={closePasswordModal}
                   disabled={isChangingPassword}
                   variant="secondary"
-                  className="rounded-3xl!"
+                  className="rounded-2xl"
                 >
-                  Cancel
+                  {t("profile.passwordModal.cancel")}
                 </Button>
                 <Button
                   type="submit"
                   disabled={isChangingPassword}
-                  variant="orange"
-                  className="rounded-3xl!"
+                  variant="green"
+                  className="rounded-2xl"
                 >
-                  {isChangingPassword ? "Updating..." : "Update Password"}
+                  {isChangingPassword ? t("profile.passwordModal.updating") : t("profile.passwordModal.update")}
                 </Button>
               </div>
             </form>
+            </div>
           </div>
         </div>
       )}
@@ -703,19 +712,19 @@ function PasswordField({
 }) {
   return (
     <div className="flex flex-col">
-      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2">
+      <label className="text-xs uppercase tracking-wider text-gray-400  font-semibold mb-2">
         {label}
       </label>
       <div className="relative flex items-center">
-        <div className="absolute left-4 text-orange-500 flex items-center justify-center">
+        <div className="absolute left-4 text-emerald-600 dark:text-emerald-600 flex items-center justify-center">
           <Lock size={18} />
         </div>
         <input
           type={show ? "text" : "password"}
-          className={`w-full bg-gray-50 border text-gray-700 pl-12 pr-12 py-3.5 rounded-2xl text-sm focus:ring-2 focus:bg-white focus:outline-none transition duration-200 ${
+          className={`w-full bg-gray-50  border text-gray-700  pl-12 pr-12 py-3.5 rounded-2xl text-sm focus:ring-2 focus:bg-white focus:outline-none transition duration-200 ${
             error
-              ? "border-red-300 focus:ring-red-200"
-              : "border-gray-200/60 focus:ring-orange-200"
+              ? "border-red-300 dark:border-red-700 "
+              : "border-gray-200/60  focus:ring-emerald-600 "
           }`}
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -724,13 +733,13 @@ function PasswordField({
         <button
           type="button"
           onClick={() => setShow(!show)}
-          className="absolute right-4 text-gray-400 hover:text-gray-600 transition"
+          className="absolute right-4 text-gray-400  hover:text-emerald-700 dark:hover:text-emerald-600 transition"
         >
-          {show ? <EyeOff size={18} /> : <Eye size={18} />}
+          {show ? <Eye size={18} /> : <EyeOff size={18} />}
         </button>
       </div>
       {error && (
-        <span className="text-xs text-red-500 font-medium mt-1.5">{error}</span>
+        <span className="text-xs text-red-500 dark:text-red-400 font-medium mt-1.5">{error}</span>
       )}
     </div>
   );

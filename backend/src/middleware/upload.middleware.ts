@@ -9,6 +9,11 @@ const createFolder = (folderPath: string) => {
   }
 };
 
+// Get the absolute path to the uploads directory from the project root
+const getUploadsPath = (subFolder: string) => {
+  return path.join(process.cwd(), "uploads", subFolder);
+};
+
 const allowedTypes = [
   "image/jpeg",
   "image/jpg",
@@ -27,7 +32,7 @@ export const createUpload = (
 ) => {
   const storage = multer.diskStorage({
     destination: (req: Request, file, cb) => {
-      const folder = `uploads/${mainFolder}/`;
+      const folder = getUploadsPath(mainFolder);
       createFolder(folder);
       cb(null, folder);
     },

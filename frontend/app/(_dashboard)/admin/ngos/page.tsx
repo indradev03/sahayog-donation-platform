@@ -23,6 +23,30 @@ import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donatio
 
 const PAGE_SIZE = 7;
 
+// Function to get initials from name
+const getInitials = (name: string) => {
+  return name
+    .split(' ')
+    .map(word => word[0])
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+};
+
+// Function to get color based on name
+const getAvatarColor = (name: string) => {
+  const colors = [
+    { bg: 'bg-emerald-100', text: 'text-emerald-700' },
+    { bg: 'bg-blue-100', text: 'text-blue-700' },
+    { bg: 'bg-purple-100', text: 'text-purple-700' },
+    { bg: 'bg-pink-100', text: 'text-pink-700' },
+    { bg: 'bg-orange-100', text: 'text-orange-700' },
+    { bg: 'bg-teal-100', text: 'text-teal-700' },
+  ];
+  const index = name.charCodeAt(0) % colors.length;
+  return colors[index];
+};
+
 export default function AdminNGOsPage() {
   const router = useRouter();
   const [ngos, setNgos] = useState<NGO[]>([]);
@@ -98,24 +122,37 @@ export default function AdminNGOsPage() {
       <ToastContainer position="top-right" autoClose={3000} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-semibold tracking-tight text-emerald-600 font-serif">
-            NGOs
-          </h1>
-          <p className="text-gray-500 mt-2">
-            {total} registered organization{total === 1 ? "" : "s"}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <h1 className="text-4xl font-extrabold tracking-tight text-emerald-900">
+              NGOs
+            </h1>
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+              {total} Registered Organization{total === 1 ? "" : "s"}
+            </span>
+          </div>
+          <p className="text-sm text-slate-500 max-w-xl">
+            Manage registered non-profits, verify credentials, and track organization status.
           </p>
         </div>
 
-        <form onSubmit={handleSearchSubmit} className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name, email, reg. number…"
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-400"
-          />
+        <form onSubmit={handleSearchSubmit} className="flex gap-3 w-full sm:w-auto">
+          <div className="relative w-full sm:w-80">
+            <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name, email, reg. number…"
+              className="w-full pl-12 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200"
+            />
+          </div>
+          <button
+            type="submit"
+            className="px-6 py-3 rounded-2xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all duration-200 whitespace-nowrap"
+          >
+            Search
+          </button>
         </form>
       </div>
 
@@ -169,10 +206,17 @@ export default function AdminNGOsPage() {
                     className="hover:bg-slate-50/40 transition-all duration-200 cursor-pointer"
                   >
                     <td className="px-6 py-4">
-                      <p className="font-semibold text-slate-800">
-                        {ngo.organizationName}
-                      </p>
-                      <p className="text-xs text-slate-400">{ngo.email}</p>
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold ${getAvatarColor(ngo.organizationName).bg} ${getAvatarColor(ngo.organizationName).text}`}>
+                          {getInitials(ngo.organizationName)}
+                        </div>
+                        <div>
+                          <p className="font-bold text-slate-900">
+                            {ngo.organizationName}
+                          </p>
+                          <p className="text-xs text-slate-400">{ngo.email}</p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-6 py-4 text-slate-600">
                       {ngo.contactPerson}

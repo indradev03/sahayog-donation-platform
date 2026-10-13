@@ -31,14 +31,20 @@ class EmailService {
   }
 
   async sendNGOVerificationEmail(ngoName: string, ngoEmail: string) {
-    console.log(`Attempting to send verification email to ${ngoEmail} for ${ngoName}`);
-    console.log(`Email config: ${process.env.EMAIL_USER}, host: ${process.env.EMAIL_HOST}`);
-    
+    console.log(
+      `Attempting to send verification email to ${ngoEmail} for ${ngoName}`,
+    );
+    console.log(
+      `Email config: ${process.env.EMAIL_USER}, host: ${process.env.EMAIL_HOST}`,
+    );
+
     const mailOptions = {
-      from: process.env.EMAIL_FROM || `"SewaSetu Support" <${process.env.EMAIL_USER}>`,
+      from:
+        process.env.EMAIL_FROM ||
+        `"Sahayog Support" <${process.env.EMAIL_USER}>`,
       to: ngoEmail,
       subject: "Your NGO Account Has Been Verified",
-      replyTo: "no-reply@sewasetu.com",
+      replyTo: "no-reply@sahayog.com",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h2 style="color: #4CAF50;">Your NGO Account Has Been Verified</h2>
@@ -73,12 +79,18 @@ class EmailService {
     }
   }
 
-  async sendNGORejectionEmail(ngoName: string, ngoEmail: string, reason?: string) {
+  async sendNGORejectionEmail(
+    ngoName: string,
+    ngoEmail: string,
+    reason?: string,
+  ) {
     const mailOptions = {
-      from: process.env.EMAIL_FROM || `"SewaSetu Support" <${process.env.EMAIL_USER}>`,
+      from:
+        process.env.EMAIL_FROM ||
+        `"Sahayog Support" <${process.env.EMAIL_USER}>`,
       to: ngoEmail,
       subject: "Your NGO Account Verification Status",
-      replyTo: "no-reply@sewasetu.com",
+      replyTo: "no-reply@sahayog.com",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h2 style="color: #f44336;">Your NGO Account Verification Status</h2>
@@ -112,14 +124,20 @@ class EmailService {
     }
   }
 
-  async sendPasswordResetEmail(email: string, resetCode: string, name?: string) {
+  async sendPasswordResetEmail(
+    email: string,
+    resetCode: string,
+    name?: string,
+  ) {
     console.log(`Attempting to send password reset email to ${email}`);
-    
+
     const mailOptions = {
-      from: process.env.EMAIL_FROM || `"SewaSetu Support" <${process.env.EMAIL_USER}>`,
+      from:
+        process.env.EMAIL_FROM ||
+        `"Sahayog Support" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: "Password Reset Request",
-      replyTo: "no-reply@sewasetu.com",
+      replyTo: "no-reply@sahayog.com",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h2 style="color: #4CAF50;">Password Reset Request</h2>
@@ -137,7 +155,7 @@ class EmailService {
           <p>If you did not request this password reset, please ignore this email.</p>
           
           <p>Best regards,<br>
-          The SewaSetu Team</p>
+          The Sahayog Team</p>
           
           <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
           

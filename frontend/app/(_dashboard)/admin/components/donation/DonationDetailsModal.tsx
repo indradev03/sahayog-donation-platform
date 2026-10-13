@@ -63,10 +63,10 @@ export default function DonationDetailsModal({
   const canReject = donation.adminStatus === "Pending";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 overflow-y-auto py-8">
-      <div className="w-full max-w-4xl rounded-4xl bg-white shadow-xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 py-8">
+      <div className="w-full max-w-4xl max-h-[90vh] rounded-4xl bg-white shadow-xl overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-100">
+        <div className="flex items-center justify-between p-6 border-b border-gray-100 flex-shrink-0">
           <h2 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
             Donation Details
           </h2>
@@ -78,7 +78,7 @@ export default function DonationDetailsModal({
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="p-6 overflow-y-auto custom-scrollbar flex-1">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Left Column - Images */}
             <div>
@@ -277,45 +277,45 @@ export default function DonationDetailsModal({
               )}
             </div>
           </div>
+        </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center justify-center gap-3  pt-6 border-t border-gray-100">
-            {/* Wrap buttons in a container that controls width if needed, or keep flex-1 for equal width */}
-            {canApprove && (
-              <Button
-                onClick={onApprove}
-                variant="green"
-                className="flex-1 flex justify-center items-center rounded-xl text-sm py-3"
-                disabled={processing}
-              >
-                {" "}
-                <Check size={16} className="mr-2" />
-                Approve
-              </Button>
-            )}
-
-            {canReject && (
-              <Button
-                onClick={onReject}
-                variant="orange"
-                className="flex-1 flex justify-center items-center rounded-xl text-sm py-3"
-                disabled={processing}
-              >
-                <X size={16} className="mr-2" />
-                Reject
-              </Button>
-            )}
-
+        {/* Action Buttons */}
+        <div className="flex items-center justify-center gap-3 p-6 border-t border-gray-100 flex-shrink-0">
+          {/* Wrap buttons in a container that controls width if needed, or keep flex-1 for equal width */}
+          {canApprove && (
             <Button
-              onClick={onDelete}
-              variant="red"
+              onClick={onApprove}
+              variant="green"
               className="flex-1 flex justify-center items-center rounded-xl text-sm py-3"
               disabled={processing}
             >
-              <Trash2 size={16} className="mr-2" />
-              Delete
+              {" "}
+              <Check size={16} className="mr-2" />
+              Approve
             </Button>
-          </div>
+          )}
+
+          {canReject && (
+            <Button
+              onClick={onReject}
+              variant="orange"
+              className="flex-1 flex justify-center items-center rounded-xl text-sm py-3"
+              disabled={processing}
+            >
+              <X size={16} className="mr-2" />
+              Reject
+            </Button>
+          )}
+
+          <Button
+            onClick={onDelete}
+            variant="red"
+            className="flex-1 flex justify-center items-center rounded-xl text-sm py-3"
+            disabled={processing}
+          >
+            <Trash2 size={16} className="mr-2" />
+            Delete
+          </Button>
         </div>
       </div>
     </div>

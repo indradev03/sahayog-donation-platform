@@ -1,5 +1,5 @@
 {
-  "name": "sewasetu",
+  "name": "sahayog",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -15,17 +15,22 @@
   "dependencies": {
     "@react-oauth/google": "^0.13.5",
     "axios": "^1.17.0",
+    "flag-icons": "^7.5.0",
+    "framer-motion": "^13.2.0",
+    "leaflet": "^1.9.4",
     "lucide-react": "^1.16.0",
     "next": "16.2.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-hot-toast": "^2.6.0",
+    "react-leaflet": "^5.0.0",
     "react-toastify": "^11.1.0",
     "recharts": "^3.9.2"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
     "@tailwindcss/postcss": "^4",
+    "@types/leaflet": "^1.9.22",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

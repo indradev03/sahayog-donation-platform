@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { DonorController } from "../controllers/donor.controller";
+import { NotificationController } from "../controllers/notification.controller";
 import {
   authorizedMiddleware,
   authorizeRoles,
@@ -8,6 +9,7 @@ import { uploadDonorProfile } from "../middleware/upload.middleware";
 
 const router = Router();
 const donorController = new DonorController();
+const notificationController = new NotificationController();
 
 /**
  * PUBLIC ROUTES
@@ -69,6 +71,58 @@ router.delete(
   authorizedMiddleware,
   authorizeRoles("donor"),
   donorController.deleteAccount.bind(donorController),
+);
+
+/**
+ * NOTIFICATION ROUTES
+ */
+
+// Get all notifications
+router.get(
+  "/notifications",
+  authorizedMiddleware,
+  authorizeRoles("donor"),
+  notificationController.getNotifications.bind(notificationController),
+);
+
+// Get unread notifications
+router.get(
+  "/notifications/unread",
+  authorizedMiddleware,
+  authorizeRoles("donor"),
+  notificationController.getUnreadNotifications.bind(notificationController),
+);
+
+// Get unread count
+router.get(
+  "/notifications/unread/count",
+  authorizedMiddleware,
+  authorizeRoles("donor"),
+  notificationController.getUnreadCount.bind(notificationController),
+);
+
+// Mark notification as read
+router.put(
+  "/notifications/:id/read",
+  authorizedMiddleware,
+  authorizeRoles("donor"),
+  notificationController.markAsRead.bind(notificationController),
+);
+
+// Mark all notifications as read
+router.put(
+  "/notifications/read-all",
+  authorizedMiddleware,
+  authorizeRoles("donor"),
+  notificationController.markAllAsRead.bind(notificationController),
+);
+
+// Delete notification
+router.delete(
+  "/notifications/:id",
+  authorizedMiddleware,
+  authorizeRoles("donor"),
+  notificationController.deleteNotification.bind(notificationController),
 );
 
 export default router;

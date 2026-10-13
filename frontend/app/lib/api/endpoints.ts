@@ -12,6 +12,14 @@ export const API = {
     // Donations
     MY_DONATIONS: "/donation/my-donations",
     STATISTICS: "/donation/statistics",
+
+    // Notifications
+    NOTIFICATIONS: "/donor/notifications",
+    NOTIFICATIONS_UNREAD: "/donor/notifications/unread",
+    NOTIFICATIONS_UNREAD_COUNT: "/donor/notifications/unread/count",
+    NOTIFICATION_MARK_READ: (id: string) => `/donor/notifications/${id}/read`,
+    NOTIFICATIONS_MARK_ALL_READ: "/donor/notifications/read-all",
+    NOTIFICATION_DELETE: (id: string) => `/donor/notifications/${id}`,
   },
 
   NGO: {
@@ -40,11 +48,15 @@ export const API = {
     DONORS: "/admin/donors",
     DONOR_BY_ID: (id: string) => `/admin/donors/${id}`,
     DELETE_DONOR: (id: string) => `/admin/donors/${id}`,
+    DONOR_STATISTICS: (id: string) => `/donation/admin/donor/${id}/statistics`,
+    DONOR_DONATIONS: (id: string) => `/donation/admin/donor/${id}/donations`,
 
     // NGOs
     NGOS: "/admin/ngos",
     NGO_BY_ID: (id: string) => `/admin/ngos/${id}`,
     DELETE_NGO: (id: string) => `/admin/ngos/${id}`,
+    NGO_STATISTICS: (id: string) => `/donation/admin/ngo/${id}/statistics`,
+    NGO_DONATIONS: (id: string) => `/donation/admin/ngo/${id}/donations`,
 
     // Rewards
     REWARDS: "/admin/rewards",

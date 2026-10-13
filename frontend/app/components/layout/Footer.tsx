@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Heart,
   Shield,
@@ -13,20 +14,76 @@ import {
   Compass,
   BarChart3,
   Info,
+  Gift,
 } from "lucide-react";
+import { useLanguage } from "../../contexts/LanguageContext";
 
 const Footer = () => {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { t } = useLanguage();
+
   const mainLinks = [
-    { name: "Home", path: "/", icon: Home },
-    { name: "How It Works", path: "/how-it-works", icon: Compass },
-    { name: "Impact", path: "/impact", icon: BarChart3 },
-    { name: "About", path: "/about", icon: Info },
+    { name: t("footer.home"), path: "/", anchor: "home", icon: Home },
+    { name: t("footer.aboutUs"), path: "/", anchor: "about", icon: Info },
+    { name: t("nav.howItWorks"), path: "/", anchor: "how-it-works", icon: Compass },
+    { name: t("nav.whatToDonate"), path: "/", anchor: "impact", icon: Gift },
   ];
 
+  const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>, anchor: string) => {
+    e.preventDefault();
+
+    // If we're not on the landing page, navigate to it with the anchor
+    if (pathname !== "/") {
+      router.push(`/#${anchor}`);
+      return;
+    }
+
+    // If we're on the landing page, scroll to the anchor
+    const element = document.getElementById(anchor);
+    if (element) {
+      const offset = 96; // Adjust based on navbar height
+      const elementPosition = element.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.pageYOffset - offset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth"
+      });
+    }
+  };
+
+  const handleLegalLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    e.preventDefault();
+
+    // Extract the hash from the path
+    const [basePath, hash] = path.split("#");
+
+    // If we're already on the legal-support page, just scroll to the section
+    if (pathname === basePath) {
+      if (hash) {
+        const element = document.getElementById(hash);
+        if (element) {
+          const offset = 100;
+          const elementPosition = element.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset - offset;
+          window.scrollTo({
+            top: offsetPosition,
+            behavior: "smooth"
+          });
+        }
+      }
+      return;
+    }
+
+    // Otherwise, navigate to the page with the hash
+    router.push(path);
+  };
+
   const legalLinks = [
-    { name: "Privacy Policy", path: "/privacy-policy", icon: Shield },
-    { name: "Terms of Service", path: "/terms-of-service", icon: FileText },
-    { name: "Contact Support", path: "/contact-support", icon: HelpCircle },
+    { name: t("footer.privacyPolicy"), path: "/legal-support#privacy-collect", icon: Shield },
+    { name: t("footer.termsOfService"), path: "/legal-support#terms-agreement", icon: FileText },
+    { name: t("footer.contactSupport"), path: "/legal-support#contact-info", icon: HelpCircle },
   ];
 
   return (
@@ -45,42 +102,36 @@ const Footer = () => {
               className="inline-block transition-transform active:scale-98"
             >
               <Image
-                src="/logo.png"
-                alt="SewaSetu Logo"
+                src="/sahayog4.png"
+                alt="Sahayog Logo"
                 width={120}
                 height={38}
                 className="h-auto w-auto object-contain"
               />
             </Link>
             <p className="text-gray-500 text-sm font-medium leading-relaxed max-w-sm">
-              SewaSetu is a digital bridge transforming excess into opportunity.
-              We securely connect verified donors with dedicated NGOs to support
-              local communities.
+              {t("footer.brandDescription")}
             </p>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-100/60">
-              <span>Platform Status:</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-emerald-600">Fully Operational</span>
-            </div>
           </div>
 
           {/* Column 2: Explore Navigation (2/12) */}
           <div className="lg:col-span-2 space-y-4">
             <h4 className="text-xs font-black uppercase tracking-widest text-gray-400">
-              Explore
+              {t("footer.explore")}
             </h4>
             <ul className="space-y-3">
               {mainLinks.map((link) => {
                 const Icon = link.icon;
                 return (
-                  <li key={link.path}>
-                    <Link
-                      href={link.path}
+                  <li key={link.name}>
+                    <a
+                      href={link.anchor ? `#${link.anchor}` : link.path}
+                      onClick={(e) => link.anchor && handleSmoothScroll(e, link.anchor)}
                       className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-emerald-600 transition-colors duration-200 group"
                     >
                       <Icon className="w-4 h-4 text-gray-400 group-hover:text-emerald-500 transition-colors" />
                       <span>{link.name}</span>
-                    </Link>
+                    </a>
                   </li>
                 );
               })}
@@ -90,20 +141,21 @@ const Footer = () => {
           {/* Column 3: Legal & Support (3/12) */}
           <div className="lg:col-span-3 space-y-4">
             <h4 className="text-xs font-black uppercase tracking-widest text-gray-400">
-              Legal & Support
+              {t("footer.legalSupport")}
             </h4>
             <ul className="space-y-3">
               {legalLinks.map((link) => {
                 const Icon = link.icon;
                 return (
                   <li key={link.path}>
-                    <Link
+                    <a
                       href={link.path}
+                      onClick={(e) => handleLegalLinkClick(e, link.path)}
                       className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-emerald-600 transition-colors duration-200 group"
                     >
                       <Icon className="w-4 h-4 text-gray-400 group-hover:text-emerald-500 transition-colors" />
                       <span>{link.name}</span>
-                    </Link>
+                    </a>
                   </li>
                 );
               })}
@@ -113,22 +165,22 @@ const Footer = () => {
           {/* Column 4: Get in Touch (3/12) */}
           <div className="lg:col-span-3 space-y-4">
             <h4 className="text-xs font-black uppercase tracking-widest text-gray-400">
-              Get in Touch
+              {t("footer.getInTouch")}
             </h4>
             <ul className="space-y-3 text-sm font-semibold text-gray-600">
               <li className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-gray-400 shrink-0" />
                 <a
-                  href="mailto:support@sewasetu.org"
+                  href="mailto:support@sahayog.org"
                   className="hover:text-emerald-600 transition break-all"
                 >
-                  support@sewasetu.org
+                  support@sahayog.org
                 </a>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
                 <span className="leading-tight text-gray-500 font-medium">
-                  Connecting Communities across Cities, Nepal
+                  {t("footer.location")}
                 </span>
               </li>
             </ul>
@@ -138,17 +190,9 @@ const Footer = () => {
         {/* Bottom Metadata Bar */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs font-semibold text-gray-400 tracking-tight text-center sm:text-left">
-            © {new Date().getFullYear()} SewaSetu Foundation. All rights
-            reserved.
+            {t("footer.copyright").replace("{year}", new Date().getFullYear().toString())}
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs font-bold tracking-wide text-gray-400 bg-white border border-gray-200 px-4 py-2 rounded-2xl shadow-xs">
-            <span>Made with</span>
-            <Heart className="w-3.5 h-3.5 text-emerald-500 fill-emerald-500 animate-pulse" />
-            <span className="text-gray-600 font-extrabold">
-              for local impact
-            </span>
-          </div>
         </div>
       </div>
     </footer>

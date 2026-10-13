@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: sewasetu-backend
+    name: sahayog-backend
     env: node
     buildCommand: cd backend && npm install && npm run build
     startCommand: cd backend && npm start
@@ -24,6 +24,6 @@ services:
       - key: EMAIL_PASS
         sync: false
       - key: EMAIL_FROM
-        value: "SewaSetu Support" <sewasetu@gmail.com>
+        value: "Sahayog Support" <sahayog@gmail.com>
       - key: GEMINI_API_KEY
         sync: false

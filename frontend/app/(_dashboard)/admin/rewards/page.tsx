@@ -116,13 +116,18 @@ export default function AdminRewardsPage() {
         theme="light"
       />
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-        <div>
-          <h1 className="text-4xl font-semibold tracking-tight text-emerald-600 font-serif">
-            Rewards
-          </h1>
-          <p className="text-gray-500 mt-2">
-            Manage and configure your reward system.
+      <div className="flex flex-col md:flex-row md:items-start justify-between mb-8 gap-4">
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <h1 className="text-4xl font-extrabold tracking-tight text-emerald-900">
+              Rewards
+            </h1>
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+              {total} Total Reward{total === 1 ? "" : "s"}
+            </span>
+          </div>
+          <p className="text-sm text-slate-500 max-w-xl">
+            Manage and configure your reward system. Create, edit, and track available rewards.
           </p>
         </div>
         <button
@@ -136,21 +141,29 @@ export default function AdminRewardsPage() {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="p-4 border-b border-slate-100 bg-slate-50/50">
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-            <form onSubmit={handleSearch} className="relative max-w-sm w-full">
-              <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name..."
-                className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
-              />
+            <form onSubmit={handleSearch} className="flex gap-3 max-w-sm w-full">
+              <div className="relative w-full">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search by name..."
+                  className="w-full pl-12 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-6 py-3 rounded-2xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all duration-200 whitespace-nowrap"
+              >
+                Search
+              </button>
             </form>
 
             <div className="flex gap-2">
               <select
                 value={filter}
                 onChange={(e) => handleFilterChange(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-emerald-500/20 outline-none transition-all"
+                className="px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200 cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-size-[0.75rem_0.75rem] bg-position-[right_1rem_center] bg-no-repeat pr-10"
               >
                 <option value="all">All Rewards</option>
                 <option value="active">Active</option>

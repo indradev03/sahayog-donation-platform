@@ -1,4 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import NgoSidebar from "@/app/components/layout/NgoSidebar";
+import NgoNavbar from "@/app/components/layout/NgoNavbar";
 import "../../globals.css";
 
 export default function NgoLayout({
@@ -6,13 +10,36 @@ export default function NgoLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    const handleSidebarCollapse = (event: CustomEvent) => {
+      setSidebarCollapsed(event.detail);
+    };
+
+    window.addEventListener('sidebarCollapsed', handleSidebarCollapse as EventListener);
+
+    return () => {
+      window.removeEventListener('sidebarCollapsed', handleSidebarCollapse as EventListener);
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen flex">
-      <div className="fixed inset-y-0 left-0 z-20">
+    <div className="min-h-screen flex bg-[#fcfcfc]">
+      {/* Navbar */}
+      <NgoNavbar />
+
+      {/* Sidebar */}
+      <div className="fixed top-16 left-0 bottom-0 z-20">
         <NgoSidebar />
       </div>
 
-      <main className="flex-1 md:ml-80 min-h-screen px-4 md:px-6">
+      {/* MAIN CONTENT AREA */}
+      <main
+        className={`flex-1 min-h-screen px-4 md:px-6 pt-16 transition-all duration-300 ${
+          sidebarCollapsed ? 'md:ml-16' : 'md:ml-64'
+        }`}
+      >
         {children}
       </main>
     </div>

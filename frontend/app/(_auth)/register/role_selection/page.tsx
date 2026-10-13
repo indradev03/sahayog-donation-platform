@@ -1,149 +1,283 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import donorImage from "@/app/assets/donor-role-selection.png";
 import ngoimage from "@/app/assets/ngo-role-selection.png";
-import ButtonLink from "@/app/components/ui/ButtonLink";
-
-const HeartIcon = () => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className="text-emerald-600"
-  >
-    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-  </svg>
-);
-
-const NGOIcon = () => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="text-emerald-600"
-  >
-    <rect x="2" y="7" width="20" height="14" rx="2" />
-    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-    <line x1="12" y1="12" x2="12" y2="16" />
-    <line x1="10" y1="14" x2="14" y2="14" />
-  </svg>
-);
+import { ArrowUpRight, Check } from "lucide-react";
+import { useLanguage } from "@/app/contexts/LanguageContext";
 
 export default function RoleSelection() {
+  const { t } = useLanguage();
   return (
-    <div className="min-h-screen w-full flex flex-col items-center mt-10 justify-center px-4 py-16  text-slate-800 antialiased">
-      {/* Top Header Block */}
-      <div className="text-center mb-6 space-y-3 max-w-full mx-auto px-4">
-        <h1 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight whitespace-nowrap text-center justify-center flex items-center w-full">
-          <span>
-            Join the{" "}
-            <span className=" bg-linear-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent">
-              SewaSetu
-            </span>{" "}
-            Movement
-          </span>
-        </h1>
-        <p className="text-sm md:text-base text-slate-500 max-w-md mx-auto leading-relaxed text-center">
-          Connecting hearts and bridging gaps. Select your baseline user
-          ecosystem gateway.
-        </p>
-      </div>
+    <main className="min-h-screen bg-[#fcfcfc] text-[#1B2A24] antialiased">
+      {/* -------------------------------------------------
+          HERO
+      -------------------------------------------------- */}
+      <section className="px-5 pb-16 pt-32 sm:px-8 sm:pb-20 sm:pt-36 lg:px-12">
+        <div className="mx-auto max-w-[1240px]">
+          <div className="max-w-3xl">
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600">
+              {t("role.tagline")}
+            </p>
 
-      {/* Main Structural Layout Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl px-2">
-        {/* Card Component 1: Donor */}
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50 flex flex-col overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-slate-300/40 hover:-translate-y-1 group">
-          {/* Cover Media Container */}
-          <div className="relative w-full h-52 bg-slate-50 border-b border-slate-100 overflow-hidden">
-            <Image
-              src={donorImage}
-              alt="Donor donation track"
-              fill
-              className="object-cover transition-transform duration-500 group-hover:scale-103"
-              priority
-            />
+            <h1 className="text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-gray-950 sm:text-5xl md:text-6xl lg:text-[49px]">
+              {t("role.titleStart")}
+              <span className="block bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">
+                {t("role.titleHighlight")}
+              </span>
+            </h1>
+
+            <p className="mt-6 max-w-2xl text-base leading-7 text-gray-600 sm:text-lg">
+              {t("role.description")}
+            </p>
           </div>
+        </div>
+      </section>
 
-          {/* Action Information Payload */}
-          <div className="flex flex-col flex-1 items-center text-center p-6 sm:p-8 justify-between gap-6">
-            <div className="space-y-4 flex flex-col items-center">
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-emerald-50 text-emerald-600 border border-emerald-100 shadow-inner">
-                <HeartIcon />
+      {/* -------------------------------------------------
+          ROLE CARDS
+      -------------------------------------------------- */}
+      <section className="px-5 pb-20 sm:px-8 lg:px-12">
+        <div className="mx-auto grid max-w-[1240px] gap-6 lg:grid-cols-2">
+          
+          {/* DONOR */}
+          <Link
+            href="/register/donor"
+            className="group overflow-hidden rounded-[22px] border border-gray-200 bg-white"
+          >
+            <div className="relative h-[280px] overflow-hidden sm:h-[320px]">
+              <Image
+                src={donorImage}
+                alt="Donor sharing useful items with the community"
+                fill
+                priority
+                className="object-cover"
+              />
+
+              {/* subtle overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-transparent" />
+
+              {/* category */}
+              <div className="absolute left-5 top-5">
+                <span className="rounded-full border border-white/40 bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#1B2A24] backdrop-blur-sm">
+                  {t("role.donor")}
+                </span>
               </div>
-              <div className="space-y-2">
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                  Become a Donor
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xs mx-auto">
-                  Share food, clothes, and vital logistics essentials directly
-                  with targeted local families.
+
+              {/* image text */}
+              <div className="absolute bottom-5 left-5 right-5">
+                <p className="max-w-md text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                  {t("role.donorImageText")}
                 </p>
               </div>
             </div>
 
-            {/* Direct Link Action Button Block */}
-            <div className="w-full pt-2">
-              <ButtonLink
-                href="/register/donor"
-                variant="green"
-                className="w-full block text-center font-bold px-6 py-4 rounded-xl shadow-md bg-emerald-600 hover:bg-emerald-700 text-white transition-all text-sm tracking-wide active:scale-[0.99]"
-              >
-                Start Giving
-              </ButtonLink>
-            </div>
-          </div>
-        </div>
+            <div className="p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-semibold tracking-tight text-gray-950 sm:text-2xl">
+                    {t("role.becomeDonor")}
+                  </h2>
 
-        {/* Card Component 2: NGO */}
-        <div className="bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50 flex flex-col overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-slate-300/40 hover:-translate-y-1 group">
-          {/* Cover Media Container */}
-          <div className="relative w-full h-52 bg-slate-50 border-b border-slate-100 overflow-hidden">
-            <Image
-              src={ngoimage}
-              alt="NGO infrastructure framework"
-              fill
-              className="object-cover transition-transform duration-500 group-hover:scale-103"
-              priority
-            />
-          </div>
+                  <p className="mt-2 max-w-lg text-sm leading-6 text-gray-600">
+                    {t("role.donorDescription")}
+                  </p>
+                </div>
 
-          {/* Action Information Payload */}
-          <div className="flex flex-col flex-1 items-center text-center p-6 sm:p-8 justify-between gap-6">
-            <div className="space-y-4 flex flex-col items-center">
-              <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-emerald-50 text-emerald-600 border border-emerald-100 shadow-inner">
-                <NGOIcon />
+                <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 sm:flex">
+                  <ArrowUpRight className="h-4 w-4" />
+                </div>
               </div>
-              <div className="space-y-2">
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                  Register as NGO
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xs mx-auto">
-                  Deploy infrastructure campaigns and distribute validated items
-                  across trusted ecosystem nodes.
+
+              <div className="mt-5 space-y-2.5 border-t border-gray-200 pt-5">
+                <FeatureOrange text={t("role.donorFeature1")} />
+                <FeatureOrange text={t("role.donorFeature2")} />
+                <FeatureOrange text={t("role.donorFeature3")} />
+              </div>
+
+              <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-orange-600">
+                {t("role.continueDonor")}
+                <ArrowUpRight className="h-4 w-4" />
+              </div>
+            </div>
+          </Link>
+
+          {/* NGO */}
+          <Link
+            href="/register/ngo"
+            className="group overflow-hidden rounded-[22px]   bg-[#1B1F2B]"
+          >
+            <div className="relative h-[280px] overflow-hidden sm:h-[320px]">
+              <Image
+                src={ngoimage}
+                alt="NGO volunteers supporting the community"
+                fill
+                priority
+                className="object-cover"
+              />
+
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+
+              <div className="absolute left-5 top-5">
+                <span className="rounded-full border border-white/40 bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#1B2A24] backdrop-blur-sm">
+                  {t("role.ngo")}
+                </span>
+              </div>
+
+              <div className="absolute bottom-5 left-5 right-5">
+                <p className="max-w-md text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                  {t("role.ngoImageText")}
                 </p>
               </div>
             </div>
 
-            {/* Direct Link Action Button Block */}
-            <div className="w-full pt-2">
-              <ButtonLink
-                href="/register/ngo"
-                variant="orange"
-                className="w-full block text-center font-bold px-6 py-4 rounded-xl shadow-md bg-emerald-600 hover:bg-emerald-700 text-white transition-all text-sm tracking-wide active:scale-[0.99]"
-              >
-                Register NGO
-              </ButtonLink>
+            <div className="p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                    {t("role.registerNgo")}
+                  </h2>
+
+                  <p className="mt-2 max-w-lg text-sm leading-6 text-gray-300">
+                    {t("role.ngoDescription")}
+                  </p>
+                </div>
+
+                <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-600 text-white sm:flex">
+                  <ArrowUpRight className="h-4 w-4" />
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-2.5 border-t border-gray-700 pt-5">
+                <FeatureEmerald text={t("role.ngoFeature1")} />
+                <FeatureEmerald text={t("role.ngoFeature2")} />
+                <FeatureEmerald text={t("role.ngoFeature3")} />
+              </div>
+
+              <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-emerald-400">
+                {t("role.continueNgo")}
+                <ArrowUpRight className="h-4 w-4" />
+              </div>
             </div>
+          </Link>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------
+          HOW IT WORKS
+      -------------------------------------------------- */}
+      <section className="px-5 pb-20 sm:px-8 lg:px-12">
+        <div className="mx-auto max-w-[1000px]">
+          <div className="mb-10">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600">
+              {t("role.gettingStarted")}
+            </p>
+
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-gray-950 sm:text-4xl">
+              {t("role.threeSteps")}
+            </h2>
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-3">
+            <Step
+              number="01"
+              title={t("role.step1Title")}
+              description={t("role.step1Description")}
+            />
+
+            <Step
+              number="02"
+              title={t("role.step2Title")}
+              description={t("role.step2Description")}
+            />
+
+            <Step
+              number="03"
+              title={t("role.step3Title")}
+              description={t("role.step3Description")}
+            />
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* -------------------------------------------------
+          LOGIN
+      -------------------------------------------------- */}
+      <section className="border-t border-gray-200 px-5 py-10 sm:px-8 lg:px-12">
+        <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-center gap-4 sm:flex-row">
+          <p className="text-sm text-gray-600">
+            {t("role.hasAccount")}
+          </p>
+
+          <Link
+            href="/login"
+            className="text-sm font-semibold text-orange-600 transition-colors hover:text-orange-700"
+          >
+            {t("role.signIn")}
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+/* -------------------------------------------------
+   FEATURE ORANGE (Donor)
+-------------------------------------------------- */
+
+function FeatureOrange({ text }: { text: string }) {
+  return (
+    <div className="flex items-center gap-3 text-sm text-gray-600">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-50 text-orange-600">
+        <Check className="h-3 w-3" strokeWidth={2.5} />
+      </span>
+      <span>{text}</span>
+    </div>
+  );
+}
+
+/* -------------------------------------------------
+   FEATURE EMERALD (NGO)
+-------------------------------------------------- */
+
+function FeatureEmerald({ text }: { text: string }) {
+  return (
+    <div className="flex items-center gap-3 text-sm text-gray-300">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-900/50 text-emerald-400">
+        <Check className="h-3 w-3" strokeWidth={2.5} />
+      </span>
+      <span>{text}</span>
+    </div>
+  );
+}
+
+/* -------------------------------------------------
+   STEP
+-------------------------------------------------- */
+
+function Step({
+  number,
+  title,
+  description,
+}: {
+  number: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <div className="relative">
+      <p className="text-sm font-semibold tracking-[0.15em] text-emerald-600">
+        {number}
+      </p>
+
+      <h3 className="mt-4 text-lg font-semibold tracking-tight text-gray-950">
+        {title}
+      </h3>
+
+      <p className="mt-2 text-sm leading-6 text-gray-600">
+        {description}
+      </p>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { getDonorRewards, Reward } from "@/app/lib/api/rewards.api";
 import { getImageUrl } from "@/app/lib/utils/getImageUrl";
 import axiosInstance from "@/app/lib/api/axios-instance";
+import { useLanguage } from "@/app/contexts/LanguageContext";
 
 const formatDate = (date?: string) => {
   if (!date) return "-";
@@ -37,6 +38,7 @@ const formatDiscount = (reward: Reward) => {
 };
 
 export default function DonorRewardsPage() {
+  const { t } = useLanguage();
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>("all");
@@ -61,7 +63,7 @@ export default function DonorRewardsPage() {
       const res = await getDonorRewards(params);
       setRewards(res.data || []);
     } catch {
-      toast.error("Failed to load rewards");
+      toast.error(t("rewards.error.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -102,7 +104,7 @@ export default function DonorRewardsPage() {
 
   const handleClaim = async (rewardId: string, requiredPoints: number) => {
     if (userPoints < requiredPoints) {
-      toast.error(`Insufficient points. You need ${requiredPoints} points.`);
+      toast.error(t("rewards.error.insufficientPoints").replace("{points}", requiredPoints.toString()));
       return;
     }
 
@@ -113,15 +115,15 @@ export default function DonorRewardsPage() {
       });
 
       if (res.data.success) {
-        toast.success("Reward claimed successfully!");
+        toast.success(t("rewards.success.claimed"));
         await fetchRewards();
         await fetchUserPoints();
         await fetchUserClaims();
       } else {
-        toast.error(res.data.message || "Failed to claim reward");
+        toast.error(res.data.message || t("rewards.error.claimFailed"));
       }
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Failed to claim reward");
+      toast.error(error?.response?.data?.message || t("rewards.error.claimFailed"));
     } finally {
       setClaiming(null);
     }
@@ -142,8 +144,15 @@ export default function DonorRewardsPage() {
     return rewards;
   };
 
+  const filterOptions = [
+    { label: t("rewards.filter.all"), value: "all" },
+    { label: t("rewards.filter.active"), value: "active" },
+    { label: t("rewards.filter.inactive"), value: "inactive" },
+    { label: t("rewards.filter.myClaims"), value: "myclaims" },
+  ];
+
   return (
-    <div className="w-full max-w-8xl mx-auto px-4 py-8">
+    <div className="w-full max-w-8xl mx-auto h-screen flex flex-col py-8 px-2">
       <ToastContainer
         position="top-right"
         autoClose={3000}
@@ -155,42 +164,38 @@ export default function DonorRewardsPage() {
         theme="light"
       />
 
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-        <div>
-          <h1 className="text-4xl font-semibold tracking-tight text-emerald-600 font-serif">
-            Rewards
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Claim rewards using your donation points
-          </p>
+      {/* Sticky Header */}
+      <div className="flex-shrink-0 space-y-4">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
+              {t("rewards.title")}
+            </h1>
+            <p className="text-sm text-slate-500 mt-1">
+              {t("rewards.description")}
+            </p>
+          </div>
+          <div className="bg-emerald-50 border border-emerald-200 px-6 py-3 rounded-xl">
+            <p className="text-sm font-semibold text-emerald-700">
+              {t("rewards.myPoints").replace("{points}", userPoints.toString())}
+            </p>
+          </div>
         </div>
-        <div className="bg-emerald-50 border border-emerald-200 px-6 py-3 rounded-xl">
-          <p className="text-sm font-semibold text-emerald-700">
-            Your Points: {userPoints}
-          </p>
-        </div>
-      </div>
 
-      {/* Improved Filters */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-6 ">
-        <div className="flex flex-wrap gap-2 ">
-          {[
-            { label: "All Rewards", value: "all" },
-            { label: "Active", value: "active" },
-            { label: "Inactive", value: "inactive" },
-            { label: "My Claims", value: "myclaims" },
-          ].map((item) => {
+        {/* Filters */}
+        <div className="flex gap-2 overflow-x-auto pb-2">
+          {filterOptions.map((item) => {
             const isActive = filter === item.value;
 
             return (
               <button
                 key={item.value}
                 onClick={() => setFilter(item.value)}
-                className={`px-5 py-2 rounded-lg text-sm font-medium transition-colors duration-200 ${
+                className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition ${
                   isActive
-                    ? "bg-linear-to-r  from-emerald-600 to-green-600 hover:shadow-lg hover:scale-[1.02] text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-600"
+                    ? "bg-green-600 text-white"
+                    : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
                 }`}
               >
                 {item.label}
@@ -200,33 +205,34 @@ export default function DonorRewardsPage() {
         </div>
       </div>
 
-      {/* Rewards Grid */}
-      {loading ? (
-        <div className="text-center py-12">
-          <p className="text-slate-500">Loading rewards...</p>
-        </div>
-      ) : !rewards.length ? (
-        <div className="text-center py-12 bg-white rounded-2xl border border-slate-200 shadow-sm">
-          <Gift size={48} className="mx-auto text-slate-300 mb-4" />
-          <p className="font-medium text-slate-500">No rewards available</p>
-          <p className="text-sm text-slate-400 mt-1">
-            Check back later for new rewards
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {getFilteredRewards().map((reward) => {
-            const imageUrl = getImageUrl("rewards", reward.image);
-            const isClaimable = canClaim(reward);
-            const isClaimedByCurrentUser = claimedRewardIds.has(reward._id);
+      {/* Scrollable Rewards Grid */}
+      <div className="flex-1 overflow-y-auto custom-scrollbar mt-6">
+        {loading ? (
+          <div className="text-center py-12">
+            <p className="text-slate-500">{t("rewards.loading")}</p>
+          </div>
+        ) : !rewards.length ? (
+          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <Gift size={48} className="mx-auto text-slate-300 mb-4" />
+            <p className="font-medium text-slate-500">{t("rewards.noRewards")}</p>
+            <p className="text-sm text-slate-400 mt-1">
+              {t("rewards.noRewardsDesc")}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-4">
+            {getFilteredRewards().map((reward) => {
+              const imageUrl = getImageUrl("rewards", reward.image);
+              const isClaimable = canClaim(reward);
+              const isClaimedByCurrentUser = claimedRewardIds.has(reward._id);
 
-            return (
-              <div
-                key={reward._id}
-                className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow"
-              >
+              return (
+                <div
+                  key={reward._id}
+                  className="bg-white rounded-2xl border border-slate-200 transition-all duration-300 overflow-hidden flex flex-col hover:border-emerald-300"
+                >
                 {/* Image */}
-                <div className="relative h-48 w-full overflow-hidden bg-slate-100">
+                <div className="relative h-40 w-full overflow-hidden bg-slate-100">
                   {imageUrl ? (
                     <Image
                       src={imageUrl}
@@ -243,63 +249,62 @@ export default function DonorRewardsPage() {
                 </div>
 
                 {/* Content */}
-                <div className="p-5 space-y-4">
+                <div className="p-4 space-y-3 flex-1 flex flex-col">
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900 line-clamp-1">
+                    <h3 className="text-base font-bold text-slate-900 line-clamp-1">
                       {reward.title}
                     </h3>
-                    <p className="text-sm text-slate-600 line-clamp-2 mt-1">
+                    <p className="text-xs text-slate-600 line-clamp-2 mt-1">
                       {reward.description}
                     </p>
                   </div>
 
-                  <div className="space-y-2 text-sm">
+                  <div className="space-y-2 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Partner:</span>
+                      <span className="text-slate-500">{t("rewards.partner")}</span>
                       <span className="font-semibold text-slate-700">
                         {reward.partnerName}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Promo Code:</span>
+                      <span className="text-slate-500">{t("rewards.promoCode")}</span>
                       <span className="font-mono font-semibold text-slate-700">
                         {reward.promoCode}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Discount:</span>
+                      <span className="text-slate-500">{t("rewards.discount")}</span>
                       <span className="font-semibold text-slate-700">
                         {formatDiscount(reward)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Expiry:</span>
+                      <span className="text-slate-500">{t("rewards.expiry")}</span>
                       <span className="text-slate-700">
                         {formatDate(reward.expiryDate)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-500">Points:</span>
+                      <span className="text-slate-500">{t("rewards.points")}</span>
                       <span className="font-semibold text-emerald-600">
-                        {reward.requiredPoints} pts
+                        {reward.requiredPoints} {t("rewards.pts")}
                       </span>
                     </div>
                   </div>
 
                   {/* Claimed Status Badge */}
                   {isClaimedByCurrentUser && (
-                    <div className="flex items-center gap-3 rounded-xl border border-purple-200 bg-linear-to-r from-purple-50 to-violet-50 p-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100">
-                        <CheckCircle2 className="h-5 w-5 text-purple-600" />
+                    <div className="flex items-center gap-2 rounded-xl border border-purple-200 bg-linear-to-r from-purple-50 to-violet-50 p-2">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-100">
+                        <CheckCircle2 className="h-4 w-4 text-purple-600" />
                       </div>
 
                       <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-purple-700">
-                          Reward Claimed
+                        <span className="text-xs font-semibold text-purple-700">
+                          {t("rewards.claimed")}
                         </span>
-                        <span className="text-xs text-gray-500">
-                          This reward has been successfully added to your
-                          account.
+                        <span className="text-[10px] text-gray-500">
+                          {t("rewards.claimedDesc")}
                         </span>
                       </div>
                     </div>
@@ -314,34 +319,34 @@ export default function DonorRewardsPage() {
                             handleClaim(reward._id, reward.requiredPoints)
                           }
                           disabled={claiming === reward._id}
-                          className="w-full bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-emerald-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                          className="w-full bg-emerald-600 text-white px-4 py-4 rounded-xl text-xs font-semibold hover:bg-emerald-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-auto"
                         >
                           {claiming === reward._id ? (
                             <>
-                              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                              Claiming...
+                              <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                              {t("rewards.claiming")}
                             </>
                           ) : (
                             <>
-                              <Gift size={16} />
-                              Claim Reward
+                              <Gift size={14} />
+                              {t("rewards.claim")}
                             </>
                           )}
                         </button>
                       ) : (
                         <button
                           disabled
-                          className="w-full bg-slate-100 text-slate-400 px-4 py-2.5 rounded-xl text-sm font-semibold cursor-not-allowed flex items-center justify-center gap-2"
+                          className="w-full bg-slate-100 text-slate-400 px-4 py-2 rounded-xl text-xs font-semibold cursor-not-allowed flex items-center justify-center gap-2 mt-auto"
                         >
                           {!reward.isActive ? (
                             <>
-                              <XCircle size={16} />
-                              Inactive
+                              <XCircle size={14} />
+                              {t("rewards.inactive")}
                             </>
                           ) : (
                             <>
-                              <XCircle size={16} />
-                              Insufficient Points
+                              <XCircle size={14} />
+                              {t("rewards.insufficientPoints")}
                             </>
                           )}
                         </button>
@@ -353,7 +358,8 @@ export default function DonorRewardsPage() {
             );
           })}
         </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

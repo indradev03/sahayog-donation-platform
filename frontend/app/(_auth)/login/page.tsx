@@ -10,12 +10,14 @@ import Button from "@/app/components/ui/button";
 import TextLink from "@/app/components/ui/textLink";
 import { loginDonorAction } from "@/app/lib/actions/donor.actions";
 import { loginNGOAction } from "@/app/lib/actions/ngo.actions";
-import donorImage from "@/app/assets/donor-role-selection.png";
+import donorImage from "@/app/assets/ngo-role-selection.png";
 import { useAuth } from "@/app/lib/context/AuthContext";
+import { useLanguage } from "@/app/contexts/LanguageContext";
 
 export default function LoginForm() {
   const router = useRouter();
   const { checkAuth } = useAuth();
+  const { t } = useLanguage();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,10 +40,10 @@ export default function LoginForm() {
         setLoading(false);
 
         if (donorResult.data.role === "admin") {
-          toast.success("Welcome back, Admin!");
+          toast.success(t("login.successAdmin"));
           router.push("/admin");
         } else {
-          toast.success("Welcome back, Donor!");
+          toast.success(t("login.successDonor"));
           router.push("/donor");
         }
         return;
@@ -52,7 +54,7 @@ export default function LoginForm() {
 
       if (ngoResult.success) {
         checkAuth();
-        toast.success("Welcome back, NGO Partner!");
+        toast.success(t("login.successNGO"));
         router.push("ngo");
         return;
       }
@@ -60,11 +62,11 @@ export default function LoginForm() {
       setErrors(ngoResult.errors);
       toast.error(
         ngoResult.errors.root ||
-          "Authentication failed. Please verify credentials.",
+          t("login.errorAuthFailed"),
       );
     } catch (error) {
       setLoading(false);
-      toast.error("An unexpected error occurred. Please try again.");
+      toast.error(t("login.errorUnexpected"));
     }
   };
 
@@ -74,19 +76,29 @@ export default function LoginForm() {
      ${errors.root || errors[fieldKey] ? "border-red-400 bg-red-50/30 focus-within:ring-red-500/10 focus-within:border-red-400" : "border-slate-200"}`;
 
   return (
-    <div className="min-h-screen w-full mt-10 flex items-center justify-center p-4 sm:p-6 md:p-8 text-slate-800">
+    <div className="min-h-screen mt-10 w-full flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 text-slate-800">
+      {/* Hero Section */}
+      <div className="text-center mb-8 max-w-2xl">
+        <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.2em] text-emerald-600">
+          {t("login.tagline")}
+        </p>
+        <p className="mt-4 text-base leading-7 text-gray-500  font-medium">
+          {t("login.description")}
+        </p>
+      </div>
+
       {/* Central Split Card Wrapper */}
-      <div className="w-full max-w-4xl bg-white rounded-3xl border border-slate-100 shadow-2xl shadow-slate-200/40 overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-140">
+      <div className="w-full max-w-4xl bg-white rounded-2xl border border-slate-200 shadow-2xl shadow-slate-200 overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-140">
         {/* Left Column: Integrated Image Showcase Panel */}
         <div className="hidden md:flex md:col-span-5 relative flex-col justify-between p-8 overflow-hidden bg-emerald-950">
           {/* Decorative radial lighting gradient */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.15),transparent_50%)]" />
 
           {/* Cover Asset Background Layer */}
-          <div className="absolute inset-0 z-0 opacity-30 mix-blend-luminosity">
+          <div className="absolute inset-0 z-0 opacity-70 mix-blend-luminosity">
             <Image
               src={donorImage}
-              alt="SewaSetu Ecosystem Interface"
+              alt="Sahayog Ecosystem Interface"
               fill
               className="object-cover"
               priority
@@ -101,8 +113,8 @@ export default function LoginForm() {
               className="inline-block active:scale-98 transition-transform"
             >
               <Image
-                src="/logo.png"
-                alt="SewaSetu Logo"
+                src="/sahayog4.png"
+                alt="Sahayog Logo"
                 width={125}
                 height={40}
                 className="brightness-0 invert object-contain"
@@ -111,17 +123,15 @@ export default function LoginForm() {
 
             <div className="space-y-2.5 mb-2">
               <h2 className="text-2xl font-bold text-white tracking-tight leading-tight">
-                Bridging kindness with necessity.
+                {t("login.panelTagline")}
               </h2>
               <p className="text-xs text-emerald-200/70 leading-relaxed max-w-xs">
-                Log in to coordinate regional assets, update distribution
-                logistics metrics, or review structural neighborhood campaign
-                goals.
+                {t("login.panelDescription")}
               </p>
             </div>
 
             <div className="text-[10px] text-emerald-300/40 font-medium tracking-wide uppercase">
-              &copy; {new Date().getFullYear()} SewaSetu Hub
+              {t("login.copyright").replace("{year}", new Date().getFullYear().toString())}
             </div>
           </div>
         </div>
@@ -132,25 +142,26 @@ export default function LoginForm() {
           <div className="flex flex-col items-center mb-6 md:hidden text-center space-y-2">
             <Link href="/">
               <Image
-                src="/logo.png"
-                alt="SewaSetu Logo"
+                src="/sahayog4.png"
+                alt="Sahayog Logo"
                 width={110}
                 height={35}
                 className="object-contain"
               />
             </Link>
             <p className="text-[11px] text-slate-400 font-medium">
-              Connecting kindness with necessity for a better world.
+              {t("login.mobileDescription")}
             </p>
           </div>
 
           {/* Centered Welcome Header Component Area */}
-          <div className="mb-6 text-center space-y-0.5">
-            <h1 className="text-2xl font-extrabold bg-linear-to-r from-emerald-600 to-green-600 bg-clip-text text-transparent tracking-tight">
-              Welcome back
-            </h1>
+          <div className="mb-6 text-center space-y-3">
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-emerald-600">
+              {t("login.welcomeBack")}
+            </p>
+
             <p className="text-sm text-slate-500 font-bold">
-              Sign in to your platform account profile
+              {t("login.signInToAccount")}
             </p>
           </div>
 
@@ -164,7 +175,7 @@ export default function LoginForm() {
             {/* Input Element: Email */}
             <div className="space-y-1.5">
               <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider pl-0.5">
-                Email Address
+                {t("login.emailLabel")}
               </label>
               <div className={inputWrapperClass("email")}>
                 <Mail className="text-emerald-600 w-4 h-4 shrink-0" />
@@ -173,7 +184,7 @@ export default function LoginForm() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter Your Email"
+                  placeholder={t("login.emailPlaceholder")}
                   className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 font-medium"
                 />
               </div>
@@ -183,13 +194,13 @@ export default function LoginForm() {
             <div className="space-y-1.5">
               <div className="flex justify-between items-center px-0.5">
                 <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  Password
+                  {t("login.passwordLabel")}
                 </label>
                 <Link
                   href="/forgot-password"
                   className="text-xs text-emerald-600 font-bold hover:underline transition"
                 >
-                  Forgot Password?
+                  {t("login.forgotPassword")}
                 </Link>
               </div>
 
@@ -200,7 +211,7 @@ export default function LoginForm() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={t("login.passwordPlaceholder")}
                   className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 font-medium"
                 />
                 <button
@@ -225,20 +236,20 @@ export default function LoginForm() {
                 variant="green"
                 className="w-full font-bold py-3 rounded-xl shadow-md transition-all duration-200 active:scale-[0.99]"
               >
-                {loading ? "Signing in…" : "Sign In"}
+                {loading ? t("login.signingIn") : t("login.signIn")}
               </Button>
             </div>
           </form>
 
           {/* Centered Footer Navigation Link */}
           <p className="text-sm mt-6 text-slate-500 font-medium text-center">
-            Don&apos;t have an account?{" "}
+            {t("login.noAccount")}{" "}
             <TextLink
               href="/register/role_selection"
               variant="solid-green"
               className="font-extrabold text-emerald-600 hover:underline ml-0.5"
             >
-              Sign up for free
+              {t("login.signUpFree")}
             </TextLink>
           </p>
         </div>

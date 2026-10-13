@@ -166,7 +166,11 @@ export class DonorService {
     await DonorRepository.setResetCode(data.email, resetCode, expires);
 
     try {
-      await emailService.sendPasswordResetEmail(data.email, resetCode, donor.fullName);
+      await emailService.sendPasswordResetEmail(
+        data.email,
+        resetCode,
+        donor.fullName,
+      );
     } catch (error) {
       console.error("Failed to send password reset email:", error);
     }

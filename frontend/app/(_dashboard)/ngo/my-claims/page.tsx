@@ -30,8 +30,11 @@ import {
 import Button from "@/app/components/ui/button";
 import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donation/DeleteConfirmationModal";
 import StatusBadge from "@/app/components/ui/StatusBadge";
+import { useLanguage } from "@/app/contexts/LanguageContext";
+import { convertToNepaliNumerals } from "@/app/lib/utils/numberConverter";
 
 export default function NGOMyClaimsPage() {
+  const { t, language } = useLanguage();
   const [donations, setDonations] = useState<Donation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -148,6 +151,28 @@ export default function NGOMyClaimsPage() {
     }
   };
 
+  const getCategoryColor = (category: string) => {
+    const colors: Record<string, string> = {
+      Food: "bg-orange-50 text-orange-700 border-orange-200",
+      Clothes: "bg-blue-50 text-blue-700 border-blue-200",
+      Others: "bg-purple-50 text-purple-700 border-purple-200",
+    };
+    return colors[category] || "bg-slate-100 text-slate-600 border-slate-200";
+  };
+
+  const getCategoryTranslation = (category: string) => {
+    return category === "Food" ? t("category.food") :
+           category === "Clothes" ? t("category.clothes") :
+           t("category.others");
+  };
+
+  const getStatusTranslation = (status: string) => {
+    return status === "Claimed" ? t("ngoMyClaims.filter.claimed") :
+           status === "PickedUp" ? t("ngoMyClaims.filter.pickedUp") :
+           status === "Completed" ? t("ngoMyClaims.filter.completed") :
+           status;
+  };
+
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "Claimed":
@@ -179,7 +204,7 @@ export default function NGOMyClaimsPage() {
         <div className="text-center space-y-4">
           <div className="w-12 h-12 border-4 border-green-200 border-t-green-500 rounded-full animate-spin mx-auto" />
           <p className="text-sm text-gray-500">
-            Loading your claimed donations...
+            {t("ngoMyClaims.loading")}
           </p>
         </div>
       </div>
@@ -193,7 +218,7 @@ export default function NGOMyClaimsPage() {
           <AlertCircle className="w-12 h-12 text-red-500 mx-auto" />
           <p className="text-sm text-red-700">{error}</p>
           <Button onClick={fetchDonations} className="w-full">
-            Try Again
+            {t("ngoMyClaims.error.tryAgain")}
           </Button>
         </div>
       </div>
@@ -201,69 +226,75 @@ export default function NGOMyClaimsPage() {
   }
 
   return (
-    <div className="w-full space-y-6 py-8 px-2  max-w-8xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-4xl font-semibold tracking-tight text-emerald-600 font-serif">
-            My Claimed Donations
-          </h1>
-          <p className="text-gray-500 mt-2">
-            Track and manage your claimed donations
-          </p>
+    <div className="w-full max-w-8xl mx-auto h-screen flex flex-col py-8 px-2">
+      {/* Sticky Header */}
+      <div className="flex-shrink-0 space-y-4">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
+              {t("ngoMyClaims.title")}
+            </h1>
+            <p className="text-gray-500 mt-2">
+              {t("ngoMyClaims.subtitle")}
+            </p>
+          </div>
         </div>
-      </div>
 
-      {/* Status Filter Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        {["all", "Claimed", "PickedUp", "Completed"].map((status) => (
-          <button
-            key={status}
-            onClick={() => setStatusFilter(status)}
-            className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition ${
-              statusFilter === status
-                ? "bg-green-500 text-white"
-                : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
-            }`}
-          >
-            {status === "all" ? "All" : status} (
-            {statusCounts[status as keyof typeof statusCounts]})
-          </button>
-        ))}
-      </div>
-
-      {/* Donations List */}
-      {filteredDonations.length === 0 ? (
-        <div className="bg-white rounded-4xl border border-slate-100 p-12 text-center shadow-sm">
-          <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-lg font-bold text-slate-900 mb-2">
-            No Claimed Donations
-          </h3>
-          <p className="text-sm text-slate-500">
-            {statusFilter === "all"
-              ? "You haven't claimed any donations yet."
-              : `No donations with status "${statusFilter}"`}
-          </p>
-          {statusFilter === "all" && (
-            <Button
-              onClick={() => (window.location.href = "/ngo/donations")}
-              className="mt-4"
+        {/* Status Filter Tabs */}
+        <div className="flex gap-2 overflow-x-auto pb-2">
+          {["all", "Claimed", "PickedUp", "Completed"].map((status) => (
+            <button
+              key={status}
+              onClick={() => setStatusFilter(status)}
+              className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition ${
+                statusFilter === status
+                  ? "bg-green-600 text-white"
+                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+              }`}
             >
-              Browse Available Donations
-            </Button>
-          )}
+              {status === "all" ? t("ngoMyClaims.filter.all") : 
+               status === "Claimed" ? t("ngoMyClaims.filter.claimed") :
+               status === "PickedUp" ? t("ngoMyClaims.filter.pickedUp") :
+               t("ngoMyClaims.filter.completed")} ({convertToNepaliNumerals(statusCounts[status as keyof typeof statusCounts], language === "ne")})
+            </button>
+          ))}
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      </div>
+
+      {/* Scrollable Donations List */}
+      <div className="flex-1 overflow-y-auto custom-scrollbar mt-4">
+        {filteredDonations.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+            <h3 className="text-lg font-bold text-slate-900 mb-2">
+              {t("ngoMyClaims.empty.title")}
+            </h3>
+            <p className="text-sm text-slate-500">
+              {statusFilter === "all"
+                ? t("ngoMyClaims.empty.all")
+                : `${t("ngoMyClaims.empty.filtered")} "${statusFilter}"`}
+            </p>
+            {statusFilter === "all" && (
+              <Button
+                onClick={() => (window.location.href = "/ngo/donations")}
+                className="mt-4"
+              >
+                {t("ngoMyClaims.empty.browse")}
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-4">
           {filteredDonations.map((donation) => (
             <div
               key={donation._id}
               onClick={() => handleViewDetails(donation)}
-              className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col cursor-pointer"
+              className="bg-white rounded-2xl border border-slate-200 transition-all duration-300 overflow-hidden flex flex-col cursor-pointer"
             >
               {/* Image */}
               {donation.photos && donation.photos.length > 0 ? (
-                <div className="w-full h-48 bg-slate-100 overflow-hidden">
+                <div className="w-full h-36 bg-slate-100 overflow-hidden">
                   <img
                     src={`/uploads/donations/${donation.photos[0]}`}
                     alt={donation.title}
@@ -271,73 +302,76 @@ export default function NGOMyClaimsPage() {
                   />
                 </div>
               ) : (
-                <div className="w-full h-48 bg-slate-100 flex items-center justify-center">
-                  <Package className="w-16 h-16 text-slate-300" />
+                <div className="w-full h-36 bg-slate-100 flex items-center justify-center">
+                  <Package className="w-10 h-10 text-slate-300" />
                 </div>
               )}
 
               {/* Content */}
-              <div className="p-6 flex-1 flex flex-col space-y-4">
+              <div className="p-3 flex-1 flex flex-col space-y-2">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded-md border border-slate-200/40">
-                      {donation.category}
+                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${getCategoryColor(donation.category)}`}>
+                      {getCategoryTranslation(donation.category)}
                     </span>
                     <span
                       className={`text-[10px] px-3 py-1 font-extrabold rounded-full border tracking-wider uppercase ${getStatusColor(
                         donation.status,
                       )}`}
                     >
-                      {donation.status}
+                      {donation.status === "Claimed" ? t("ngoMyClaims.filter.claimed") :
+                       donation.status === "PickedUp" ? t("ngoMyClaims.filter.pickedUp") :
+                       donation.status === "Completed" ? t("ngoMyClaims.filter.completed") :
+                       donation.status}
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 line-clamp-1">
+                  <h3 className="text-base font-bold text-slate-900 line-clamp-1">
                     {donation.title}
                   </h3>
-                  <p className="text-sm text-slate-500 line-clamp-2">
+                  <p className="text-xs text-slate-500 line-clamp-2">
                     {donation.description}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
+                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
                   <div className="space-y-1">
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                      Quantity
+                      {t("ngoMyClaims.card.quantity")}
                     </p>
-                    <p className="text-sm font-medium text-slate-700">
-                      {donation.quantity} {donation.unit}
+                    <p className="text-xs font-medium text-slate-700">
+                      {convertToNepaliNumerals(donation.quantity, language === "ne")} {donation.unit}
                     </p>
                   </div>
                   <div className="space-y-1">
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                      Donor
+                      {t("ngoMyClaims.card.donor")}
                     </p>
-                    <p className="text-sm font-medium text-slate-700 line-clamp-1">
+                    <p className="text-xs font-medium text-slate-700 line-clamp-1">
                       {donation.donorId.fullName}
                     </p>
                   </div>
                   <div className="space-y-1">
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                      Pickup Address
+                      {t("ngoMyClaims.card.pickupAddress")}
                     </p>
-                    <p className="text-sm font-medium text-slate-700 line-clamp-1">
+                    <p className="text-xs font-medium text-slate-700 line-clamp-1">
                       {donation.pickupAddress}
                     </p>
                   </div>
                   <div className="space-y-1">
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                      Claim Date
+                      {t("ngoMyClaims.card.claimDate")}
                     </p>
-                    <p className="text-sm font-medium text-slate-700">
+                    <p className="text-xs font-medium text-slate-700">
                       {donation.claimedAt
                         ? new Date(donation.claimedAt).toLocaleDateString()
-                        : "N/A"}
+                        : t("ngoMyClaims.card.na")}
                     </p>
                   </div>
                 </div>
 
                 {/* Actions */}
-                <div className="flex gap-3 pt-4 border-t border-slate-100 mt-auto">
+                <div className="flex gap-2 pt-2 border-t border-slate-100 mt-auto">
                   {/* CLAIMED: Two buttons */}
                   {donation.status === "Claimed" && (
                     <>
@@ -347,14 +381,13 @@ export default function NGOMyClaimsPage() {
                           handlePickup(donation._id);
                         }}
                         disabled={actionLoading === donation._id}
-                        className="flex-1 text-sm flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400"
+                        className="flex-1 text-xs flex items-center justify-center gap-1 bg-amber-500 hover:bg-amber-400 py-2"
                       >
                         {actionLoading === donation._id ? (
-                          "Updating..."
+                          t("ngoMyClaims.actions.updating")
                         ) : (
                           <>
-                            {" "}
-                            <Truck className="w-4 h-4" /> Pickup{" "}
+                            <Truck className="w-3 h-3" /> {t("ngoMyClaims.actions.pickup")}
                           </>
                         )}
                       </Button>
@@ -365,11 +398,11 @@ export default function NGOMyClaimsPage() {
                         }}
                         disabled={actionLoading === donation._id}
                         variant="red"
-                        className="flex-1 text-sm flex items-center justify-center gap-2"
+                        className="flex-1 text-xs flex items-center justify-center gap-1 py-2"
                       >
                         {actionLoading === donation._id
-                          ? "Updating..."
-                          : "Release"}
+                          ? t("ngoMyClaims.actions.updating")
+                          : t("ngoMyClaims.actions.release")}
                       </Button>
                     </>
                   )}
@@ -377,9 +410,9 @@ export default function NGOMyClaimsPage() {
                   {/* PICKED UP: Indicator + Button */}
                   {donation.status === "PickedUp" && (
                     <>
-                      <div className="flex-1 flex items-center justify-center gap-2 text-xs text-amber-700 bg-amber-50 border border-amber-200/60 rounded-xl font-medium">
-                        <Truck className="w-4 h-4" />
-                        <span>Picked Up</span>
+                      <div className="flex-1 flex items-center justify-center gap-1 text-xs text-amber-700 bg-amber-50 border border-amber-200/60 rounded-xl font-medium py-2">
+                        <Truck className="w-3 h-3" />
+                        <span>{t("ngoMyClaims.status.pickedUp")}</span>
                       </div>
                       <Button
                         onClick={(e) => {
@@ -387,14 +420,13 @@ export default function NGOMyClaimsPage() {
                           handleComplete(donation._id);
                         }}
                         disabled={actionLoading === donation._id}
-                        className="flex-1 text-sm flex items-center justify-center gap-2"
+                        className="flex-1 text-xs flex items-center justify-center gap-1 py-2"
                       >
                         {actionLoading === donation._id ? (
-                          "Updating..."
+                          t("ngoMyClaims.actions.updating")
                         ) : (
                           <>
-                            {" "}
-                            <CheckCircle2 className="w-4 h-4" /> Complete{" "}
+                            <CheckCircle2 className="w-3 h-3" /> {t("ngoMyClaims.actions.complete")}
                           </>
                         )}
                       </Button>
@@ -404,9 +436,9 @@ export default function NGOMyClaimsPage() {
                   {/* COMPLETED: Indicator + Delete Button */}
                   {donation.status === "Completed" && (
                     <>
-                      <div className="flex-1 flex items-center justify-center gap-2 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200/60 rounded-xl font-medium">
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>Completed</span>
+                      <div className="flex-1 flex items-center justify-center gap-1 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200/60 rounded-xl font-medium py-2">
+                        <CheckCircle2 className="w-3 h-3" />
+                        <span>{t("ngoMyClaims.status.completed")}</span>
                       </div>
                       <Button
                         onClick={(e) => {
@@ -416,9 +448,9 @@ export default function NGOMyClaimsPage() {
                         }}
                         disabled={deleting}
                         variant="red"
-                        className="flex-1 text-sm flex items-center justify-center gap-2"
+                        className="flex-1 text-xs flex items-center justify-center gap-1 py-2"
                       >
-                        Delete
+                        {t("ngoMyClaims.actions.delete")}
                       </Button>
                     </>
                   )}
@@ -427,11 +459,13 @@ export default function NGOMyClaimsPage() {
             </div>
           ))}
         </div>
-      )}
+        )}
+      </div>
+
       <DeleteConfirmationModal
         open={deleteModalOpen}
-        title="Delete Donation"
-        message="Are you sure you want to delete this completed donation? This action cannot be undone."
+        title={t("ngoMyClaims.delete.title")}
+        message={t("ngoMyClaims.delete.message")}
         deleting={deleting}
         onClose={() => {
           setDeleteModalOpen(false);
@@ -443,11 +477,11 @@ export default function NGOMyClaimsPage() {
       {/* Donation Details Modal */}
       {showDetailsModal && selectedDonation && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 overflow-y-auto py-8">
-          <div className="w-full max-w-4xl rounded-4xl bg-white shadow-xl overflow-hidden">
+          <div className="w-full max-w-4xl rounded-2xl bg-white shadow-xl overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b border-gray-100">
               <h2 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
-                Donation Details
+                {t("ngoMyClaims.modal.title")}
               </h2>
               <button
                 onClick={() => {
@@ -519,6 +553,77 @@ export default function NGOMyClaimsPage() {
                       <Package className="w-16 h-16 text-gray-400" />
                     </div>
                   )}
+
+                  {/* Action Buttons based on status */}
+                  {selectedDonation.status === "Claimed" && (
+                    <div className="flex gap-3 mt-4">
+                      <Button
+                        onClick={() => {
+                          handlePickup(selectedDonation._id);
+                          setShowDetailsModal(false);
+                        }}
+                        disabled={actionLoading === selectedDonation._id}
+                        className="flex-1 bg-amber-500 hover:bg-amber-400 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2"
+                      >
+                        {actionLoading === selectedDonation._id ? (
+                          t("ngoMyClaims.actions.updating")
+                        ) : (
+                          <>
+                            <Truck size={16} /> {t("ngoMyClaims.actions.markPickedUp")}
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          handleRelease(selectedDonation._id);
+                          setShowDetailsModal(false);
+                        }}
+                        disabled={actionLoading === selectedDonation._id}
+                        variant="red"
+                        className="flex-1 py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2"
+                      >
+                        {actionLoading === selectedDonation._id ? (
+                          t("ngoMyClaims.actions.updating")
+                        ) : (
+                          t("ngoMyClaims.actions.releaseClaim")
+                        )}
+                      </Button>
+                    </div>
+                  )}
+
+                  {selectedDonation.status === "PickedUp" && (
+                    <Button
+                      onClick={() => {
+                        handleComplete(selectedDonation._id);
+                        setShowDetailsModal(false);
+                      }}
+                      disabled={actionLoading === selectedDonation._id}
+                      className="w-full bg-green-500 hover:bg-green-400 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 mt-4"
+                    >
+                      {actionLoading === selectedDonation._id ? (
+                        t("ngoMyClaims.actions.updating")
+                      ) : (
+                        <>
+                          <CheckCircle2 size={16} /> {t("ngoMyClaims.actions.markCompleted")}
+                        </>
+                      )}
+                    </Button>
+                  )}
+
+                  {selectedDonation.status === "Completed" && (
+                    <Button
+                      onClick={() => {
+                        setDonationToDelete(selectedDonation._id);
+                        setShowDetailsModal(false);
+                        setDeleteModalOpen(true);
+                      }}
+                      disabled={deleting}
+                      variant="red"
+                      className="w-full py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 mt-4"
+                    >
+                      {t("ngoMyClaims.actions.deleteDonation")}
+                    </Button>
+                  )}
                 </div>
 
                 {/* Right Column - Details */}
@@ -526,7 +631,7 @@ export default function NGOMyClaimsPage() {
                   {/* Donation Information */}
                   <div>
                     <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                      Donation Information
+                      {t("ngoMyClaims.modal.information")}
                     </h4>
                     <div className="space-y-3">
                       <div className="flex items-start justify-between">
@@ -536,8 +641,8 @@ export default function NGOMyClaimsPage() {
                           </h2>
                           <div className="flex items-center gap-2 mt-2">
                             <StatusBadge status={selectedDonation.status} />
-                            <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">
-                              {selectedDonation.category}
+                            <span className={`text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded-md border ${getCategoryColor(selectedDonation.category)}`}>
+                              {getCategoryTranslation(selectedDonation.category)}
                             </span>
                           </div>
                         </div>
@@ -551,7 +656,7 @@ export default function NGOMyClaimsPage() {
                         <div className="flex items-center gap-2 text-sm text-gray-600">
                           <Package size={16} className="text-gray-400" />
                           <span>
-                            {selectedDonation.quantity} {selectedDonation.unit}
+                            {convertToNepaliNumerals(selectedDonation.quantity, language === "ne")} {selectedDonation.unit}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -583,7 +688,7 @@ export default function NGOMyClaimsPage() {
                   {/* Donor Information */}
                   <div>
                     <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
-                      Donor Information
+                      {t("ngoMyClaims.modal.donorInfo")}
                     </h4>
                     <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl space-y-3">
                       <div className="flex items-center gap-4">
@@ -631,82 +736,9 @@ export default function NGOMyClaimsPage() {
                     <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 mt-3">
                       <ShieldCheck className="w-4 h-4 text-blue-600" />
                       <p className="text-xs text-blue-700 font-medium">
-                        Handled by Admin
+                        {t("ngoMyClaims.modal.handledByAdmin")}
                       </p>
                     </div>
-                  </div>
-
-                  {/* Action Buttons based on status */}
-                  <div className="pt-4 border-t border-gray-200">
-                    {selectedDonation.status === "Claimed" && (
-                      <div className="flex gap-3">
-                        <Button
-                          onClick={() => {
-                            handlePickup(selectedDonation._id);
-                            setShowDetailsModal(false);
-                          }}
-                          disabled={actionLoading === selectedDonation._id}
-                          className="flex-1 bg-amber-500 hover:bg-amber-400 text-white py-3 rounded-2xl text-sm font-medium"
-                        >
-                          {actionLoading === selectedDonation._id ? (
-                            "Updating..."
-                          ) : (
-                            <>
-                              <Truck className="w-4 h-4 mr-2" /> Mark as Picked Up
-                            </>
-                          )}
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            handleRelease(selectedDonation._id);
-                            setShowDetailsModal(false);
-                          }}
-                          disabled={actionLoading === selectedDonation._id}
-                          variant="red"
-                          className="flex-1 py-3 rounded-2xl text-sm font-medium"
-                        >
-                          {actionLoading === selectedDonation._id ? (
-                            "Updating..."
-                          ) : (
-                            "Release Claim"
-                          )}
-                        </Button>
-                      </div>
-                    )}
-
-                    {selectedDonation.status === "PickedUp" && (
-                      <Button
-                        onClick={() => {
-                          handleComplete(selectedDonation._id);
-                          setShowDetailsModal(false);
-                        }}
-                        disabled={actionLoading === selectedDonation._id}
-                        className="w-full bg-green-500 hover:bg-green-400 text-white py-3 rounded-2xl text-sm font-medium"
-                      >
-                        {actionLoading === selectedDonation._id ? (
-                          "Updating..."
-                        ) : (
-                          <>
-                            <CheckCircle2 className="w-4 h-4 mr-2" /> Mark as Completed
-                          </>
-                        )}
-                      </Button>
-                    )}
-
-                    {selectedDonation.status === "Completed" && (
-                      <Button
-                        onClick={() => {
-                          setDonationToDelete(selectedDonation._id);
-                          setShowDetailsModal(false);
-                          setDeleteModalOpen(true);
-                        }}
-                        disabled={deleting}
-                        variant="red"
-                        className="w-full py-3 rounded-2xl text-sm font-medium"
-                      >
-                        Delete Donation
-                      </Button>
-                    )}
                   </div>
                 </div>
               </div>
