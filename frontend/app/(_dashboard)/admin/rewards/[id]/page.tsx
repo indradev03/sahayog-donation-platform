@@ -8,6 +8,7 @@ import { Gift, Loader2, ArrowLeft, ImagePlus, X } from "lucide-react";
 
 import { getRewardById, Reward, updateReward, DiscountType } from "@/app/lib/api/rewards.api";
 import { getImageUrl } from "@/app/lib/utils/getImageUrl";
+import FormPageSkeleton from "@/app/components/ui/FormPageSkeleton";
 
 const toDateInputValue = (date?: string) => {
   if (!date) return "";
@@ -119,11 +120,7 @@ export default function EditRewardPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
-      </div>
-    );
+    return <FormPageSkeleton />;
   }
 
   if (notFound || !reward) {

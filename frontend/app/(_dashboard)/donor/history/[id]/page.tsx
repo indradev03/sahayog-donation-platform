@@ -14,6 +14,7 @@ import { useRouter, useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import FormPageSkeleton from "@/app/components/ui/FormPageSkeleton";
 
 const MapPicker = dynamic(
   () => import("@/app/components/MapPicker"),
@@ -192,9 +193,7 @@ export default function EditDonation() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-emerald-700">
-        <div className="animate-pulse font-medium">{t("editDonation.loading")}</div>
-      </div>
+      <FormPageSkeleton label={t("editDonation.loading")} secondSection="map" />
     );
   }
 

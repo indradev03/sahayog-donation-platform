@@ -25,6 +25,12 @@ import {
   Cell,
   Legend,
 } from "recharts";
+import {
+  Skeleton,
+  SkeletonBarChart,
+  SkeletonDonutChart,
+  SkeletonListRows,
+} from "@/app/components/ui/Skeleton";
 
 export default function NGODashboard() {
   const router = useRouter();
@@ -205,7 +211,7 @@ export default function NGODashboard() {
             </div>
 
             <p className="text-[28px] leading-none font-semibold tracking-[-0.03em] text-slate-900">
-              {loading ? t("ngoDashboard.activity.loading") : convertToNepaliNumerals(statistics?.availableDonations || 0, language === "ne")}
+              {loading ? <Skeleton className="h-7 w-16" /> : convertToNepaliNumerals(statistics?.availableDonations || 0, language === "ne")}
             </p>
           </div>
 
@@ -218,7 +224,7 @@ export default function NGODashboard() {
             </div>
 
             <p className="text-[28px] leading-none font-semibold tracking-[-0.03em] text-slate-900">
-              {loading ? t("ngoDashboard.activity.loading") : convertToNepaliNumerals(statistics?.totalClaimed || 0, language === "ne")}
+              {loading ? <Skeleton className="h-7 w-16" /> : convertToNepaliNumerals(statistics?.totalClaimed || 0, language === "ne")}
             </p>
           </div>
 
@@ -231,7 +237,7 @@ export default function NGODashboard() {
             </div>
 
             <p className="text-[28px] leading-none font-semibold tracking-[-0.03em] text-slate-900">
-              {loading ? t("ngoDashboard.activity.loading") : convertToNepaliNumerals(statistics?.completedPickups || 0, language === "ne")}
+              {loading ? <Skeleton className="h-7 w-16" /> : convertToNepaliNumerals(statistics?.completedPickups || 0, language === "ne")}
             </p>
           </div>
 
@@ -259,7 +265,9 @@ export default function NGODashboard() {
               {t("ngoDashboard.analytics.claimStatusSubtitle")}
             </p>
           </div>
-          {statusData.length > 0 ? (
+          {loading ? (
+            <SkeletonDonutChart legendItems={4} />
+          ) : statusData.length > 0 ? (
             <div className="flex items-center gap-6">
               <ResponsiveContainer width="60%" height={250}>
                 <PieChart>
@@ -316,7 +324,9 @@ export default function NGODashboard() {
               {t("ngoDashboard.analytics.monthlyActivitySubtitle")}
             </p>
           </div>
-          {monthlyData.length > 0 ? (
+          {loading ? (
+            <SkeletonBarChart bars={6} />
+          ) : monthlyData.length > 0 ? (
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={monthlyData}>
                 <CartesianGrid
@@ -401,7 +411,9 @@ export default function NGODashboard() {
           </div>
 
           <div className="divide-y divide-slate-100/80">
-            {recentClaimsList.length > 0 ? (
+            {loading ? (
+              <SkeletonListRows rows={4} />
+            ) : recentClaimsList.length > 0 ? (
               recentClaimsList.map((req) => {
                 return (
                   <div
