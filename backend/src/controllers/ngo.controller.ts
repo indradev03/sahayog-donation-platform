@@ -6,6 +6,7 @@ import {
   UpdateNGODTO,
   VerifyNGODTO,
   ChangePasswordDTO,
+  DeleteAccountDTO,
 } from "../dtos/ngo.dto";
 
 import { NGOService } from "../services/ngo.service";
@@ -243,6 +244,37 @@ export class NGOController {
       return ApiResponseHelper.error(
         res,
         error.message || "Failed to delete NGO",
+        error.status || 500,
+      );
+    }
+  }
+
+  // DELETE OWN ACCOUNT
+
+  async deleteAccount(req: Request, res: Response) {
+    try {
+      const parsed = DeleteAccountDTO.safeParse(req.body);
+
+      if (!parsed.success) {
+        const message = parsed.error.issues
+          .map((e: any) => e.message)
+          .join(", ");
+
+        throw new HttpException(400, message);
+      }
+
+      const ngo = await ngoService.deleteAccount(req.user!.id, parsed.data);
+
+      return ApiResponseHelper.success(
+        res,
+        ngo,
+        200,
+        "Account deleted successfully",
+      );
+    } catch (error: any) {
+      return ApiResponseHelper.error(
+        res,
+        error.message || "Failed to delete account",
         error.status || 500,
       );
     }

@@ -60,8 +60,8 @@ export default function AdminNGOsPage() {
   const [deleting, setDeleting] = useState(false);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
 
-  const fetchNGOs = useCallback(async (pageNum: number, searchTerm: string) => {
-    setLoading(true);
+  const fetchNGOs = useCallback(async (pageNum: number, searchTerm: string, silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const res = await getAllNGOsApi({
         page: pageNum,
@@ -72,7 +72,7 @@ export default function AdminNGOsPage() {
       setTotalPages(res.meta?.totalPages || 1);
       setTotal(res.meta?.total || 0);
     } catch (err) {
-      toast.error("Failed to load NGOs.");
+      if (!silent) toast.error("Failed to load NGOs.");
     } finally {
       setLoading(false);
     }
@@ -82,6 +82,18 @@ export default function AdminNGOsPage() {
     fetchNGOs(page, search);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
+
+  // Keep the list in sync with accounts deleted elsewhere (e.g. self-deletion)
+  useEffect(() => {
+    const refresh = () => fetchNGOs(page, search, true);
+    const interval = setInterval(refresh, 10000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, search]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

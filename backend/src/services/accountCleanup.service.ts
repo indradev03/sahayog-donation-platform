@@ -22,3 +22,22 @@ export const cleanupDonorData = async (donorId: string) => {
     RewardClaim.deleteMany({ donorId }),
   ]);
 };
+
+// NGO is gone → in-progress claims go back to "Available" for other NGOs,
+// completed donations keep their history but lose the NGO link
+export const cleanupNgoData = async (ngoId: string) => {
+  // Order matters: release in-progress claims before detaching completed ones
+  await Donation.updateMany(
+    { claimedByNgoId: ngoId, status: { $in: ["Claimed", "PickedUp"] } },
+    { $set: { status: "Available" }, $unset: { claimedByNgoId: "", claimedAt: "" } },
+  );
+
+  await Promise.all([
+    Donation.updateMany(
+      { claimedByNgoId: ngoId },
+      { $unset: { claimedByNgoId: "" } },
+    ),
+    Notification.updateMany({ ngoId }, { $unset: { ngoId: "" } }),
+    RewardHistory.updateMany({ ngoId }, { $unset: { ngoId: "" } }),
+  ]);
+};

@@ -6,6 +6,7 @@ import { NGO, getNgoProfileApi } from "@/app/lib/api/ngo.api";
 import {
   updateNgoProfileAction,
   changePasswordAction,
+  deleteAccountAction,
 } from "@/app/lib/actions/ngo.actions";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -25,13 +26,17 @@ import {
   EyeOff,
   FileText,
   Calendar,
+  Trash2,
 } from "lucide-react";
 import Button from "@/app/components/ui/button";
 import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import DeleteAccountModal from "@/app/components/ui/DeleteAccountModal";
+import { useAuth } from "@/app/lib/context/AuthContext";
 
 function NGOProfilePageContent() {
   const searchParams = useSearchParams();
   const { language, t } = useLanguage();
+  const { logout } = useAuth();
   const [user, setUser] = useState<NGO | null>(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -48,6 +53,7 @@ function NGOProfilePageContent() {
 
   // ── Change Password state
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -276,6 +282,19 @@ function NGOProfilePageContent() {
                 >
                   <Lock size={16} />
                   {t("profile.changePassword")}
+                </Button>
+              </div>
+
+              {/* DELETE ACCOUNT TRIGGER BUTTON */}
+              <div className="mt-3 w-full">
+                <Button
+                  onClick={() => setShowDeleteModal(true)}
+                  disabled={isSaving}
+                  variant="secondary"
+                  className="rounded-2xl! flex items-center justify-center gap-2 bg-red-50! text-red-600! border-2 border-red-200 hover:bg-red-100!"
+                >
+                  <Trash2 size={16} />
+                  {t("profile.deleteAccount")}
                 </Button>
               </div>
             </div>
@@ -755,6 +774,18 @@ function NGOProfilePageContent() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* DELETE ACCOUNT MODAL */}
+      {showDeleteModal && (
+        <DeleteAccountModal
+          onClose={() => setShowDeleteModal(false)}
+          onDelete={deleteAccountAction}
+          onDeleted={() => {
+            toast.success(t("profile.success.accountDeleted"));
+            logout();
+          }}
+        />
       )}
     </div>
   );
