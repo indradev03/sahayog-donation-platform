@@ -9,6 +9,7 @@ import {
   UpdateNGOType,
   VerifyNGOType,
   ChangePasswordType,
+  DeleteAccountType,
   ForgotPasswordType,
   VerifyResetCodeType,
   ResetPasswordType,
@@ -17,6 +18,8 @@ import {
 import { HttpException } from "../exceptions/http-exception";
 import { SECRET_KEY, JWT_EXPIRES_IN } from "../config/constant";
 import emailService from "./email.service";
+import { deleteFile } from "../utils/file";
+import { cleanupNgoData } from "./accountCleanup.service";
 
 export class NGOService {
   // ── REGISTER ──
@@ -147,7 +150,40 @@ export class NGOService {
       throw new HttpException(404, "NGO not found");
     }
 
+    await cleanupNgoData(id);
+
     return ngo;
+  }
+
+  // ── DELETE OWN ACCOUNT (password confirmed)
+  async deleteAccount(id: string, data: DeleteAccountType) {
+    const existing = await NGORepository.findByIdWithPassword(id);
+
+    if (!existing) {
+      throw new HttpException(404, "NGO not found");
+    }
+
+    const isMatch = await bcrypt.compare(data.password, existing.password);
+
+    if (!isMatch) {
+      throw new HttpException(400, "Incorrect password");
+    }
+
+    const ngo = await NGORepository.deleteById(id);
+
+    if (!ngo) {
+      throw new HttpException(404, "NGO not found");
+    }
+
+    await cleanupNgoData(id);
+
+    if (ngo.profileImage) {
+      deleteFile(ngo.profileImage);
+    }
+
+    const { password, ...safeNGO } = ngo.toObject();
+
+    return safeNGO;
   }
 
   // ── REMOVE PROFILE IMAGE

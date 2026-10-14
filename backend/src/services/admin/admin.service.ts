@@ -1,6 +1,9 @@
 import { HttpException } from "../../exceptions/http-exception";
 import { AdminRepository } from "../../repositories/admin/admin.repository";
-import { cleanupDonorData } from "../accountCleanup.service";
+import {
+  cleanupDonorData,
+  cleanupNgoData,
+} from "../accountCleanup.service";
 
 export class AdminService {
   // DASHBOARD
@@ -146,6 +149,8 @@ export class AdminService {
     if (!deleted) {
       throw new HttpException(404, "NGO not found");
     }
+
+    await cleanupNgoData(id);
 
     return deleted;
   }

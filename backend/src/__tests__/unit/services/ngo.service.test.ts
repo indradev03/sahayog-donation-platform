@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 // Mock the dependencies
 jest.mock("../../../repositories/ngo.repository");
 jest.mock("bcryptjs");
+jest.mock("../../../services/accountCleanup.service");
 jest.mock("jsonwebtoken");
 
 describe("NGOService Unit Tests", () => {
