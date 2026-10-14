@@ -10,6 +10,11 @@ import { getDonorRewards, Reward } from "@/app/lib/api/rewards.api";
 import { getImageUrl } from "@/app/lib/utils/getImageUrl";
 import axiosInstance from "@/app/lib/api/axios-instance";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import {
+  Skeleton,
+  SkeletonCardGrid,
+  SkeletonRegion,
+} from "@/app/components/ui/Skeleton";
 
 const formatDate = (date?: string) => {
   if (!date) return "-";
@@ -44,6 +49,7 @@ export default function DonorRewardsPage() {
   const [filter, setFilter] = useState<string>("all");
   const [claiming, setClaiming] = useState<string | null>(null);
   const [userPoints, setUserPoints] = useState<number>(0);
+  const [pointsLoading, setPointsLoading] = useState(true);
   const [claimedRewardIds, setClaimedRewardIds] = useState<Set<string>>(
     new Set(),
   );
@@ -75,6 +81,8 @@ export default function DonorRewardsPage() {
       setUserPoints(res.data.data.rewardPoints || 0);
     } catch {
       console.error("Failed to fetch user points");
+    } finally {
+      setPointsLoading(false);
     }
   }, []);
 
@@ -176,11 +184,15 @@ export default function DonorRewardsPage() {
               {t("rewards.description")}
             </p>
           </div>
-          <div className="bg-emerald-50 border border-emerald-200 px-6 py-3 rounded-xl">
-            <p className="text-sm font-semibold text-emerald-700">
-              {t("rewards.myPoints").replace("{points}", userPoints.toString())}
-            </p>
-          </div>
+          {pointsLoading ? (
+            <Skeleton className="h-11.5 w-44 rounded-xl" />
+          ) : (
+            <div className="bg-emerald-50 border border-emerald-200 px-6 py-3 rounded-xl">
+              <p className="text-sm font-semibold text-emerald-700">
+                {t("rewards.myPoints").replace("{points}", userPoints.toString())}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Filters */}
@@ -208,9 +220,9 @@ export default function DonorRewardsPage() {
       {/* Scrollable Rewards Grid */}
       <div className="flex-1 overflow-y-auto custom-scrollbar mt-6">
         {loading ? (
-          <div className="text-center py-12">
-            <p className="text-slate-500">{t("rewards.loading")}</p>
-          </div>
+          <SkeletonRegion label={t("rewards.loading")}>
+            <SkeletonCardGrid footer="rows" chip={false} actions />
+          </SkeletonRegion>
         ) : !rewards.length ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
             <Gift size={48} className="mx-auto text-slate-300 mb-4" />

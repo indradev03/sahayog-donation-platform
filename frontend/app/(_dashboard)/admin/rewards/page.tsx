@@ -16,6 +16,7 @@ import {
   toggleRewardStatus,
 } from "@/app/lib/api/rewards.api";
 import { toast, ToastContainer } from "react-toastify";
+import { Skeleton } from "@/app/components/ui/Skeleton";
 
 const PAGE_SIZE = 7;
 
@@ -122,9 +123,13 @@ export default function AdminRewardsPage() {
             <h1 className="text-4xl font-extrabold tracking-tight text-emerald-900">
               Rewards
             </h1>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+            {loading ? (
+              <Skeleton className="h-6 w-40 rounded-full" />
+            ) : (
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
               {total} Total Reward{total === 1 ? "" : "s"}
             </span>
+            )}
           </div>
           <p className="text-sm text-slate-500 max-w-xl">
             Manage and configure your reward system. Create, edit, and track available rewards.

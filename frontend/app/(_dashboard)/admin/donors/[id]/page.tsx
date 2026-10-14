@@ -14,7 +14,6 @@ import {
   Calendar,
   ShieldCheck,
   User as UserIcon,
-  Loader2,
   CheckCircle,
   TrendingUp,
   Award,
@@ -30,6 +29,7 @@ import { deleteDonorAction } from "@/app/lib/actions/admin.actions";
 import { getImageUrl, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donation/DeleteConfirmationModal";
 import { DonorStatistics, Donation } from "@/app/lib/api/donor.api";
+import AdminProfileSkeleton from "../../components/AdminProfileSkeleton";
 
 export default function AdminDonorDetailPage() {
   const router = useRouter();
@@ -102,11 +102,7 @@ export default function AdminDonorDetailPage() {
     : null;
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
-      </div>
-    );
+    return <AdminProfileSkeleton infoFields={5} />;
   }
 
   if (notFound || !donor) {
