@@ -476,7 +476,7 @@ export default function AdminNGODetailPage() {
                           {donation.category} • {donation.quantity} {donation.unit}
                         </p>
                         <p className="text-xs text-slate-400 mt-1">
-                          Donor: {typeof donation.donorId === 'object' ? donation.donorId.fullName : 'Unknown'}
+                          Donor: {typeof donation.donorId === 'object' && donation.donorId ? donation.donorId.fullName : 'Deleted user'}
                         </p>
                       </div>
                     </div>

@@ -55,8 +55,8 @@ export default function AdminDonorsPage() {
   const [deleting, setDeleting] = useState(false);
 
   const fetchDonors = useCallback(
-    async (pageNum: number, searchTerm: string) => {
-      setLoading(true);
+    async (pageNum: number, searchTerm: string, silent = false) => {
+      if (!silent) setLoading(true);
       try {
         const res = await getAllDonorsApi({
           page: pageNum,
@@ -67,7 +67,7 @@ export default function AdminDonorsPage() {
         setTotalPages(res.meta?.totalPages || 1);
         setTotal(res.meta?.total || 0);
       } catch (err) {
-        toast.error("Failed to load donors.");
+        if (!silent) toast.error("Failed to load donors.");
       } finally {
         setLoading(false);
       }
@@ -79,6 +79,18 @@ export default function AdminDonorsPage() {
     fetchDonors(page, search);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
+
+  // Keep the list in sync with accounts deleted elsewhere (e.g. self-deletion)
+  useEffect(() => {
+    const refresh = () => fetchDonors(page, search, true);
+    const interval = setInterval(refresh, 10000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, search]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

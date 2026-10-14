@@ -262,9 +262,12 @@ export const DonationRepository = {
       query.unit = searchParams.unit;
     }
 
-    return await Donation.find(query)
+    const donations = await Donation.find(query)
       .sort({ createdAt: -1 })
       .populate("donorId", "username fullName email phoneNumber profileImage");
+
+    // Hide donations whose donor account no longer exists
+    return donations.filter((d) => d.donorId);
   },
 
   async findClaimedByNgo(ngoId: string, limit?: number): Promise<IDonation[]> {

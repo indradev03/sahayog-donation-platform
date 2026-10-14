@@ -36,6 +36,11 @@ export const ChangePasswordDTO = z
     path: ["confirmPassword"],
   });
 
+// ── Delete Account
+export const DeleteAccountDTO = z.object({
+  password: z.string().min(1, "Password is required"),
+});
+
 // ── Forgot Password
 export const ForgotPasswordDTO = z.object({
   email: z.string().email("Invalid email"),
@@ -65,6 +70,7 @@ export type RegisterDonorType = z.infer<typeof RegisterDonorDTO>;
 export type LoginDonorType = z.infer<typeof LoginDonorDTO>;
 export type UpdateDonorType = z.infer<typeof UpdateDonorDTO>;
 export type ChangePasswordType = z.infer<typeof ChangePasswordDTO>;
+export type DeleteAccountType = z.infer<typeof DeleteAccountDTO>;
 export type ForgotPasswordType = z.infer<typeof ForgotPasswordDTO>;
 export type VerifyResetCodeType = z.infer<typeof VerifyResetCodeDTO>;
 export type ResetPasswordType = z.infer<typeof ResetPasswordDTO>;

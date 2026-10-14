@@ -53,8 +53,10 @@ export const removeDonorProfileImageApi = async () => {
 };
 
 // ── DELETE ACCOUNT
-export const deleteDonorAccountApi = async () => {
-  const res = await axiosInstance.delete(API.DONOR.DELETE_PROFILE);
+export const deleteDonorAccountApi = async (password: string) => {
+  const res = await axiosInstance.delete(API.DONOR.DELETE_PROFILE, {
+    data: { password },
+  });
   return res.data;
 };
 

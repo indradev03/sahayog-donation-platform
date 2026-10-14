@@ -6,6 +6,7 @@ import { Donor, getDonorProfileApi } from "@/app/lib/api/donor.api";
 import {
   updateDonorProfileAction,
   changePasswordAction,
+  deleteAccountAction,
 } from "@/app/lib/actions/donor.actions";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -24,13 +25,17 @@ import {
   EyeOff,
   AtSign,
   Gift,
+  Trash2,
 } from "lucide-react";
 import Button from "@/app/components/ui/button";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import DeleteAccountModal from "@/app/components/ui/DeleteAccountModal";
+import { useAuth } from "@/app/lib/context/AuthContext";
 
 function ProfilePageContent() {
   const { t } = useLanguage();
+  const { logout } = useAuth();
   const searchParams = useSearchParams();
   const [user, setUser] = useState<Donor | null>(null);
   const [loading, setLoading] = useState(true);
@@ -49,6 +54,7 @@ function ProfilePageContent() {
 
   // ── Change Password state
   const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -287,6 +293,19 @@ function ProfilePageContent() {
                 >
                   <Lock size={16} />
                   {t("profile.changePassword")}
+                </Button>
+              </div>
+
+              {/* DELETE ACCOUNT TRIGGER BUTTON */}
+              <div className="mt-3 w-full">
+                <Button
+                  onClick={() => setShowDeleteModal(true)}
+                  disabled={isSaving}
+                  variant="secondary"
+                  className="rounded-2xl! flex items-center justify-center gap-2 bg-red-50! text-red-600! border-2 border-red-200 hover:bg-red-100!"
+                >
+                  <Trash2 size={16} />
+                  {t("profile.deleteAccount")}
                 </Button>
               </div>
             </div>
@@ -689,6 +708,18 @@ function ProfilePageContent() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* DELETE ACCOUNT MODAL */}
+      {showDeleteModal && (
+        <DeleteAccountModal
+          onClose={() => setShowDeleteModal(false)}
+          onDelete={deleteAccountAction}
+          onDeleted={() => {
+            toast.success(t("profile.success.accountDeleted"));
+            logout();
+          }}
+        />
       )}
     </div>
   );
