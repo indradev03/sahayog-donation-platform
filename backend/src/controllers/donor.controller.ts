@@ -6,6 +6,7 @@ import {
   LoginDonorDTO,
   UpdateDonorDTO,
   ChangePasswordDTO,
+  DeleteAccountDTO,
 } from "../dtos/donor.dto";
 
 import { DonorService } from "../services/donor.service";
@@ -179,7 +180,17 @@ export class DonorController {
 
   async deleteAccount(req: Request, res: Response) {
     try {
-      const donor = await donorService.deleteAccount(req.user!.id);
+      const parsed = DeleteAccountDTO.safeParse(req.body);
+
+      if (!parsed.success) {
+        const message = parsed.error.issues
+          .map((e: any) => e.message)
+          .join(", ");
+
+        throw new HttpException(400, message);
+      }
+
+      const donor = await donorService.deleteAccount(req.user!.id, parsed.data);
 
       return ApiResponseHelper.success(
         res,

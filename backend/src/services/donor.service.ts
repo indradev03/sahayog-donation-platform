@@ -8,6 +8,7 @@ import {
   LoginDonorType,
   UpdateDonorType,
   ChangePasswordType,
+  DeleteAccountType,
   ForgotPasswordType,
   VerifyResetCodeType,
   ResetPasswordType,
@@ -16,6 +17,8 @@ import {
 import { HttpException } from "../exceptions/http-exception";
 import { SECRET_KEY, JWT_EXPIRES_IN } from "../config/constant";
 import emailService from "./email.service";
+import { deleteFile } from "../utils/file";
+import { cleanupDonorData } from "./accountCleanup.service";
 
 export class DonorService {
   // ── REGISTER
@@ -108,14 +111,34 @@ export class DonorService {
   }
 
   // ── DELETE ACCOUNT
-  async deleteAccount(id: string) {
+  async deleteAccount(id: string, data: DeleteAccountType) {
+    const existing = await DonorRepository.findByIdWithPassword(id);
+
+    if (!existing) {
+      throw new HttpException(404, "Donor not found");
+    }
+
+    const isMatch = await bcrypt.compare(data.password, existing.password);
+
+    if (!isMatch) {
+      throw new HttpException(400, "Incorrect password");
+    }
+
     const donor = await DonorRepository.deleteById(id);
 
     if (!donor) {
       throw new HttpException(404, "Donor not found");
     }
 
-    return donor;
+    await cleanupDonorData(id);
+
+    if (donor.profileImage) {
+      deleteFile(donor.profileImage);
+    }
+
+    const { password, ...safeDonor } = donor.toObject();
+
+    return safeDonor;
   }
 
   // Change Password

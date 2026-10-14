@@ -469,7 +469,7 @@ export default function NGODonationsPage() {
                   </div>
                   <div className="flex items-center gap-2 text-xs text-slate-500">
                     <User className="w-3.5 h-3.5" />
-                    <span>{donation.donorId.fullName}</span>
+                    <span>{donation.donorId?.fullName ?? "Deleted user"}</span>
                   </div>
                 </div>
               </div>

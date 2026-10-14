@@ -78,6 +78,17 @@ export const profileTranslations = {
     "profile.passwordModal.updating": "Updating...",
     "profile.passwordModal.cancel": "Cancel",
 
+    // Delete account
+    "profile.deleteAccount": "Delete Account",
+    "profile.deleteModal.title": "Delete Account",
+    "profile.deleteModal.warning": "This action is permanent. Your account and profile will be deleted and you will be logged out immediately.",
+    "profile.deleteModal.prompt": "Enter your password to confirm",
+    "profile.deleteModal.password": "Password",
+    "profile.deleteModal.confirm": "Delete Permanently",
+    "profile.deleteModal.deleting": "Deleting...",
+    "profile.success.accountDeleted": "Your account has been deleted.",
+    "profile.error.deleteFailed": "Failed to delete account.",
+
     // Messages
     "profile.loading": "Loading profile...",
     "profile.error.loadFailed": "Failed to load profile data.",
@@ -166,6 +177,17 @@ export const profileTranslations = {
     "profile.passwordModal.update": "पासवर्ड परिवर्तन गर्नुहोस्",
     "profile.passwordModal.updating": "परिवर्तन हुँदैछ...",
     "profile.passwordModal.cancel": "रद्द गर्नुहोस्",
+
+    // Delete account
+    "profile.deleteAccount": "खाता मेटाउनुहोस्",
+    "profile.deleteModal.title": "खाता मेटाउनुहोस्",
+    "profile.deleteModal.warning": "यो कार्य स्थायी हो। तपाईंको खाता र प्रोफाइल मेटाइनेछ र तपाईं तुरुन्तै लगआउट हुनुहुनेछ।",
+    "profile.deleteModal.prompt": "पुष्टि गर्न आफ्नो पासवर्ड लेख्नुहोस्",
+    "profile.deleteModal.password": "पासवर्ड",
+    "profile.deleteModal.confirm": "स्थायी रूपमा मेटाउनुहोस्",
+    "profile.deleteModal.deleting": "मेटाउँदैछ...",
+    "profile.success.accountDeleted": "तपाईंको खाता मेटाइयो।",
+    "profile.error.deleteFailed": "खाता मेटाउन सकिएन।",
 
     // Messages
     "profile.loading": "प्रोफाइल लोड हुँदैछ...",

@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 // Mock the dependencies
 jest.mock("../../../repositories/donor.repository");
 jest.mock("bcryptjs");
+jest.mock("../../../services/accountCleanup.service");
 jest.mock("jsonwebtoken");
 
 describe("DonorService Unit Tests", () => {
@@ -206,27 +207,50 @@ describe("DonorService Unit Tests", () => {
   });
 
   describe("deleteAccount", () => {
-    it("should successfully delete donor account", async () => {
-      const mockDonorId = "123";
+    const mockDonorId = "123";
+    const payload = { password: "password123" };
+
+    it("should delete donor account when password matches", async () => {
       const mockDeletedDonor = {
         _id: mockDonorId,
         username: "testdonor",
+        password: "hashed_password",
+        toObject: jest.fn().mockReturnValue({
+          _id: mockDonorId,
+          username: "testdonor",
+          password: "hashed_password",
+        }),
       };
 
+      (DonorRepository.findByIdWithPassword as jest.Mock).mockResolvedValue({
+        password: "hashed_password",
+      });
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
       (DonorRepository.deleteById as jest.Mock).mockResolvedValue(mockDeletedDonor);
 
-      const result = await donorService.deleteAccount(mockDonorId);
+      const result = await donorService.deleteAccount(mockDonorId, payload);
 
+      expect(bcrypt.compare).toHaveBeenCalledWith(payload.password, "hashed_password");
       expect(DonorRepository.deleteById).toHaveBeenCalledWith(mockDonorId);
-      expect(result).toEqual(mockDeletedDonor);
+      expect(result).toEqual({ _id: mockDonorId, username: "testdonor" });
+    });
+
+    it("should throw error if password is incorrect", async () => {
+      (DonorRepository.findByIdWithPassword as jest.Mock).mockResolvedValue({
+        password: "hashed_password",
+      });
+      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+      await expect(donorService.deleteAccount(mockDonorId, payload)).rejects.toThrow(
+        new HttpException(400, "Incorrect password")
+      );
+      expect(DonorRepository.deleteById).not.toHaveBeenCalled();
     });
 
     it("should throw error if donor not found", async () => {
-      const mockDonorId = "123";
+      (DonorRepository.findByIdWithPassword as jest.Mock).mockResolvedValue(null);
 
-      (DonorRepository.deleteById as jest.Mock).mockResolvedValue(null);
-
-      await expect(donorService.deleteAccount(mockDonorId)).rejects.toThrow(
+      await expect(donorService.deleteAccount(mockDonorId, payload)).rejects.toThrow(
         new HttpException(404, "Donor not found")
       );
     });
