@@ -17,7 +17,6 @@ import {
   HeartHandshake,
   Hash,
   User as UserIcon,
-  Loader2,
   Building2,
   FileText,
   ExternalLink,
@@ -36,6 +35,7 @@ import {
 import { getImageUrl, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donation/DeleteConfirmationModal";
 import { Donation } from "@/app/lib/api/donor.api";
+import AdminProfileSkeleton from "../../components/AdminProfileSkeleton";
 
 export default function AdminNGODetailPage() {
   const router = useRouter();
@@ -125,11 +125,7 @@ export default function AdminNGODetailPage() {
     : null;
 
   if (loading)
-    return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-600" />
-      </div>
-    );
+    return <AdminProfileSkeleton infoFields={6} />;
 
   if (notFound || !ngo)
     return (

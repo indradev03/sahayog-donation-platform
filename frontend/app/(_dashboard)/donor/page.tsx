@@ -26,6 +26,12 @@ import {
   Cell,
   Legend,
 } from "recharts";
+import {
+  Skeleton,
+  SkeletonBarChart,
+  SkeletonDonutChart,
+  SkeletonListRows,
+} from "@/app/components/ui/Skeleton";
 
 export default function DonorDashboardHome() {
   const router = useRouter();
@@ -225,7 +231,7 @@ export default function DonorDashboardHome() {
             </div>
 
             <p className="text-[28px] leading-none font-semibold tracking-[-0.03em] text-slate-900">
-              {loading ? t("donorDashboard.activity.loading") : convertToNepaliNumerals(statistics?.totalDonations || 0, language === "ne")}
+              {loading ? <Skeleton className="h-7 w-16" /> : convertToNepaliNumerals(statistics?.totalDonations || 0, language === "ne")}
             </p>
           </div>
 
@@ -238,7 +244,7 @@ export default function DonorDashboardHome() {
             </div>
 
             <p className="text-[28px] leading-none font-semibold tracking-[-0.03em] text-slate-900">
-              {loading ? t("donorDashboard.activity.loading") : convertToNepaliNumerals(statistics?.acceptedDonations || 0, language === "ne")}
+              {loading ? <Skeleton className="h-7 w-16" /> : convertToNepaliNumerals(statistics?.acceptedDonations || 0, language === "ne")}
             </p>
           </div>
 
@@ -251,7 +257,7 @@ export default function DonorDashboardHome() {
             </div>
 
             <p className="text-[28px] leading-none font-semibold tracking-[-0.03em] text-slate-900">
-              {loading ? t("donorDashboard.activity.loading") : convertToNepaliNumerals(statistics?.totalRewardPoints || 0, language === "ne")}
+              {loading ? <Skeleton className="h-7 w-16" /> : convertToNepaliNumerals(statistics?.totalRewardPoints || 0, language === "ne")}
             </p>
           </div>
 
@@ -279,7 +285,9 @@ export default function DonorDashboardHome() {
               {t("donorDashboard.analytics.donationStatusSubtitle")}
             </p>
           </div>
-          {statusData.length > 0 ? (
+          {loading ? (
+            <SkeletonDonutChart legendItems={4} />
+          ) : statusData.length > 0 ? (
             <div className="flex items-center gap-6">
               <ResponsiveContainer width="60%" height={250}>
                 <PieChart>
@@ -336,7 +344,9 @@ export default function DonorDashboardHome() {
               {t("donorDashboard.analytics.monthlyActivitySubtitle")}
             </p>
           </div>
-          {monthlyData.length > 0 ? (
+          {loading ? (
+            <SkeletonBarChart bars={6} />
+          ) : monthlyData.length > 0 ? (
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={monthlyData}>
                 <CartesianGrid
@@ -421,7 +431,9 @@ export default function DonorDashboardHome() {
           </div>
 
           <div className="divide-y divide-slate-100/80">
-            {openDonationRequests.length > 0 ? (
+            {loading ? (
+              <SkeletonListRows rows={4} />
+            ) : openDonationRequests.length > 0 ? (
               openDonationRequests.map((req) => {
                 return (
                   <div

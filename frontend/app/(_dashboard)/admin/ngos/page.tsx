@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
+import { Skeleton, SkeletonTableRows } from "@/app/components/ui/Skeleton";
 import { useRouter } from "next/navigation";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -140,9 +141,13 @@ export default function AdminNGOsPage() {
             <h1 className="text-4xl font-extrabold tracking-tight text-emerald-900">
               NGOs
             </h1>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+            {loading ? (
+              <Skeleton className="h-6 w-40 rounded-full" />
+            ) : (
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
               {total} Registered Organization{total === 1 ? "" : "s"}
             </span>
+            )}
           </div>
           <p className="text-sm text-slate-500 max-w-xl">
             Manage registered non-profits, verify credentials, and track organization status.
@@ -193,14 +198,10 @@ export default function AdminNGOsPage() {
             </thead>
             <tbody className="divide-y divide-slate-100/80">
               {loading ? (
-                <tr>
-                  <td
-                    colSpan={5}
-                    className="px-6 py-10 text-center text-slate-400 text-sm"
-                  >
-                    Loading NGOs…
-                  </td>
-                </tr>
+                <SkeletonTableRows
+                  rows={PAGE_SIZE}
+                  columns={["avatar", "text", "short", "badge", "actions"]}
+                />
               ) : ngos.length === 0 ? (
                 <tr>
                   <td

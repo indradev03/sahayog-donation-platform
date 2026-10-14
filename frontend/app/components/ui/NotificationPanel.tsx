@@ -11,6 +11,7 @@ import {
   type Notification 
 } from "@/app/lib/api/notification.api";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import { Skeleton, SkeletonCircle, SkeletonRegion } from "./Skeleton";
 
 type NotificationPanelProps = {
   isOpen: boolean;
@@ -204,9 +205,21 @@ const NotificationPanel = ({ isOpen, onClose }: NotificationPanelProps) => {
         {/* Notifications List */}
         <div className="flex-1 overflow-y-auto">
           {loading ? (
-            <div className="flex items-center justify-center h-48">
-              <div className="text-sm text-gray-500">{t("notifications.loading")}</div>
-            </div>
+            <SkeletonRegion
+              label={t("notifications.loading")}
+              className="divide-y divide-gray-100"
+            >
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="p-4 flex gap-3">
+                  <SkeletonCircle className="w-8 h-8 mt-1" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-3.5 w-full" />
+                    <Skeleton className="h-3.5 w-3/4" />
+                    <Skeleton className="h-3 w-20 mt-1" />
+                  </div>
+                </div>
+              ))}
+            </SkeletonRegion>
           ) : notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-48 text-center px-4">
               <Bell size={48} className="text-gray-300 mb-3" />

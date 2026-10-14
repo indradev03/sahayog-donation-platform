@@ -33,6 +33,11 @@ import StatusBadge from "@/app/components/ui/StatusBadge";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { convertToNepaliNumerals } from "@/app/lib/utils/numberConverter";
 import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import {
+  Skeleton,
+  SkeletonCardGrid,
+  SkeletonRegion,
+} from "@/app/components/ui/Skeleton";
 
 export default function NGOMyClaimsPage() {
   const { t, language } = useLanguage();
@@ -201,14 +206,29 @@ export default function NGOMyClaimsPage() {
 
   if (loading) {
     return (
-      <div className="w-full py-12 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="w-12 h-12 border-4 border-green-200 border-t-green-500 rounded-full animate-spin mx-auto" />
-          <p className="text-sm text-gray-500">
-            {t("ngoMyClaims.loading")}
-          </p>
+      <SkeletonRegion
+        label={t("ngoMyClaims.loading")}
+        className="w-full max-w-8xl mx-auto h-screen flex flex-col py-8 px-2"
+      >
+        <div className="shrink-0 space-y-4">
+          <div className="space-y-2">
+            <Skeleton className="h-9 w-56" />
+            <Skeleton className="h-4 w-80 max-w-full" />
+          </div>
+          <div className="flex gap-2 overflow-hidden pb-2">
+            {[20, 24, 24, 28, 24].map((w, i) => (
+              <Skeleton
+                key={i}
+                className="h-10 rounded-xl shrink-0"
+                style={{ width: `${w * 4}px` }}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+        <div className="flex-1 overflow-hidden mt-4">
+          <SkeletonCardGrid imageClassName="h-36" footer="details" actions />
+        </div>
+      </SkeletonRegion>
     );
   }
 

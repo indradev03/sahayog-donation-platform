@@ -31,6 +31,7 @@ import Button from "@/app/components/ui/button";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import DeleteAccountModal from "@/app/components/ui/DeleteAccountModal";
+import ProfileSkeleton from "@/app/components/ui/ProfileSkeleton";
 import { useAuth } from "@/app/lib/context/AuthContext";
 
 function ProfilePageContent() {
@@ -183,11 +184,7 @@ function ProfilePageContent() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-emerald-700">
-        <div className="animate-pulse font-medium">{t("profile.loading")}</div>
-      </div>
-    );
+    return <ProfileSkeleton label={t("profile.loading")} infoFields={6} />;
   }
 
   return (
@@ -727,7 +724,7 @@ function ProfilePageContent() {
 
 export default function ProfilePage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ProfileSkeleton infoFields={6} />}>
       <ProfilePageContent />
     </Suspense>
   );

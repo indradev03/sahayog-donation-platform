@@ -31,6 +31,7 @@ import {
 import Button from "@/app/components/ui/button";
 import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import DeleteAccountModal from "@/app/components/ui/DeleteAccountModal";
+import ProfileSkeleton from "@/app/components/ui/ProfileSkeleton";
 import { useAuth } from "@/app/lib/context/AuthContext";
 
 function NGOProfilePageContent() {
@@ -181,11 +182,7 @@ function NGOProfilePageContent() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-green-700">
-        <div className="animate-pulse font-medium">{t("profile.loading")}</div>
-      </div>
-    );
+    return <ProfileSkeleton label={t("profile.loading")} infoFields={6} withStatsBadge />;
   }
 
   return (
@@ -793,7 +790,7 @@ function NGOProfilePageContent() {
 
 export default function NGOProfilePage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ProfileSkeleton infoFields={6} withStatsBadge />}>
       <NGOProfilePageContent />
     </Suspense>
   );

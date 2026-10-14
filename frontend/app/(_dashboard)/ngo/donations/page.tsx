@@ -25,6 +25,11 @@ import DonationDetailsModal from "../components/DonationDetailsModal";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { convertToNepaliNumerals } from "@/app/lib/utils/numberConverter";
 import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import {
+  Skeleton,
+  SkeletonCardGrid,
+  SkeletonRegion,
+} from "@/app/components/ui/Skeleton";
 
 export default function NGODonationsPage() {
   const { t, language } = useLanguage();
@@ -162,14 +167,40 @@ export default function NGODonationsPage() {
 
   if (loading) {
     return (
-      <div className="w-full py-12 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="w-12 h-12 border-4 border-green-200 border-t-green-500 rounded-full animate-spin mx-auto" />
-          <p className="text-sm text-gray-500">
-            {t("ngoDonations.loading")}
-          </p>
+      <SkeletonRegion
+        label={t("ngoDonations.loading")}
+        className="w-full max-w-8xl mx-auto h-screen flex flex-col py-8 px-2"
+      >
+        <div className="shrink-0 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="space-y-2">
+              <Skeleton className="h-9 w-64" />
+              <Skeleton className="h-3 w-80 max-w-full" />
+            </div>
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-10 w-64 max-w-full rounded-xl" />
+              <Skeleton className="h-10 w-28 rounded-2xl" />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="bg-white rounded-2xl border border-slate-200 p-3 flex items-center gap-3"
+              >
+                <Skeleton className="w-8 h-8 rounded-lg" />
+                <div className="space-y-1.5">
+                  <Skeleton className="h-5 w-10" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+        <div className="flex-1 overflow-hidden mt-6">
+          <SkeletonCardGrid imageClassName="h-40" footer="meta" actions />
+        </div>
+      </SkeletonRegion>
     );
   }
 

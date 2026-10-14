@@ -26,6 +26,7 @@ import DonationDetailsModal from "@/app/(_dashboard)/donor/components/DonationDe
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { SkeletonCardGrid, SkeletonRegion } from "@/app/components/ui/Skeleton";
 
 export default function DonationHistory() {
   const { t } = useLanguage();
@@ -187,13 +188,6 @@ export default function DonationHistory() {
     );
   };
 
-  if (loading)
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        {t("donationHistory.loading")}
-      </div>
-    );
-
   return (
     <div className="w-full max-w-8xl mx-auto h-screen flex flex-col py-8 px-2">
       <ToastContainer position="top-right" />
@@ -240,7 +234,11 @@ export default function DonationHistory() {
 
       {/* Scrollable Donations Grid */}
       <div className="flex-1 overflow-y-auto custom-scrollbar mt-6">
-        {filteredDonations.length === 0 ? (
+        {loading ? (
+          <SkeletonRegion label={t("donationHistory.loading")}>
+            <SkeletonCardGrid imageClassName="h-32" footer="none" />
+          </SkeletonRegion>
+        ) : filteredDonations.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
             <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
             <h3 className="text-lg font-bold text-slate-900 mb-2">
