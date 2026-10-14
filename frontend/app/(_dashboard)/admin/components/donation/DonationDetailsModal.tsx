@@ -207,10 +207,10 @@ export default function DonationDetailsModal({
                   Donor Information
                 </h4>
                 <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl">
-                  {donation.donorId.profileImage ? (
+                  {donation.donorId?.profileImage ? (
                     <img
                       src={resolveUploadUrl("profile", donation.donorId.profileImage)}
-                      alt={donation.donorId.fullName}
+                      alt={donation.donorId?.fullName ?? "Deleted user"}
                       className="w-12 h-12 rounded-full object-cover"
                     />
                   ) : (
@@ -220,11 +220,11 @@ export default function DonationDetailsModal({
                   )}
                   <div className="flex-1">
                     <p className="font-semibold text-gray-900">
-                      {donation.donorId.fullName}
+                      {donation.donorId?.fullName ?? "Deleted user"}
                     </p>
                     <div className="flex items-center gap-1 text-sm text-gray-500 mt-0.5">
                       <Mail size={14} />
-                      <span>{donation.donorId.email}</span>
+                      <span>{donation.donorId?.email ?? "—"}</span>
                     </div>
                   </div>
                 </div>

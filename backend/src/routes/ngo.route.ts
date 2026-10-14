@@ -73,6 +73,14 @@ router.put(
   ngoController.changePassword.bind(ngoController),
 );
 
+// Delete own NGO account (requires password)
+router.delete(
+  "/profile",
+  authorizedMiddleware,
+  authorizeRoles("ngo"),
+  ngoController.deleteAccount.bind(ngoController),
+);
+
 /**
  * ADMIN ONLY ROUTES
  */

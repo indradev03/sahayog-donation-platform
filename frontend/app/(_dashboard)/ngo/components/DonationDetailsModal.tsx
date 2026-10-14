@@ -247,10 +247,10 @@ export default function DonationDetailsModal({
                 </h4>
                 <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl space-y-3">
                   <div className="flex items-center gap-4">
-                    {donation.donorId.profileImage ? (
+                    {donation.donorId?.profileImage ? (
                       <img
                         src={resolveUploadUrl("profile", donation.donorId.profileImage)}
-                        alt={donation.donorId.fullName}
+                        alt={donation.donorId?.fullName ?? "Deleted user"}
                         className="w-12 h-12 rounded-full object-cover"
                       />
                     ) : (
@@ -260,18 +260,18 @@ export default function DonationDetailsModal({
                     )}
                     <div className="flex-1">
                       <p className="font-semibold text-gray-900">
-                        {donation.donorId.fullName}
+                        {donation.donorId?.fullName ?? "Deleted user"}
                       </p>
                       <div className="flex items-center gap-1 text-sm text-gray-500 mt-0.5">
                         <Mail size={16} className="text-emerald-600" />
-                        <span>{donation.donorId.email}</span>
+                        <span>{donation.donorId?.email ?? "—"}</span>
                       </div>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-3 pt-2 border-t border-emerald-200">
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <Phone size={16} className="text-emerald-600" />
-                      <span>{donation.donorId.phoneNumber}</span>
+                      <span>{donation.donorId?.phoneNumber ?? "—"}</span>
                     </div>
                     <div className="flex items-start gap-2 text-sm text-gray-600">
                       <MapPin

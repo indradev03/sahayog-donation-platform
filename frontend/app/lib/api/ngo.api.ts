@@ -50,8 +50,10 @@ export const updateNgoProfileApi = async (
 };
 
 // ── DELETE ACCOUNT
-export const deleteNgoAccountApi = async () => {
-  const res = await axiosInstance.delete(API.NGO.PROFILE);
+export const deleteNgoAccountApi = async (password: string) => {
+  const res = await axiosInstance.delete(API.NGO.PROFILE, {
+    data: { password },
+  });
   return res.data;
 };
 

@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { ngoRegisterApi, ngoLoginApi } from "../api/auth";
-import { updateNgoProfileApi, changePasswordApi, type NGO } from "../api/ngo.api";
-import { setCookie } from "../cookies";
+import {
+  updateNgoProfileApi,
+  changePasswordApi,
+  deleteNgoAccountApi,
+  type NGO,
+} from "../api/ngo.api";
+import { setCookie, clearAuthCookies } from "../cookies";
 
 //  Zod Schemas
 
@@ -167,6 +172,41 @@ export const changePasswordAction = async (
       errors: {
         root: err?.response?.data?.message || "Failed to change password",
       },
+    };
+  }
+};
+
+// deleteAccountAction
+// Verifies password on the server, deletes the account, then clears auth cookies
+
+export const deleteAccountAction = async (
+  password: string,
+): Promise<ActionResult> => {
+  if (!password.trim()) {
+    return {
+      success: false,
+      errors: { password: "Password is required" },
+    };
+  }
+
+  try {
+    await deleteNgoAccountApi(password);
+    clearAuthCookies();
+
+    return {
+      success: true,
+      data: undefined,
+    };
+  } catch (err: any) {
+    const message =
+      err?.response?.data?.message || "Failed to delete account";
+
+    return {
+      success: false,
+      errors:
+        err?.response?.status === 400
+          ? { password: message }
+          : { root: message },
     };
   }
 };

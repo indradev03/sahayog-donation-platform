@@ -228,7 +228,7 @@ export default function AdminDonations() {
     const searchLower = searchQuery.toLowerCase();
     const matchesSearch =
       donation.title.toLowerCase().includes(searchLower) ||
-      donation.donorId.fullName.toLowerCase().includes(searchLower) ||
+      (donation.donorId?.fullName ?? "").toLowerCase().includes(searchLower) ||
       donation.category.toLowerCase().includes(searchLower) ||
       donation.pickupAddress.toLowerCase().includes(searchLower);
 
@@ -418,11 +418,11 @@ export default function AdminDonations() {
                         {donation.title}
                       </p>
                       <div className="flex items-center gap-2 mt-1">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${getAvatarColor(donation.donorId.fullName).bg} ${getAvatarColor(donation.donorId.fullName).text}`}>
-                          {getInitials(donation.donorId.fullName)}
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${getAvatarColor(donation.donorId?.fullName ?? "Deleted user").bg} ${getAvatarColor(donation.donorId?.fullName ?? "Deleted user").text}`}>
+                          {getInitials(donation.donorId?.fullName ?? "Deleted user")}
                         </div>
                         <p className="text-xs text-gray-500">
-                          {donation.donorId.fullName}
+                          {donation.donorId?.fullName ?? "Deleted user"}
                         </p>
                       </div>
                     </div>
