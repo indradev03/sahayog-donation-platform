@@ -27,6 +27,11 @@ import RejectConfirmationModal from "@/app/(_dashboard)/admin/components/donatio
 import ApproveConfirmationModal from "@/app/(_dashboard)/admin/components/donation/ApproveConfirmationModal";
 import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donation/DeleteConfirmationModal";
 import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import {
+  Skeleton,
+  SkeletonCircle,
+  SkeletonRegion,
+} from "@/app/components/ui/Skeleton";
 
 type StatusFilter =
   | "All"
@@ -248,39 +253,64 @@ export default function AdminDonations() {
   // Loading skeleton
   if (loading) {
     return (
-      <div className=" w-full space-y-6 py-8 px-2 md:px-6 max-w-8xl mx-auto font-sans antialiased text-gray-800">
+      <SkeletonRegion className="w-full space-y-6 py-8 px-2 max-w-8xl mx-auto">
         <div className="mb-8 space-y-2">
           <div className="flex items-center gap-3">
-            <div className="h-10 bg-gray-200 rounded-lg w-64 animate-pulse"></div>
-            <div className="h-6 bg-gray-200 rounded-full w-32 animate-pulse"></div>
+            <Skeleton className="h-10 w-64" />
+            <Skeleton className="h-6 w-32 rounded-full" />
           </div>
-          <div className="h-5 bg-gray-200 rounded-lg w-96 animate-pulse"></div>
+          <Skeleton className="h-4 w-96 max-w-full" />
         </div>
 
-        <div className="bg-white border border-gray-100 rounded-3xl shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-gray-100 space-y-3">
-            <div className="h-10 bg-gray-200 rounded-lg w-full animate-pulse"></div>
-            <div className="flex gap-3">
-              <div className="h-10 bg-gray-200 rounded-lg w-40 animate-pulse"></div>
-              <div className="h-10 bg-gray-200 rounded-lg w-40 animate-pulse"></div>
-            </div>
+        {/* Filters */}
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 mb-6">
+          <div className="flex flex-col lg:flex-row gap-4">
+            <Skeleton className="flex-1 h-12 rounded-2xl" />
+            <Skeleton className="lg:w-48 h-12 rounded-2xl" />
+            <Skeleton className="lg:w-48 h-12 rounded-2xl" />
           </div>
+        </div>
 
+        {/* Table */}
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="hidden md:grid grid-cols-12 gap-6 px-6 py-4 bg-gray-50 border-b border-gray-200">
+            {[1, 3, 1, 1, 3, 1, 2].map((span, i) => (
+              <Skeleton
+                key={i}
+                className="h-3 w-16"
+                style={{ gridColumn: `span ${span} / span ${span}` }}
+              />
+            ))}
+          </div>
           <div className="divide-y divide-gray-100">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="p-4 flex items-center gap-4">
-                <div className="w-16 h-16 bg-gray-200 rounded-xl animate-pulse shrink-0"></div>
-                <div className="flex-1 space-y-2">
-                  <div className="h-5 bg-gray-200 rounded-lg w-48 animate-pulse"></div>
-                  <div className="h-4 bg-gray-200 rounded-lg w-32 animate-pulse"></div>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex flex-col gap-3 md:grid md:grid-cols-12 md:gap-6 px-6 py-4 md:items-center"
+              >
+                <Skeleton className="col-span-1 w-14 h-14 rounded-xl" />
+                <div className="col-span-3 space-y-2">
+                  <Skeleton className="h-4 w-4/5" />
+                  <div className="flex items-center gap-2">
+                    <SkeletonCircle className="w-6 h-6" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
                 </div>
-                <div className="h-8 bg-gray-200 rounded-lg w-20 animate-pulse"></div>
-                <div className="h-8 bg-gray-200 rounded-lg w-24 animate-pulse"></div>
+                <Skeleton className="col-span-1 h-6 w-16 rounded-full" />
+                <Skeleton className="col-span-1 h-4 w-12" />
+                <Skeleton className="col-span-3 h-4 w-full" />
+                <div className="col-span-1 flex md:justify-center">
+                  <Skeleton className="h-6 w-20 rounded-full" />
+                </div>
+                <div className="col-span-2 flex md:justify-center gap-2">
+                  <Skeleton className="h-8 w-16 rounded-xl" />
+                  <Skeleton className="h-8 w-16 rounded-xl" />
+                </div>
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </SkeletonRegion>
     );
   }
 

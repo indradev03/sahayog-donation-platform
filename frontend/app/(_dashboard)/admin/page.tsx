@@ -25,6 +25,11 @@ import {
   LineChart,
   Line,
 } from "recharts";
+import {
+  Skeleton,
+  SkeletonBarChart,
+  SkeletonDonutChart,
+} from "@/app/components/ui/Skeleton";
 
 export default function AdminDashboardHome() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -153,7 +158,7 @@ export default function AdminDashboardHome() {
                   </p>
                 </div>
                 <p className="text-[28px] leading-none font-semibold tracking-[-0.03em] text-slate-900">
-                  {loading ? "—" : (item.value ?? 0)}
+                  {loading ? <Skeleton className="h-7 w-16" /> : (item.value ?? 0)}
                 </p>
               </div>
             );
@@ -182,7 +187,9 @@ export default function AdminDashboardHome() {
                 Overview of donation statuses
               </p>
             </div>
-            {donationStatusData.length > 0 ? (
+            {loading ? (
+              <SkeletonDonutChart legendItems={4} />
+            ) : donationStatusData.length > 0 ? (
               <div className="flex items-center gap-6">
                 <ResponsiveContainer width="60%" height={250}>
                   <PieChart>
@@ -237,7 +244,9 @@ export default function AdminDashboardHome() {
                 Verified vs pending NGOs
               </p>
             </div>
-            {ngoStatusData.length > 0 ? (
+            {loading ? (
+              <SkeletonDonutChart legendItems={2} />
+            ) : ngoStatusData.length > 0 ? (
               <div className="flex items-center gap-6">
                 <ResponsiveContainer width="60%" height={250}>
                   <PieChart>
@@ -292,7 +301,9 @@ export default function AdminDashboardHome() {
                 Active vs inactive rewards
               </p>
             </div>
-            {rewardStatusData.length > 0 ? (
+            {loading ? (
+              <SkeletonDonutChart legendItems={2} />
+            ) : rewardStatusData.length > 0 ? (
               <div className="flex items-center gap-6">
                 <ResponsiveContainer width="60%" height={250}>
                   <PieChart>
@@ -347,7 +358,9 @@ export default function AdminDashboardHome() {
                 Total counts across platform
               </p>
             </div>
-            {overviewData.length > 0 ? (
+            {loading ? (
+              <SkeletonBarChart bars={4} />
+            ) : overviewData.length > 0 ? (
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={overviewData}>
                   <CartesianGrid

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Pencil, Trash2, Eye } from "lucide-react";
 import { Reward } from "@/app/lib/api/rewards.api";
 import { getImageUrl } from "@/app/lib/utils/getImageUrl";
+import { SkeletonTableRows } from "@/app/components/ui/Skeleton";
 
 //  Props
 
@@ -89,11 +90,10 @@ export default function RewardTable({
           {/* BODY */}
           <tbody className="divide-y divide-slate-100">
             {loading ? (
-              <tr>
-                <td colSpan={8} className="py-10 text-center text-slate-400">
-                  Loading rewards...
-                </td>
-              </tr>
+              <SkeletonTableRows
+                rows={5}
+                columns={["thumb", "text", "short", "short", "short", "short", "badge", "actions"]}
+              />
             ) : !rewards?.length ? (
               <tr>
                 <td colSpan={8} className="py-12 text-center text-slate-400">
