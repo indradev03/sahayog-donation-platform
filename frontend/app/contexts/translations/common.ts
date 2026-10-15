@@ -41,7 +41,7 @@ export const commonTranslations = {
     "sidebar.donor.editProfile": "Edit Profile",
     "sidebar.donor.changePassword": "Change Password",
     "sidebar.donor.logout": "Logout",
-    "sidebar.donor.messages": "Messages",
+    "sidebar.donor.messages": "Chats",
 
     // NGO Sidebar
     "sidebar.ngo.dashboard": "Dashboard",
@@ -57,7 +57,7 @@ export const commonTranslations = {
     "sidebar.ngo.editProfile": "Edit Profile",
     "sidebar.ngo.changePassword": "Change Password",
     "sidebar.ngo.logout": "Logout",
-    "sidebar.ngo.messages": "Messages",
+    "sidebar.ngo.messages": "Chats",
 
     // Navbar
     "navbar.changePassword": "Change Password",
@@ -124,7 +124,7 @@ export const commonTranslations = {
     "sidebar.donor.editProfile": "प्रोफाइल सम्पादन गर्नुहोस्",
     "sidebar.donor.changePassword": "पासवर्ड परिवर्तन गर्नुहोस्",
     "sidebar.donor.logout": "लगआउट",
-    "sidebar.donor.messages": "सन्देशहरू",
+    "sidebar.donor.messages": "कुराकानीहरू",
 
     // NGO Sidebar
     "sidebar.ngo.dashboard": "ड्यासबोर्ड",
@@ -140,7 +140,7 @@ export const commonTranslations = {
     "sidebar.ngo.editProfile": "प्रोफाइल सम्पादन गर्नुहोस्",
     "sidebar.ngo.changePassword": "पासवर्ड परिवर्तन गर्नुहोस्",
     "sidebar.ngo.logout": "लगआउट",
-    "sidebar.ngo.messages": "सन्देशहरू",
+    "sidebar.ngo.messages": "कुराकानीहरू",
 
     // Navbar
     "navbar.changePassword": "पासवर्ड परिवर्तन गर्नुहोस्",

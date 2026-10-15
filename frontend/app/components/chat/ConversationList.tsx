@@ -1,6 +1,13 @@
 "use client";
 
-import { BadgeCheck, MessageCircle, RefreshCw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  BadgeCheck,
+  MessageCircle,
+  MoreVertical,
+  RefreshCw,
+  Trash2,
+} from "lucide-react";
 import type { Conversation } from "@/app/lib/api/chat.api";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { Skeleton, SkeletonCircle } from "@/app/components/ui/Skeleton";
@@ -12,9 +19,13 @@ interface ConversationListProps {
   activeId: string | null;
   loading: boolean;
   error: string | null;
+  // Defaults to "No conversations yet"; overridden for empty search results
+  emptyTitle?: string;
   emptyText: string;
   onSelect: (id: string) => void;
   onRetry: () => void;
+  // "Delete Chat" from the row's three-dot menu
+  onDelete: (conversation: Conversation) => void;
 }
 
 export function ConversationListSkeleton({ rows = 6 }: { rows?: number }) {
@@ -42,11 +53,32 @@ export default function ConversationList({
   activeId,
   loading,
   error,
+  emptyTitle,
   emptyText,
   onSelect,
   onRetry,
+  onDelete,
 }: ConversationListProps) {
   const { t } = useLanguage();
+  const [menuFor, setMenuFor] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close the open menu on outside click or Escape
+  useEffect(() => {
+    if (!menuFor) return;
+    const onPointer = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuFor(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuFor(null);
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuFor]);
 
   if (loading) return <ConversationListSkeleton />;
 
@@ -71,7 +103,7 @@ export default function ConversationList({
         <div className="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center">
           <MessageCircle className="w-7 h-7 text-emerald-600" />
         </div>
-        <p className="font-semibold text-gray-800">{t("chat.empty.title")}</p>
+        <p className="font-semibold text-gray-800">{emptyTitle || t("chat.empty.title")}</p>
         <p className="text-sm text-gray-500 max-w-xs">{emptyText}</p>
       </div>
     );
@@ -79,24 +111,30 @@ export default function ConversationList({
 
   return (
     <ul className="divide-y divide-slate-100">
-      {conversations.map((c) => {
+      {conversations.map((c, index) => {
         const active = c._id === activeId;
+        const menuOpen = menuFor === c._id;
+        // Open upward near the bottom so the scroll area doesn't clip it
+        const openUp = conversations.length > 3 && index >= conversations.length - 2;
         const unread = c.unreadCount > 0 && !active;
         const preview = c.lastMessage
           ? `${c.lastMessageFromMe ? `${t("chat.you")} ` : ""}${c.lastMessage}`
           : t("chat.newConversation");
 
         return (
-          <li key={c._id}>
+          <li
+            key={c._id}
+            className={`relative flex items-center border-l-4 transition-colors duration-150 ${
+              active
+                ? "bg-emerald-50/80 border-emerald-500"
+                : "border-transparent hover:bg-slate-50"
+            }`}
+          >
             <button
               type="button"
               onClick={() => onSelect(c._id)}
               aria-current={active ? "true" : undefined}
-              className={`w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors duration-150 border-l-4 ${
-                active
-                  ? "bg-emerald-50/80 border-emerald-500"
-                  : "border-transparent hover:bg-slate-50"
-              }`}
+              className="flex-1 min-w-0 flex items-center gap-3 pl-4 pr-1 py-3.5 text-left"
             >
               <ChatAvatar name={c.participant.name} image={c.participant.profileImage} />
 
@@ -152,6 +190,47 @@ export default function ConversationList({
                 </div>
               </div>
             </button>
+
+            {/* Three-dot menu */}
+            <div ref={menuOpen ? menuRef : undefined} className="relative shrink-0 pr-2">
+              <button
+                type="button"
+                onClick={() => setMenuFor(menuOpen ? null : c._id)}
+                aria-label={t("chat.options")}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${
+                  menuOpen
+                    ? "bg-gray-200/80 text-gray-800"
+                    : "text-gray-400 hover:bg-gray-200/70 hover:text-gray-700"
+                }`}
+              >
+                <MoreVertical size={16} />
+              </button>
+
+              {menuOpen && (
+                <div
+                  role="menu"
+                  className={`absolute right-2 z-20 w-44 rounded-xl bg-white border border-slate-200 shadow-lg shadow-slate-900/10 py-1 ${
+                    openUp ? "bottom-9" : "top-9"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    autoFocus
+                    onClick={() => {
+                      setMenuFor(null);
+                      onDelete(c);
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 focus:bg-red-50 focus:outline-none"
+                  >
+                    <Trash2 size={15} />
+                    {t("chat.delete.action")}
+                  </button>
+                </div>
+              )}
+            </div>
           </li>
         );
       })}

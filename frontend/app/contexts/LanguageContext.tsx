@@ -927,7 +927,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     // Replace parameters in the translation string
     if (params) {
       Object.keys(params).forEach(param => {
-        translation = translation.replace(`{${param}}`, String(params[param]));
+        // Replace every occurrence, not just the first
+        translation = translation.split(`{${param}}`).join(String(params[param]));
       });
     }
 

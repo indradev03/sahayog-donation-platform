@@ -1,6 +1,6 @@
 export const chatTranslations = {
   en: {
-    "chat.title": "Messages",
+    "chat.title": "Chats",
     "chat.subtitle.donor": "Coordinate with the NGOs that claimed your donations",
     "chat.subtitle.ngo": "Coordinate pickups with the donors of your claimed donations",
     "chat.empty.title": "No conversations yet",
@@ -41,9 +41,20 @@ export const chatTranslations = {
     "chat.charsLeft": "{count} characters left",
     "chat.tryAgain": "Try again",
     "chat.newConversation": "New conversation",
+    "chat.options": "Conversation options",
+    "chat.delete.action": "Delete Chat",
+    "chat.delete.title": "Delete this chat?",
+    "chat.delete.message":
+      "The conversation with {name} will be removed from your chat list. {name} will still see the conversation and all messages. If a new message is sent, the chat will reappear.",
+    "chat.delete.success": "Chat removed from your list",
+    "chat.delete.error": "Couldn't delete the chat. Please try again.",
+    "chat.search.placeholder": "Search by name or donation",
+    "chat.search.clear": "Clear search",
+    "chat.search.noResults": "No chats found",
+    "chat.search.noResultsDesc": "Nothing matches “{query}”. Try another name.",
   },
   ne: {
-    "chat.title": "सन्देशहरू",
+    "chat.title": "कुराकानीहरू",
     "chat.subtitle.donor": "तपाईंको दान दाबी गर्ने संस्थाहरूसँग समन्वय गर्नुहोस्",
     "chat.subtitle.ngo": "दाबी गरिएका दानका दाताहरूसँग सङ्कलन समन्वय गर्नुहोस्",
     "chat.empty.title": "अहिलेसम्म कुनै कुराकानी छैन",
@@ -84,5 +95,16 @@ export const chatTranslations = {
     "chat.charsLeft": "{count} अक्षर बाँकी",
     "chat.tryAgain": "फेरि प्रयास गर्नुहोस्",
     "chat.newConversation": "नयाँ कुराकानी",
+    "chat.options": "कुराकानी विकल्पहरू",
+    "chat.delete.action": "कुराकानी मेटाउनुहोस्",
+    "chat.delete.title": "यो कुराकानी मेटाउने?",
+    "chat.delete.message":
+      "{name} सँगको कुराकानी तपाईंको सूचीबाट हटाइनेछ। {name} ले भने कुराकानी र सबै सन्देशहरू देखिरहनेछन्। नयाँ सन्देश आएमा कुराकानी फेरि देखिनेछ।",
+    "chat.delete.success": "कुराकानी तपाईंको सूचीबाट हटाइयो",
+    "chat.delete.error": "कुराकानी मेटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
+    "chat.search.placeholder": "नाम वा दानबाट खोज्नुहोस्",
+    "chat.search.clear": "खोज हटाउनुहोस्",
+    "chat.search.noResults": "कुनै कुराकानी भेटिएन",
+    "chat.search.noResultsDesc": "“{query}” सँग मिल्ने केही छैन। अर्को नाम प्रयास गर्नुहोस्।",
   },
 };

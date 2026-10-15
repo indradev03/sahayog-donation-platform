@@ -72,6 +72,10 @@ export interface MessageReadEvent {
   readAt: string;
 }
 
+export interface ConversationHiddenEvent {
+  conversationId: string;
+}
+
 export interface UnreadCountEvent {
   total: number;
 }
