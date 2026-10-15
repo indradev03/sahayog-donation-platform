@@ -22,10 +22,12 @@ import {
   Mail,
   Settings,
   Lock,
+  MessageCircle,
 } from "lucide-react";
 
 import { getDonorProfileApi } from "@/app/lib/api/donor.api";
 import { useAuth } from "@/app/lib/context/AuthContext";
+import { useChat } from "@/app/lib/context/ChatContext";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
@@ -39,6 +41,7 @@ const DonorSidebar = () => {
   const pathname = usePathname();
   const { logout } = useAuth();
   const { t } = useLanguage();
+  const { unreadTotal } = useChat();
 
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -87,7 +90,12 @@ const DonorSidebar = () => {
     };
   }, [fetchUser]);
 
-  const navLinks = [
+  const navLinks: {
+    name: string;
+    path: string;
+    icon: typeof Home;
+    badge?: number;
+  }[] = [
     {
       name: t("sidebar.donor.home"),
       path: "/donor",
@@ -107,6 +115,12 @@ const DonorSidebar = () => {
       name: t("sidebar.donor.rewards"),
       path: "/donor/rewards",
       icon: Gift,
+    },
+    {
+      name: t("sidebar.donor.messages"),
+      path: "/donor/messages",
+      icon: MessageCircle,
+      badge: unreadTotal,
     },
   ];
 
@@ -391,7 +405,7 @@ const DonorSidebar = () => {
           {/* =====================================================
               MAIN LINKS
           ===================================================== */}
-          {navLinks.map(({ name, path, icon: Icon }) => {
+          {navLinks.map(({ name, path, icon: Icon, badge }) => {
             const active =
               isActive(path) &&
               !isSettingsSubLinkActive() &&
@@ -410,6 +424,7 @@ const DonorSidebar = () => {
                 title={collapsed ? name : undefined}
                 className={`
                   group
+                  relative
                   flex
                   items-center
                   h-10
@@ -476,6 +491,34 @@ const DonorSidebar = () => {
                 >
                   {name}
                 </span>
+
+                {/* Unread badge: pill when expanded, corner dot when collapsed */}
+                {!!badge && badge > 0 && (
+                  <span
+                    aria-label={`${badge} unread`}
+                    className={`
+                      shrink-0
+                      flex
+                      items-center
+                      justify-center
+                      rounded-full
+                      font-semibold
+                      leading-none
+                      ${
+                        collapsed
+                          ? "absolute top-1 right-1 min-w-4 h-4 px-1 text-[9px]"
+                          : "ml-auto min-w-5 h-5 px-1.5 text-[10px]"
+                      }
+                      ${
+                        active
+                          ? "bg-white text-emerald-700"
+                          : "bg-emerald-600 text-white"
+                      }
+                    `}
+                  >
+                    {badge > 99 ? "99+" : badge}
+                  </span>
+                )}
               </Link>
             );
           })}

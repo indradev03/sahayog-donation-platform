@@ -16,11 +16,14 @@ import { donorDashboardTranslations } from "./translations/donorDashboard";
 import { ngoDashboardTranslations } from "./translations/ngoDashboard";
 import { ngoDonationsTranslations } from "./translations/ngoDonations";
 import { ngoMyClaimsTranslations } from "./translations/ngoMyClaims";
+import { chatTranslations } from "./translations/chat";
 
 type Language = "en" | "ne";
 
 // Define translation keys as a type for type safety
 type TranslationKey =
+  // Chat (keys come straight from the chat translation file)
+  | keyof typeof chatTranslations.en
   // Common (Navbar + Footer)
   | "nav.home"
   | "nav.about"
@@ -78,6 +81,7 @@ type TranslationKey =
   | "sidebar.donor.editProfile"
   | "sidebar.donor.changePassword"
   | "sidebar.donor.logout"
+  | "sidebar.donor.messages"
 
   // NGO Sidebar
   | "sidebar.ngo.dashboard"
@@ -93,6 +97,7 @@ type TranslationKey =
   | "sidebar.ngo.editProfile"
   | "sidebar.ngo.changePassword"
   | "sidebar.ngo.logout"
+  | "sidebar.ngo.messages"
 
   // Landing Page
   | "hero.tagline"
@@ -895,6 +900,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         ...ngoDashboardTranslations.en,
         ...ngoDonationsTranslations.en,
         ...ngoMyClaimsTranslations.en,
+        ...chatTranslations.en,
       },
       ne: {
         ...commonTranslations.ne,
@@ -912,6 +918,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         ...ngoDashboardTranslations.ne,
         ...ngoDonationsTranslations.ne,
         ...ngoMyClaimsTranslations.ne,
+        ...chatTranslations.ne,
       },
     };
 

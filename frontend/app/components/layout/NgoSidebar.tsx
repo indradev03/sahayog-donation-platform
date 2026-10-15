@@ -22,9 +22,11 @@ import {
   FileText,
   Mail,
   Lock,
+  MessageCircle,
 } from "lucide-react";
 import { getNgoProfileApi } from "@/app/lib/api/ngo.api";
 import { useAuth } from "@/app/lib/context/AuthContext";
+import { useChat } from "@/app/lib/context/ChatContext";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
@@ -38,6 +40,7 @@ const NgoSidebar = () => {
   const pathname = usePathname();
   const { logout } = useAuth();
   const { t } = useLanguage();
+  const { unreadTotal } = useChat();
 
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -86,7 +89,12 @@ const NgoSidebar = () => {
     };
   }, [fetchUser]);
 
-  const navLinks = [
+  const navLinks: {
+    name: string;
+    path: string;
+    icon: typeof Home;
+    badge?: number;
+  }[] = [
     {
       name: t("sidebar.ngo.dashboard"),
       path: "/ngo",
@@ -101,6 +109,12 @@ const NgoSidebar = () => {
       name: t("sidebar.ngo.myClaims"),
       path: "/ngo/my-claims",
       icon: HeartHandshake,
+    },
+    {
+      name: t("sidebar.ngo.messages"),
+      path: "/ngo/messages",
+      icon: MessageCircle,
+      badge: unreadTotal,
     },
   ];
 
@@ -385,7 +399,7 @@ const NgoSidebar = () => {
           {/* =====================================================
               MAIN LINKS
           ===================================================== */}
-          {navLinks.map(({ name, path, icon: Icon }) => {
+          {navLinks.map(({ name, path, icon: Icon, badge }) => {
             const active =
               isActive(path) &&
               !isSettingsSubLinkActive() &&
@@ -404,6 +418,7 @@ const NgoSidebar = () => {
                 title={collapsed ? name : undefined}
                 className={`
                   group
+                  relative
                   flex
                   items-center
                   h-10
@@ -470,6 +485,34 @@ const NgoSidebar = () => {
                 >
                   {name}
                 </span>
+
+                {/* Unread badge: pill when expanded, corner dot when collapsed */}
+                {!!badge && badge > 0 && (
+                  <span
+                    aria-label={`${badge} unread`}
+                    className={`
+                      shrink-0
+                      flex
+                      items-center
+                      justify-center
+                      rounded-full
+                      font-semibold
+                      leading-none
+                      ${
+                        collapsed
+                          ? "absolute top-1 right-1 min-w-4 h-4 px-1 text-[9px]"
+                          : "ml-auto min-w-5 h-5 px-1.5 text-[10px]"
+                      }
+                      ${
+                        active
+                          ? "bg-white text-emerald-700"
+                          : "bg-emerald-600 text-white"
+                      }
+                    `}
+                  >
+                    {badge > 99 ? "99+" : badge}
+                  </span>
+                )}
               </Link>
             );
           })}

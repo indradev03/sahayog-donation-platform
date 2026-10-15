@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import "../../globals.css";
+import { ChatProvider } from "@/app/lib/context/ChatContext";
 import DonorSidebar from "@/app/components/layout/DonorSidebar";
 import DonorNavbar from "@/app/components/layout/DonorNavbar";
 
@@ -25,23 +26,26 @@ export default function DonorLayout({
   }, []);
 
   return (
-    <div className="min-h-screen flex bg-[#fcfcfc]">
-      {/* Navbar */}
-      <DonorNavbar />
+    // Chat socket + unread badge for this dashboard session
+    <ChatProvider>
+      <div className="min-h-screen flex bg-[#fcfcfc]">
+        {/* Navbar */}
+        <DonorNavbar />
 
-      {/* Sidebar - Fix its positioning to ensure layout stability */}
-      <div className="fixed top-16 left-0 bottom-0 z-20">
-        <DonorSidebar />
+        {/* Sidebar - Fix its positioning to ensure layout stability */}
+        <div className="fixed top-16 left-0 bottom-0 z-20">
+          <DonorSidebar />
+        </div>
+
+        {/* MAIN CONTENT AREA */}
+        <main
+          className={`flex-1 min-h-screen px-4 md:px-6 pt-16 transition-all duration-300 ${
+            sidebarCollapsed ? 'md:ml-16' : 'md:ml-64'
+          }`}
+        >
+          {children}
+        </main>
       </div>
-
-      {/* MAIN CONTENT AREA */}
-      <main
-        className={`flex-1 min-h-screen px-4 md:px-6 pt-16 transition-all duration-300 ${
-          sidebarCollapsed ? 'md:ml-16' : 'md:ml-64'
-        }`}
-      >
-        {children}
-      </main>
-    </div>
+    </ChatProvider>
   );
 }

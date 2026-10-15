@@ -13,7 +13,9 @@ import {
   ChevronRight,
   Edit,
   Trash2,
+  MessageCircle,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Donation } from "@/app/lib/api/donation.api";
 import StatusBadge from "@/app/components/ui/StatusBadge";
 import Button from "@/app/components/ui/button";
@@ -36,6 +38,7 @@ export default function DonationDetailsModal({
   onDelete,
 }: DonationDetailsModalProps) {
   const { t } = useLanguage();
+  const router = useRouter();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   if (!open || !donation) return null;
@@ -297,6 +300,23 @@ export default function DonationDetailsModal({
                           </div>
                         </div>
                       )}
+
+                    {/* Chat with the claiming NGO (available once claimed) */}
+                    {["Claimed", "PickedUp", "Completed"].includes(donation.status) && (
+                      <div className="pt-3 border-t border-blue-200">
+                        <Button
+                          type="button"
+                          variant="secondary_outline"
+                          onClick={() =>
+                            router.push(`/donor/messages?donation=${donation._id}`)
+                          }
+                          className="flex items-center justify-center gap-2 py-2.5 text-sm"
+                        >
+                          <MessageCircle size={16} />
+                          {t("chat.messageNgo")}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

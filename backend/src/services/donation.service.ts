@@ -8,8 +8,19 @@ import mongoose from "mongoose";
 import Donation from "../models/donation.model";
 
 import { HttpException } from "../exceptions/http-exception";
+import { chatService } from "./chat.service";
 
 export class DonationService {
+  // Keeps donor ↔ NGO conversations in step with the donation's workflow.
+  // Chat sync never blocks or fails the donation operation itself.
+  private async syncChat(donationId: string) {
+    try {
+      await chatService.syncDonationConversations(donationId);
+    } catch (error) {
+      console.error("Failed to sync donation conversations:", error);
+    }
+  }
+
   // ── CREATE DONATION
   async createDonation(data: CreateDonationType & { donorId: string }) {
     const donation = await DonationRepository.create(data);
@@ -90,6 +101,8 @@ export class DonationService {
     if (!donation) {
       throw new HttpException(404, "Donation not found");
     }
+
+    await this.syncChat(id);
 
     return donation;
   }
@@ -190,6 +203,16 @@ export class DonationService {
   }
 
   async claimDonation(id: string, ngoId: string) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw new HttpException(404, "Donation not found");
+    }
+
+    // Only NGOs verified by an admin may claim
+    const ngo = await NGORepository.findById(ngoId);
+    if (!ngo || !ngo.isVerified) {
+      throw new HttpException(403, "Only verified NGOs can claim donations");
+    }
+
     const donation = await DonationRepository.findById(id);
 
     if (!donation) {
@@ -205,106 +228,109 @@ export class DonationService {
       throw new HttpException(400, "Donation has already been claimed");
     }
 
-    if (donation.rewardGranted) {
-      throw new HttpException(400, "Reward already granted for this donation");
-    }
-
-    // Generate random reward points between 10 and 100
-    const rewardPoints = Math.floor(Math.random() * 91) + 10;
-    console.log("Generated random reward points:", rewardPoints);
-
-    // Award points to donor - try multiple approaches
-    let pointsAwarded = false;
-    try {
-      await DonorRepository.incrementRewardPoints(
-        donation.donorId.toString(),
-        rewardPoints,
-      );
-      pointsAwarded = true;
-      console.log("Successfully awarded reward points to donor");
-    } catch (error) {
-      console.error("Failed to increment reward points with repository:", error);
-      
-      // Fallback: try direct database update
-      try {
-        const Donor = require("../models/donor.model").default;
-        const donor = await Donor.findById(donation.donorId);
-        if (donor) {
-          if (!donor.rewardPoints) donor.rewardPoints = 0;
-          donor.rewardPoints += rewardPoints;
-          await donor.save();
-          pointsAwarded = true;
-          console.log("Successfully awarded points using fallback method");
-        }
-      } catch (fallbackError) {
-        console.error("Fallback method also failed:", fallbackError);
-      }
-    }
-
-    if (!pointsAwarded) {
-      console.error("All methods to award points failed, proceeding with claim without points");
-    }
-
-    // Create reward history record only if points were awarded
-    if (pointsAwarded) {
-      try {
-        await RewardHistoryRepository.create({
-          donorId: donation.donorId,
-          donationId: donation._id,
-          ngoId: new mongoose.Types.ObjectId(ngoId),
-          pointsAwarded: rewardPoints,
-          reason: "Donation Claimed by NGO",
-        });
-        console.log("Successfully created reward history");
-      } catch (error) {
-        console.error("Failed to create reward history:", error);
-      }
-    }
-
-    // Claim the donation with all updates in one operation
-    try {
-      const updated = await Donation.findByIdAndUpdate(
-        id,
-        {
-          $set: {
-            claimedByNgoId: new mongoose.Types.ObjectId(ngoId),
-            status: "Claimed",
-            claimedAt: new Date(),
-            rewardPointsAwarded: pointsAwarded ? rewardPoints : 0,
-            rewardGranted: pointsAwarded,
-          },
+    // Claim atomically: the filter only matches while the donation is still
+    // available, so concurrent claims cannot both succeed
+    const claimed = await Donation.findOneAndUpdate(
+      {
+        _id: id,
+        adminStatus: "Approved",
+        $or: [{ status: "Available" }, { status: { $exists: false } }],
+      },
+      {
+        $set: {
+          claimedByNgoId: new mongoose.Types.ObjectId(ngoId),
+          status: "Claimed",
+          claimedAt: new Date(),
         },
-        { new: true },
-      )
-        .populate("donorId", "username fullName email profileImage")
-        .populate("claimedByNgoId", "organizationName email contactPerson profileImage address");
+      },
+      { new: true },
+    );
 
-      console.log("Successfully claimed donation, points awarded:", pointsAwarded);
-
-      // Create notification when donation is claimed (with NGO name and reward points)
-      if (updated && updated.claimedByNgoId) {
-        try {
-          const ngo = await NGORepository.findById(ngoId);
-          const donorId = (donation.donorId as any)._id?.toString() || donation.donorId.toString();
-          await NotificationRepository.create({
-            donorId: donorId,
-            donationId: donation._id.toString(),
-            ngoId: ngoId,
-            type: "Claimed",
-            title: `${donation.quantity} ${donation.unit} ${donation.title}`,
-            ngoName: ngo?.organizationName || "Unknown NGO",
-            rewardPoints: pointsAwarded ? rewardPoints : 0,
-          });
-        } catch (error) {
-          console.error("Failed to create claim notification:", error);
-        }
-      }
-
-      return updated;
-    } catch (error) {
-      console.error("Failed to claim donation:", error);
-      throw new HttpException(500, "Failed to claim donation");
+    if (!claimed) {
+      throw new HttpException(400, "Donation has already been claimed");
     }
+
+    const donorId =
+      (donation.donorId as any)._id?.toString() || donation.donorId.toString();
+
+    // Reward points are granted once per donation: a donation claimed again
+    // after a release keeps the points from its first claim. The flag is
+    // reserved atomically before touching the donor's balance.
+    const rewardPoints = Math.floor(Math.random() * 91) + 10;
+    const reserved = await Donation.findOneAndUpdate(
+      { _id: id, rewardGranted: { $ne: true } },
+      { $set: { rewardGranted: true, rewardPointsAwarded: rewardPoints } },
+    );
+    const pointsAwarded = reserved
+      ? await this.awardClaimPoints(donorId, id, ngoId, rewardPoints)
+      : false;
+
+    const updated = await Donation.findById(id)
+      .populate("donorId", "username fullName email profileImage")
+      .populate("claimedByNgoId", "organizationName email contactPerson profileImage address");
+
+    console.log("Successfully claimed donation, points awarded:", pointsAwarded);
+
+    // Create notification when donation is claimed (with NGO name and reward points)
+    if (updated && updated.claimedByNgoId) {
+      try {
+        await NotificationRepository.create({
+          donorId: donorId,
+          donationId: donation._id.toString(),
+          ngoId: ngoId,
+          type: "Claimed",
+          title: `${donation.quantity} ${donation.unit} ${donation.title}`,
+          ngoName: ngo.organizationName || "Unknown NGO",
+          rewardPoints: pointsAwarded ? rewardPoints : 0,
+        });
+      } catch (error) {
+        console.error("Failed to create claim notification:", error);
+      }
+    }
+
+    // Open the donor ↔ NGO conversation for this claim. If this fails the
+    // claim still stands; the conversation is created on first access.
+    try {
+      await chatService.openConversationForClaim(claimed);
+    } catch (error) {
+      console.error("Failed to open conversation for claim:", error);
+    }
+
+    return updated;
+  }
+
+  // Credits the donor for a claimed donation; rolls back the one-time grant
+  // flag if the points could not be credited
+  private async awardClaimPoints(
+    donorId: string,
+    donationId: string,
+    ngoId: string,
+    rewardPoints: number,
+  ): Promise<boolean> {
+    try {
+      await DonorRepository.incrementRewardPoints(donorId, rewardPoints);
+    } catch (error) {
+      console.error("Failed to award reward points:", error);
+      await Donation.updateOne(
+        { _id: donationId },
+        { $set: { rewardGranted: false, rewardPointsAwarded: 0 } },
+      );
+      return false;
+    }
+
+    try {
+      await RewardHistoryRepository.create({
+        donorId: new mongoose.Types.ObjectId(donorId),
+        donationId: new mongoose.Types.ObjectId(donationId),
+        ngoId: new mongoose.Types.ObjectId(ngoId),
+        pointsAwarded: rewardPoints,
+        reason: "Donation Claimed by NGO",
+      });
+    } catch (error) {
+      console.error("Failed to create reward history:", error);
+    }
+
+    return true;
   }
 
   async markPickedUp(id: string, ngoId: string) {
@@ -342,6 +368,8 @@ export class DonationService {
       }
     }
 
+    await this.syncChat(id);
+
     return updated;
   }
 
@@ -361,6 +389,10 @@ export class DonationService {
     }
 
     const updated = await DonationRepository.releaseClaim(id, ngoId);
+
+    // The released claim's conversation becomes read-only
+    await this.syncChat(id);
+
     return updated;
   }
 
@@ -380,6 +412,9 @@ export class DonationService {
     }
 
     const deleted = await DonationRepository.delete(id);
+
+    await this.syncChat(id);
+
     return deleted;
   }
 
@@ -420,6 +455,8 @@ export class DonationService {
         console.error("Failed to create completion notification:", error);
       }
     }
+
+    await this.syncChat(id);
 
     return updated;
   }

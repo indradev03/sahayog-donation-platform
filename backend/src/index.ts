@@ -12,6 +12,8 @@ import rewardClaimRoutes from "./routes/donor/rewardClaim.route";
 import donorRewardsRoutes from "./routes/donor/rewards.route";
 import aiRoutes from "./routes/ai.route";
 import authRoutes from "./routes/auth.route";
+import chatRoutes from "./routes/chat.route";
+import { ALLOWED_ORIGINS } from "./config/constant";
 import path from "path";
 
 const app = express();
@@ -26,10 +28,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(
   cors({
-    origin: [
-      process.env.FRONTEND_URL || "http://localhost:3000",
-      "https://sarojkumarayer.com.np",
-    ],
+    origin: ALLOWED_ORIGINS,
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -81,6 +80,9 @@ app.use("/api/v1/ai", aiRoutes);
 
 // Auth routes (forgot password)
 app.use("/api/v1/auth", authRoutes);
+
+// Chat routes (donor ↔ NGO messaging)
+app.use("/api/v1/chat", chatRoutes);
 
 /**
  * ─────────────────────────────

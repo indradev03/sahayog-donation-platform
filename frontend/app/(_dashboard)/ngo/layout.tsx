@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import NgoSidebar from "@/app/components/layout/NgoSidebar";
 import NgoNavbar from "@/app/components/layout/NgoNavbar";
 import "../../globals.css";
+import { ChatProvider } from "@/app/lib/context/ChatContext";
 
 export default function NgoLayout({
   children,
@@ -25,23 +26,26 @@ export default function NgoLayout({
   }, []);
 
   return (
-    <div className="min-h-screen flex bg-[#fcfcfc]">
-      {/* Navbar */}
-      <NgoNavbar />
+    // Chat socket + unread badge for this dashboard session
+    <ChatProvider>
+      <div className="min-h-screen flex bg-[#fcfcfc]">
+        {/* Navbar */}
+        <NgoNavbar />
 
-      {/* Sidebar */}
-      <div className="fixed top-16 left-0 bottom-0 z-20">
-        <NgoSidebar />
+        {/* Sidebar */}
+        <div className="fixed top-16 left-0 bottom-0 z-20">
+          <NgoSidebar />
+        </div>
+
+        {/* MAIN CONTENT AREA */}
+        <main
+          className={`flex-1 min-h-screen px-4 md:px-6 pt-16 transition-all duration-300 ${
+            sidebarCollapsed ? 'md:ml-16' : 'md:ml-64'
+          }`}
+        >
+          {children}
+        </main>
       </div>
-
-      {/* MAIN CONTENT AREA */}
-      <main
-        className={`flex-1 min-h-screen px-4 md:px-6 pt-16 transition-all duration-300 ${
-          sidebarCollapsed ? 'md:ml-16' : 'md:ml-64'
-        }`}
-      >
-        {children}
-      </main>
-    </div>
+    </ChatProvider>
   );
 }

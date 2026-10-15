@@ -18,7 +18,9 @@ import {
   Phone,
   Mail,
   ShieldCheck,
+  MessageCircle,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   getNgoClaimedDonationsApi,
   pickupDonationApi,
@@ -41,6 +43,7 @@ import {
 
 export default function NGOMyClaimsPage() {
   const { t, language } = useLanguage();
+  const router = useRouter();
   const [donations, setDonations] = useState<Donation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -120,6 +123,11 @@ export default function NGOMyClaimsPage() {
     } finally {
       setDeleting(false);
     }
+  };
+
+  // Opens (or creates, for older claims) the chat with this donation's donor
+  const openChat = (donationId: string) => {
+    router.push(`/ngo/messages?donation=${donationId}`);
   };
 
   const handleViewDetails = (donation: Donation) => {
@@ -475,6 +483,20 @@ export default function NGOMyClaimsPage() {
                       </Button>
                     </>
                   )}
+
+                  {/* Chat with the donor */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openChat(donation._id);
+                    }}
+                    title={t("chat.messageDonor")}
+                    aria-label={t("chat.messageDonor")}
+                    className="shrink-0 w-9 flex items-center justify-center rounded-xl border-2 border-emerald-500 text-emerald-600 bg-white hover:bg-emerald-50 transition"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                  </button>
                 </div>
               </div>
             </div>
@@ -645,6 +667,15 @@ export default function NGOMyClaimsPage() {
                       {t("ngoMyClaims.actions.deleteDonation")}
                     </Button>
                   )}
+
+                  <Button
+                    type="button"
+                    variant="secondary_outline"
+                    onClick={() => openChat(selectedDonation._id)}
+                    className="mt-3 py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2"
+                  >
+                    <MessageCircle size={16} /> {t("chat.messageDonor")}
+                  </Button>
                 </div>
 
                 {/* Right Column - Details */}

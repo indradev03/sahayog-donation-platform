@@ -79,6 +79,17 @@ export const API = {
     BY_ID: (id: string) => `/donation/${id}`,
   },
 
+  // Chat routes (donor + NGO)
+  CHAT: {
+    CONVERSATIONS: "/chat/conversations",
+    CONVERSATION: (id: string) => `/chat/conversations/${id}`,
+    MESSAGES: (id: string) => `/chat/conversations/${id}/messages`,
+    MARK_READ: (id: string) => `/chat/conversations/${id}/read`,
+    UNREAD_COUNT: "/chat/unread-count",
+    FOR_DONATION: (donationId: string) =>
+      `/chat/donations/${donationId}/conversation`,
+  },
+
   // AI routes
   AI: {
     GENERATE_ITEM: "/ai/generate-item",
