@@ -29,11 +29,13 @@ const parse = <T>(schema: z.ZodType<T>, payload: unknown): T => {
  * Client → server events (all acknowledged with SocketAck):
  *   conversation:join   { conversationId }
  *   conversation:leave  { conversationId }
+ *   conversation:hide   { conversationId }   ("Delete chat" for this user)
  *   message:send        { conversationId, message, clientMessageId? }
  *   message:read        { conversationId }
  *
  * Server → client events:
- *   message:new, message:read, conversation:updated, unread:count, chat:error
+ *   message:new, message:read, conversation:updated, conversation:hidden,
+ *   unread:count, chat:error
  */
 export const registerChatHandlers = (socket: Socket) => {
   // Identity comes only from the verified handshake token
@@ -110,6 +112,11 @@ export const registerChatHandlers = (socket: Socket) => {
       input,
     );
     return message;
+  });
+
+  handle("conversation:hide", async (payload) => {
+    const { conversationId } = parse(ConversationIdDTO, payload);
+    return chatService.hideConversation(actor, conversationId);
   });
 
   handle("message:read", async (payload) => {

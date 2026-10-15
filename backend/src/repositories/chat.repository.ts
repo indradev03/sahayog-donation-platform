@@ -16,6 +16,12 @@ const NGO_FIELDS = "organizationName profileImage isVerified";
 
 export type ParticipantField = "donorId" | "ngoId";
 
+// The user's conversations, minus any they have hidden from their list
+const visibleTo = (field: ParticipantField, userId: string) => ({
+  [field]: userId,
+  hiddenFor: { $ne: toObjectId(userId) },
+});
+
 export const ConversationRepository = {
   // ── Find
   async findById(id: string): Promise<IConversation | null> {
@@ -38,13 +44,14 @@ export const ConversationRepository = {
     return await Conversation.findOne({ _id: id, [field]: userId });
   },
 
+  // Inbox listing: excludes conversations the user has hidden
   async findByParticipant(
     field: ParticipantField,
     userId: string,
     skip: number,
     limit: number,
   ): Promise<IConversation[]> {
-    return await Conversation.find({ [field]: userId })
+    return await Conversation.find(visibleTo(field, userId))
       .sort({ lastActivityAt: -1, _id: -1 })
       .skip(skip)
       .limit(limit)
@@ -57,14 +64,15 @@ export const ConversationRepository = {
     field: ParticipantField,
     userId: string,
   ): Promise<number> {
-    return await Conversation.countDocuments({ [field]: userId });
+    return await Conversation.countDocuments(visibleTo(field, userId));
   },
 
+  // Ids of the user's visible conversations (unread badge total)
   async findIdsByParticipant(
     field: ParticipantField,
     userId: string,
   ): Promise<mongoose.Types.ObjectId[]> {
-    return await Conversation.find({ [field]: userId }).distinct("_id");
+    return await Conversation.find(visibleTo(field, userId)).distinct("_id");
   },
 
   async findByDonation(donationId: string): Promise<IConversation[]> {
@@ -167,6 +175,29 @@ export const ConversationRepository = {
         : { $set: { status }, $unset: { closedReason: "", closedAt: "" } };
 
     return await Conversation.findByIdAndUpdate(id, update, { new: true });
+  },
+
+  // ── Per-user visibility
+  async hideForUser(id: string, userId: string) {
+    return await Conversation.updateOne(
+      { _id: id },
+      { $addToSet: { hiddenFor: toObjectId(userId) } },
+    );
+  },
+
+  async unhideForUser(id: string, userId: string) {
+    return await Conversation.updateOne(
+      { _id: id },
+      { $pull: { hiddenFor: toObjectId(userId) } },
+    );
+  },
+
+  // A new message brings the chat back for both participants
+  async unhideForAll(id: string) {
+    return await Conversation.updateOne(
+      { _id: id, "hiddenFor.0": { $exists: true } },
+      { $set: { hiddenFor: [] } },
+    );
   },
 
   // Only moves the preview forward, so out-of-order writes can't regress it

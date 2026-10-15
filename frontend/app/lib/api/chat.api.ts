@@ -64,6 +64,7 @@ export type MessageReadEvent = {
   readAt: string;
 };
 export type UnreadCountEvent = { total: number };
+export type ConversationHiddenEvent = { conversationId: string };
 export type ChatErrorEvent = { code: string; message: string };
 export type SocketAck<T> =
   | { ok: true; data: T }
@@ -142,6 +143,14 @@ export const markConversationReadApi = async (
   id: string,
 ): Promise<ApiResponse<{ markedCount: number; unreadTotal: number }>> => {
   const res = await axiosInstance.put(API.CHAT.MARK_READ(id));
+  return res.data;
+};
+
+// ── DELETE CHAT (hides it from my list only; the other participant keeps it)
+export const hideConversationApi = async (
+  id: string,
+): Promise<ApiResponse<{ conversationId: string; unreadTotal: number }>> => {
+  const res = await axiosInstance.delete(API.CHAT.CONVERSATION(id));
   return res.data;
 };
 

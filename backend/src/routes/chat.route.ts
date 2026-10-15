@@ -44,6 +44,13 @@ router.get(
   chatController.getMessages.bind(chatController),
 );
 
+// Delete chat — hides it from the requesting user's list only;
+// the conversation and its messages are kept
+router.delete(
+  "/conversations/:id",
+  chatController.hideConversation.bind(chatController),
+);
+
 // Send a message
 router.post(
   "/conversations/:id/messages",

@@ -180,6 +180,28 @@ export class ChatController {
     }
   }
 
+  // DELETE CHAT (hide for the requesting user only)
+
+  async hideConversation(req: Request, res: Response) {
+    try {
+      const actor = toChatActor(req.user);
+      const result = await chatService.hideConversation(actor, req.params.id);
+
+      return ApiResponseHelper.success(
+        res,
+        result,
+        200,
+        "Chat removed from your list",
+      );
+    } catch (error: any) {
+      return ApiResponseHelper.error(
+        res,
+        error.message || "Failed to delete chat",
+        error.status || 500,
+      );
+    }
+  }
+
   // GET UNREAD COUNT
 
   async getUnreadCount(req: Request, res: Response) {

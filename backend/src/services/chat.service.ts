@@ -267,7 +267,20 @@ export class ChatService {
       if (donorId) actors.push({ id: donorId, role: "donor" });
       if (ngoId) actors.push({ id: ngoId, role: "ngo" });
 
+      const hiddenFor = new Set(
+        (conversation.hiddenFor || []).map((id) => id.toString()),
+      );
+
       for (const actor of actors) {
+        // A user who hid this chat keeps it out of their inbox; only their
+        // badge total is refreshed. A new message un-hides it before this runs.
+        if (hiddenFor.has(actor.id)) {
+          SocketEmitter.toUser(actor.id, "unread:count", {
+            total: await this.getUnreadTotal(actor),
+          });
+          continue;
+        }
+
         const [unreadMap, total] = await Promise.all([
           MessageRepository.countUnreadByConversation(
             [conversation._id as mongoose.Types.ObjectId],
@@ -391,6 +404,9 @@ export class ChatService {
       throw error;
     }
 
+    // A new message brings a hidden chat back for both participants
+    await ConversationRepository.unhideForAll(conversationId);
+
     await ConversationRepository.updateLastMessage(
       conversationId,
       text.length > PREVIEW_LENGTH ? `${text.slice(0, PREVIEW_LENGTH)}…` : text,
@@ -495,6 +511,12 @@ export class ChatService {
     if (isCurrentParticipant && statusForDonation(donation.status)) {
       const conversation = await this.openConversationForClaim(donation);
       if (conversation) {
+        // Opening the chat from the donation is an explicit request for it,
+        // so it returns to the user's list if they had hidden it
+        await ConversationRepository.unhideForUser(
+          conversation._id.toString(),
+          actor.id,
+        );
         return this.getConversationSummary(actor, conversation._id.toString());
       }
     }
@@ -506,6 +528,10 @@ export class ChatService {
         actor.id,
       );
     if (previous) {
+      await ConversationRepository.unhideForUser(
+        previous._id.toString(),
+        actor.id,
+      );
       return this.getConversationSummary(actor, previous._id.toString());
     }
 
@@ -574,6 +600,23 @@ export class ChatService {
     }
 
     return { markedCount: result.modifiedCount, unreadTotal };
+  }
+
+  // ── DELETE CHAT (hide from the requesting user's list only)
+  // Nothing is deleted: the other participant keeps the conversation, and
+  // every message, donation and claim record is preserved.
+  async hideConversation(actor: ChatActor, conversationId: string) {
+    // Throws 404 unless the requester is a participant
+    await this.getConversationForActor(actor, conversationId);
+
+    await ConversationRepository.hideForUser(conversationId, actor.id);
+    const unreadTotal = await this.getUnreadTotal(actor);
+
+    // Keep the user's other tabs/devices in sync
+    SocketEmitter.toUser(actor.id, "conversation:hidden", { conversationId });
+    SocketEmitter.toUser(actor.id, "unread:count", { total: unreadTotal });
+
+    return { conversationId, unreadTotal };
   }
 
   // ── UNREAD TOTAL (sidebar badge)

@@ -593,6 +593,180 @@ describe("Donor ↔ NGO Chat Integration Tests", () => {
   });
 
   // ─────────────────────────────────────────────────────────────
+  describe("Delete chat (hide for one participant)", () => {
+    let donationId: string;
+    let conversationId: string;
+
+    const listIds = async (token: string) =>
+      (await request(app).get("/api/v1/chat/conversations").set(auth(token))).body.data.map(
+        (c: any) => c._id,
+      );
+    const hide = (id: string, token: string, body: Record<string, unknown> = {}) =>
+      request(app).delete(`/api/v1/chat/conversations/${id}`).set(auth(token)).send(body);
+    const unread = async (token: string) =>
+      (await request(app).get("/api/v1/chat/unread-count").set(auth(token))).body.data.count;
+
+    beforeEach(async () => {
+      const donation = await createApprovedDonation("Hide Me Donation");
+      donationId = donation._id.toString();
+      await claim(donationId, ngo1Token);
+      conversationId = (await conversationFor(donationId, donorToken)).body.data._id;
+      await send(conversationId, donorToken, { message: "First message" });
+      await send(conversationId, ngo1Token, { message: "Reply from NGO" });
+    });
+
+    it("hides the chat for the requester only and keeps every record", async () => {
+      const messagesBefore = await Message.countDocuments({ conversationId });
+
+      const res = await hide(conversationId, donorToken);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.conversationId).toBe(conversationId);
+      expect(await listIds(donorToken)).not.toContain(conversationId);
+      // The NGO's view is untouched
+      expect(await listIds(ngo1Token)).toContain(conversationId);
+      const ngoHistory = await request(app)
+        .get(`/api/v1/chat/conversations/${conversationId}/messages`)
+        .set(auth(ngo1Token));
+      expect(ngoHistory.body.data.messages).toHaveLength(2);
+
+      // Nothing was deleted from the database
+      const stored = await Conversation.findById(conversationId);
+      expect(stored).not.toBeNull();
+      expect(stored!.status).toBe("active");
+      expect(stored!.hiddenFor.map(String)).toEqual([donorId]);
+      expect(await Message.countDocuments({ conversationId })).toBe(messagesBefore);
+      const donation = await Donation.findById(donationId);
+      expect(donation!.status).toBe("Claimed");
+      expect(donation!.claimedByNgoId!.toString()).toBe(ngo1Id);
+
+      // Hiding twice is harmless
+      expect((await hide(conversationId, donorToken)).status).toBe(200);
+    });
+
+    it("excludes hidden chats from the requester's unread total", async () => {
+      await request(app).put(`/api/v1/chat/conversations/${conversationId}/read`).set(auth(donorToken));
+      // Other conversations from earlier tests may carry unread messages
+      const baseline = await unread(donorToken);
+
+      await Message.create({
+        conversationId,
+        senderId: ngo1Id,
+        senderRole: "ngo",
+        message: "Unread while visible",
+        readBy: [ngo1Id],
+      });
+      expect(await unread(donorToken)).toBe(baseline + 1);
+
+      const res = await hide(conversationId, donorToken);
+      expect(res.body.data.unreadTotal).toBe(baseline);
+      expect(await unread(donorToken)).toBe(baseline);
+    });
+
+    it("brings the chat back for both sides when a new message arrives", async () => {
+      await hide(conversationId, donorToken);
+      await hide(conversationId, ngo1Token);
+      expect(await listIds(donorToken)).not.toContain(conversationId);
+      expect(await listIds(ngo1Token)).not.toContain(conversationId);
+
+      // NGO (who also hid it) sends → reappears for sender and recipient
+      const sent = await send(conversationId, ngo1Token, { message: "Are you still there?" });
+      expect(sent.status).toBe(201);
+
+      expect(await listIds(donorToken)).toContain(conversationId);
+      expect(await listIds(ngo1Token)).toContain(conversationId);
+      expect((await Conversation.findById(conversationId))!.hiddenFor).toHaveLength(0);
+
+      // Full history survived the hide
+      const history = await request(app)
+        .get(`/api/v1/chat/conversations/${conversationId}/messages`)
+        .set(auth(donorToken));
+      expect(history.body.data.messages.map((m: any) => m.message)).toEqual([
+        "First message",
+        "Reply from NGO",
+        "Are you still there?",
+      ]);
+    });
+
+    it("restores the chat when the user opens it from the donation", async () => {
+      await hide(conversationId, donorToken);
+
+      const reopened = await conversationFor(donationId, donorToken);
+
+      expect(reopened.body.data._id).toBe(conversationId);
+      expect(await listIds(donorToken)).toContain(conversationId);
+    });
+
+    it("keeps a hidden chat readable by id for the user who hid it", async () => {
+      await hide(conversationId, ngo1Token);
+
+      const summary = await request(app)
+        .get(`/api/v1/chat/conversations/${conversationId}`)
+        .set(auth(ngo1Token));
+      expect(summary.status).toBe(200);
+    });
+
+    it("rejects unrelated users and never hides for the other participant", async () => {
+      for (const token of [otherDonorToken, ngo2Token]) {
+        expect((await hide(conversationId, token)).status).toBe(404);
+      }
+      expect((await hide(conversationId, adminToken)).status).toBe(403);
+      expect((await request(app).delete(`/api/v1/chat/conversations/${conversationId}`)).status).toBe(
+        401,
+      );
+      expect((await hide("not-an-id", donorToken)).status).toBe(404);
+
+      // A forged target in the body is ignored: only the caller is hidden
+      await hide(conversationId, donorToken, { userId: ngo1Id, hiddenFor: [ngo1Id] });
+      const stored = await Conversation.findById(conversationId);
+      expect(stored!.hiddenFor.map(String)).toEqual([donorId]);
+      expect(await listIds(ngo1Token)).toContain(conversationId);
+    });
+
+    it("hides over Socket.IO and syncs the user's other tabs", async () => {
+      const tabA = await connect(donorToken);
+      const tabB = await connect(donorToken);
+      const ngo = await connect(ngo1Token);
+      let ngoNotified = false;
+      ngo.on("conversation:hidden", () => (ngoNotified = true));
+
+      const synced = waitFor(tabB, "conversation:hidden", (e: any) => e.conversationId === conversationId);
+      const ack = await emitAck(tabA, "conversation:hide", { conversationId });
+
+      expect(ack.ok).toBe(true);
+      expect((await synced).conversationId).toBe(conversationId);
+      expect(ngoNotified).toBe(false);
+      expect(await listIds(donorToken)).not.toContain(conversationId);
+
+      // Outsiders get a 404 over sockets too
+      const outsider = await connect(ngo2Token);
+      expect(await emitAck(outsider, "conversation:hide", { conversationId })).toMatchObject({
+        ok: false,
+        status: 404,
+      });
+    });
+
+    it("does not push inbox updates to a user who hid the chat until a message arrives", async () => {
+      await hide(conversationId, donorToken);
+      const donor = await connect(donorToken);
+      let gotUpdate = false;
+      donor.on("conversation:updated", (e: any) => {
+        if (e._id === conversationId) gotUpdate = true;
+      });
+
+      // Status change (pickup) notifies participants — but not the hider's inbox
+      await request(app).patch(`/api/v1/donation/ngo/${donationId}/pickup`).set(auth(ngo1Token));
+      await new Promise((r) => setTimeout(r, 300));
+      expect(gotUpdate).toBe(false);
+
+      // A new message un-hides and the update arrives
+      const update = waitFor(donor, "conversation:updated", (e: any) => e._id === conversationId);
+      await send(conversationId, ngo1Token, { message: "Picked up, thanks!" });
+      expect((await update).lastMessage).toBe("Picked up, thanks!");
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────
   describe("Socket.IO real-time delivery", () => {
     let conversationId: string;
 

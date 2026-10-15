@@ -29,6 +29,10 @@ export interface IConversation extends Document {
   lastMessageSenderId?: mongoose.Types.ObjectId;
   // Sort key for the inbox: creation time, then the latest message time
   lastActivityAt: Date;
+  // Participants who removed ("deleted") this chat from their own list.
+  // Per user only — the other participant and all messages are unaffected.
+  // Cleared when a new message is sent so the chat reappears for both.
+  hiddenFor: mongoose.Types.ObjectId[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -84,6 +88,11 @@ const ConversationSchema = new Schema<IConversation>(
       type: Date,
       default: Date.now,
     },
+    hiddenFor: [
+      {
+        type: Schema.Types.ObjectId,
+      },
+    ],
   },
   { timestamps: true },
 );
