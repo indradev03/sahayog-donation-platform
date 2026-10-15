@@ -64,8 +64,8 @@ export default function DonationDetailsModal({
   const canReject = donation.adminStatus === "Pending";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 py-8">
-      <div className="w-full max-w-4xl max-h-[90vh] rounded-4xl bg-white shadow-xl overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/40 px-4 py-8 overflow-y-auto">
+      <div className="my-auto w-full max-w-4xl max-h-[90vh] rounded-4xl bg-white shadow-xl overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-100 flex-shrink-0">
           <h2 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">

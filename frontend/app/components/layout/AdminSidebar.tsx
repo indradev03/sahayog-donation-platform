@@ -10,7 +10,6 @@ import {
   HeartHandshake,
   LogOut,
   X,
-  Menu,
   ShieldCheck,
   Gift,
   Package,
@@ -33,6 +32,13 @@ const AdminSidebar = () => {
   const { logout } = useAuth();
 
   const [open, setOpen] = useState(false);
+
+  // The navbar's menu button opens this sidebar as a drawer below lg
+  useEffect(() => {
+    const openDrawer = () => setOpen(true);
+    window.addEventListener("sidebar:open", openDrawer);
+    return () => window.removeEventListener("sidebar:open", openDrawer);
+  }, []);
   const [collapsed, setCollapsed] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
 
@@ -151,7 +157,7 @@ const AdminSidebar = () => {
         className={`
           fixed inset-0
           bg-slate-900/40
-          md:hidden
+          lg:hidden
           z-40
           transition-opacity
           duration-300
@@ -199,7 +205,7 @@ const AdminSidebar = () => {
           ${
             open
               ? "translate-x-0"
-              : "-translate-x-full md:translate-x-0"
+              : "-translate-x-full lg:translate-x-0"
           }
         `}
       >
@@ -209,7 +215,7 @@ const AdminSidebar = () => {
         <div className="shrink-0 px-3 py-3 border-b border-gray-200/70">
 
           {/* MOBILE CLOSE */}
-          <div className="md:hidden flex justify-end mb-3">
+          <div className="lg:hidden flex justify-end mb-3">
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -467,41 +473,6 @@ const AdminSidebar = () => {
       </aside>
 
       {/* =========================================================
-          MOBILE MENU BUTTON
-      ========================================================= */}
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="
-          fixed
-          top-20
-          left-4
-          z-30
-          md:hidden
-
-          flex
-          items-center
-          justify-center
-          w-10
-          h-10
-
-          bg-white
-          rounded-full
-          shadow-md
-          border
-          border-gray-200
-
-          hover:bg-gray-50
-          active:bg-gray-100
-
-          transition-colors
-          duration-200
-        "
-      >
-        <Menu size={20} className="text-gray-700" />
-      </button>
-
-      {/* =========================================================
           DESKTOP COLLAPSE BUTTON
       ========================================================= */}
       <button
@@ -514,7 +485,7 @@ const AdminSidebar = () => {
         }
         className={`
           hidden
-          md:flex
+          lg:flex
 
           fixed
           top-[4.5rem]

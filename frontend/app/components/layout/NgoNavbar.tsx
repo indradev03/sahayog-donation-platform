@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Moon, Settings, Lock, User, Info, LogOut, Globe } from "lucide-react";
+import { Moon, Settings, Lock, User, Info, LogOut, Globe, Menu } from "lucide-react";
 import { getNgoProfileApi } from "@/app/lib/api/ngo.api";
 import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/app/lib/context/AuthContext";
@@ -73,20 +73,32 @@ const NgoNavbar = () => {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-white">
-        <div className="flex items-center justify-between px-6 md:px-12 py-3">
-          {/* Logo */}
-          <Link href="/ngo" className="flex items-center">
-            <Image
-              src="/sahayog4.png"
-              alt="Sahayog Logo"
-              width={120}
-              height={40}
-              className="h-auto w-auto"
-            />
-          </Link>
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-12 py-3">
+          <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+            {/* Sidebar menu (the sidebar is a drawer below lg) */}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("sidebar:open"))}
+              aria-label="Open menu"
+              className="lg:hidden flex items-center justify-center w-10 h-10 -ml-1 rounded-xl text-gray-700 hover:bg-gray-100 active:bg-gray-200 transition-colors"
+            >
+              <Menu size={22} />
+            </button>
+
+            {/* Logo */}
+            <Link href="/ngo" className="flex items-center">
+              <Image
+                src="/sahayog4.png"
+                alt="Sahayog Logo"
+                width={120}
+                height={40}
+                className="h-auto w-24 sm:w-auto"
+              />
+            </Link>
+          </div>
 
           {/* Right side - Profile and actions */}
-          <div className="flex items-center gap-[15px]">
+          <div className="flex items-center gap-1.5 sm:gap-[15px] shrink-0">
             {/* Language Selector */}
             <div className="relative" ref={langRef}>
               <button

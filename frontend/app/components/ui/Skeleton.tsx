@@ -72,14 +72,14 @@ export function SkeletonCircle({ className = "w-10 h-10" }: { className?: string
 // Donut chart + legend, matches the dashboard pie charts
 export function SkeletonDonutChart({ legendItems = 3 }: { legendItems?: number }) {
   return (
-    <div className="flex items-center gap-6 h-62.5">
-      <div className="w-3/5 flex items-center justify-center">
+    <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 sm:h-62.5">
+      <div className="w-full sm:w-3/5 h-62.5 flex items-center justify-center">
         <div className="relative w-40 h-40">
           <Skeleton className="absolute inset-0 rounded-full" />
           <div className="absolute inset-7.5 rounded-full bg-white" />
         </div>
       </div>
-      <div className="space-y-3 flex-1">
+      <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:block sm:space-y-3 sm:flex-1">
         {Array.from({ length: legendItems }).map((_, i) => (
           <div key={i} className="flex items-center gap-3">
             <SkeletonCircle className="w-4 h-4" />

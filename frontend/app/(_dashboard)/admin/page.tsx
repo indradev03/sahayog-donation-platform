@@ -190,8 +190,9 @@ export default function AdminDashboardHome() {
             {loading ? (
               <SkeletonDonutChart legendItems={4} />
             ) : donationStatusData.length > 0 ? (
-              <div className="flex items-center gap-6">
-                <ResponsiveContainer width="60%" height={250}>
+              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                <div className="w-full sm:w-3/5">
+                <ResponsiveContainer width="100%" height={250}>
                   <PieChart>
                     <Pie
                       data={donationStatusData}
@@ -213,11 +214,12 @@ export default function AdminDashboardHome() {
                     <Tooltip />
                   </PieChart>
                 </ResponsiveContainer>
-                <div className="space-y-3">
+                </div>
+                <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:block sm:space-y-3">
                   {donationStatusData.map((entry) => (
                     <div key={entry.name} className="flex items-center gap-3">
                       <div
-                        className="w-4 h-4 rounded-full"
+                        className="w-4 h-4 rounded-full shrink-0"
                         style={{ backgroundColor: entry.color }}
                       />
                       <p className="text-sm font-semibold text-slate-700">
@@ -247,8 +249,9 @@ export default function AdminDashboardHome() {
             {loading ? (
               <SkeletonDonutChart legendItems={2} />
             ) : ngoStatusData.length > 0 ? (
-              <div className="flex items-center gap-6">
-                <ResponsiveContainer width="60%" height={250}>
+              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                <div className="w-full sm:w-3/5">
+                <ResponsiveContainer width="100%" height={250}>
                   <PieChart>
                     <Pie
                       data={ngoStatusData}
@@ -270,11 +273,12 @@ export default function AdminDashboardHome() {
                     <Tooltip />
                   </PieChart>
                 </ResponsiveContainer>
-                <div className="space-y-3">
+                </div>
+                <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:block sm:space-y-3">
                   {ngoStatusData.map((entry) => (
                     <div key={entry.name} className="flex items-center gap-3">
                       <div
-                        className="w-4 h-4 rounded-full"
+                        className="w-4 h-4 rounded-full shrink-0"
                         style={{ backgroundColor: entry.color }}
                       />
                       <p className="text-sm font-semibold text-slate-700">
@@ -304,8 +308,9 @@ export default function AdminDashboardHome() {
             {loading ? (
               <SkeletonDonutChart legendItems={2} />
             ) : rewardStatusData.length > 0 ? (
-              <div className="flex items-center gap-6">
-                <ResponsiveContainer width="60%" height={250}>
+              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                <div className="w-full sm:w-3/5">
+                <ResponsiveContainer width="100%" height={250}>
                   <PieChart>
                     <Pie
                       data={rewardStatusData}
@@ -327,11 +332,12 @@ export default function AdminDashboardHome() {
                     <Tooltip />
                   </PieChart>
                 </ResponsiveContainer>
-                <div className="space-y-3">
+                </div>
+                <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:block sm:space-y-3">
                   {rewardStatusData.map((entry) => (
                     <div key={entry.name} className="flex items-center gap-3">
                       <div
-                        className="w-4 h-4 rounded-full"
+                        className="w-4 h-4 rounded-full shrink-0"
                         style={{ backgroundColor: entry.color }}
                       />
                       <p className="text-sm font-semibold text-slate-700">

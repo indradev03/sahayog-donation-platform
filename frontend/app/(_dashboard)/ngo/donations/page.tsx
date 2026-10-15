@@ -232,8 +232,8 @@ export default function NGODonationsPage() {
               {t("ngoDonations.subtitle")}
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <form onSubmit={handleSearch} className="flex-1 max-w-2xl">
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <form onSubmit={handleSearch} className="flex-1 min-w-0 max-w-2xl">
               <div className="relative group">
                 <div className="relative flex items-center h-10 bg-white border border-slate-200 rounded-xl overflow-hidden focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all duration-300">
                   <div className="pl-4 pr-3">
@@ -244,11 +244,11 @@ export default function NGODonationsPage() {
                     placeholder={t("ngoDonations.search.placeholder")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="flex-1 px-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none bg-transparent"
+                    className="flex-1 min-w-0 px-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none bg-transparent"
                   />
                   <Button
                     type="submit"
-                    className="m-1.5 h-8 bg-emerald-500 hover:bg-emerald-600 text-white px-4 rounded-lg text-sm font-medium flex items-center justify-center transition-all duration-300"
+                    className="m-1.5 h-8 w-auto! py-0! shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white px-4 rounded-lg text-sm font-medium flex items-center justify-center transition-all duration-300"
                   >
                     {t("ngoDonations.search.button")}
                   </Button>
@@ -536,8 +536,8 @@ export default function NGODonationsPage() {
 
       {/* Confirmation Dialog */}
       {showConfirmDialog && selectedDonation && (
-        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full space-y-4">
+        <div className="fixed inset-0 bg-slate-900/50 flex items-start justify-center z-50 p-4 overflow-y-auto">
+          <div className="my-auto bg-white rounded-3xl p-6 max-w-md w-full space-y-4">
             <div className="flex items-center gap-3 text-green-600">
               <CheckCircle2 className="w-8 h-8" />
               <h3 className="text-lg font-bold">{t("ngoDonations.confirm.title")}</h3>

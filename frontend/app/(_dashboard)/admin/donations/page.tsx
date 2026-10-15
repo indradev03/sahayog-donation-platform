@@ -325,8 +325,8 @@ export default function AdminDonations() {
       <div className="max-w-8xl mx-auto">
         {/* Page Header */}
         <div className="mb-8 space-y-2">
-          <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-extrabold tracking-tight text-emerald-900">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-900">
               Donation Management
             </h1>
             <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">

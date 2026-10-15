@@ -214,13 +214,13 @@ export default function DonationHistory() {
           </div>
         </div>
 
-        {/* Status Filter */}
-        <div className="flex items-center gap-3">
+        {/* Status Filter (swipeable on small screens) */}
+        <div className="flex items-center gap-3 overflow-x-auto pb-2 -mx-1 px-1">
           {filterOptions.map((filter) => (
             <button
               key={filter.value}
               onClick={() => setStatusFilter(filter.value)}
-              className={`px-6 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              className={`shrink-0 whitespace-nowrap px-4 sm:px-6 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 statusFilter === filter.value
                   ? "bg-linear-to-r bg-green-600 text-white shadow-md"
                   : "bg-white  border border-slate-200  text-slate-600  hover:border-emerald-300  hover:bg-emerald-50 "

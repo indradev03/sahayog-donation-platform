@@ -148,7 +148,7 @@ export default function AdminNGODetailPage() {
       <div className="w-full space-y-6 py-8 px-2 max-w-8xl mx-auto">
         {/* PAGE HEADER */}
         <div className="mb-6">
-          <h1 className="text-4xl font-extrabold tracking-tight text-emerald-900">NGO Profile</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-900">NGO Profile</h1>
           <p className="text-sm text-slate-500 mt-1">View and manage NGO information and donation history</p>
         </div>
 

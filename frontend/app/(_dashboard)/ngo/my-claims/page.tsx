@@ -519,8 +519,8 @@ export default function NGOMyClaimsPage() {
 
       {/* Donation Details Modal */}
       {showDetailsModal && selectedDonation && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 overflow-y-auto py-8">
-          <div className="w-full max-w-4xl rounded-2xl bg-white shadow-xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/40 px-4 overflow-y-auto py-8">
+          <div className="my-auto w-full max-w-4xl rounded-2xl bg-white shadow-xl overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b border-gray-100">
               <h2 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
