@@ -1,0 +1,730 @@
+import http from "http";
+import { AddressInfo } from "net";
+import request from "supertest";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { io as ioClient, Socket as ClientSocket } from "socket.io-client";
+import type { Server } from "socket.io";
+
+import app from "../../index";
+import Donor from "../../models/donor.model";
+import NGO from "../../models/ngo.model";
+import Donation from "../../models/donation.model";
+import Notification from "../../models/notification.model";
+import RewardHistory from "../../models/rewardHistory.model";
+import Conversation from "../../models/conversation.model";
+import Message from "../../models/message.model";
+import { SECRET_KEY, CHAT_MESSAGE_MAX_LENGTH } from "../../config/constant";
+import { createSocketServer } from "../../socket";
+import { setSocketServer } from "../../socket/socket.emitter";
+import { chatService, messageRateLimiter } from "../../services/chat.service";
+
+const sign = (id: string, role: string, expiresIn: string | number = "7d") =>
+  jwt.sign({ id, role }, SECRET_KEY, { expiresIn } as jwt.SignOptions);
+
+const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+const waitFor = <T = any>(
+  socket: ClientSocket,
+  event: string,
+  predicate: (payload: T) => boolean = () => true,
+  timeoutMs = 3000,
+): Promise<T> =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      socket.off(event, handler);
+      reject(new Error(`Timed out waiting for ${event}`));
+    }, timeoutMs);
+    const handler = (payload: T) => {
+      if (!predicate(payload)) return;
+      clearTimeout(timer);
+      socket.off(event, handler);
+      resolve(payload);
+    };
+    socket.on(event, handler);
+  });
+
+const emitAck = (socket: ClientSocket, event: string, payload: unknown) =>
+  new Promise<any>((resolve) => socket.emit(event, payload, resolve));
+
+describe("Donor ↔ NGO Chat Integration Tests", () => {
+  let httpServer: http.Server;
+  let io: Server;
+  let baseUrl: string;
+  const sockets: ClientSocket[] = [];
+
+  let donorId: string;
+  let otherDonorId: string;
+  let ngo1Id: string;
+  let ngo2Id: string;
+  let unverifiedNgoId: string;
+  let adminId: string;
+
+  let donorToken: string;
+  let otherDonorToken: string;
+  let ngo1Token: string;
+  let ngo2Token: string;
+  let unverifiedNgoToken: string;
+  let adminToken: string;
+
+  const connect = (token: string) =>
+    new Promise<ClientSocket>((resolve, reject) => {
+      const socket = ioClient(baseUrl, {
+        auth: { token },
+        transports: ["websocket"],
+        reconnection: false,
+        forceNew: true,
+      });
+      sockets.push(socket);
+      socket.once("connect", () => resolve(socket));
+      socket.once("connect_error", reject);
+    });
+
+  const createApprovedDonation = async (title = "Winter Jackets") =>
+    Donation.create({
+      donorId,
+      category: "Clothes",
+      title,
+      description: "Warm jackets for children",
+      quantity: 10,
+      unit: "Pieces",
+      pickupAddress: "Kathmandu",
+      adminStatus: "Approved",
+      status: "Available",
+    });
+
+  const claim = (donationId: string, token: string) =>
+    request(app)
+      .post(`/api/v1/donation/ngo/${donationId}/claim`)
+      .set(auth(token))
+      .send({});
+
+  const conversationFor = (donationId: string, token: string) =>
+    request(app)
+      .get(`/api/v1/chat/donations/${donationId}/conversation`)
+      .set(auth(token));
+
+  const send = (
+    conversationId: string,
+    token: string,
+    body: Record<string, unknown>,
+  ) =>
+    request(app)
+      .post(`/api/v1/chat/conversations/${conversationId}/messages`)
+      .set(auth(token))
+      .send(body);
+
+  const cleanDb = async () => {
+    await Promise.all([
+      Donor.deleteMany({}),
+      NGO.deleteMany({}),
+      Donation.deleteMany({}),
+      Notification.deleteMany({}),
+      RewardHistory.deleteMany({}),
+      Conversation.deleteMany({}),
+      Message.deleteMany({}),
+    ]);
+  };
+
+  beforeAll(async () => {
+    await cleanDb();
+    // Unique/partial indexes must exist for the duplicate-prevention tests
+    await Promise.all([Conversation.syncIndexes(), Message.syncIndexes()]);
+
+    const password = await bcrypt.hash("password123", 10);
+    const makeDonor = (n: string, role: "donor" | "admin" = "donor") =>
+      Donor.create({
+        username: `chat_${n}`,
+        fullName: `Chat ${n}`,
+        email: `chat_${n}@example.com`,
+        password,
+        phoneNumber: "9800000000",
+        role,
+      });
+    const makeNgo = (n: string, isVerified: boolean) =>
+      NGO.create({
+        organizationName: `Helping Hands ${n}`,
+        registrationNumber: `REG-${n}`,
+        yearEstablished: "2015",
+        contactPerson: `Contact ${n}`,
+        email: `ngo_${n}@example.com`,
+        password,
+        impactDescription: "Community support",
+        isVerified,
+      });
+
+    const [donor, otherDonor, admin, ngo1, ngo2, unverified] =
+      await Promise.all([
+        makeDonor("donor"),
+        makeDonor("other"),
+        makeDonor("admin", "admin"),
+        makeNgo("one", true),
+        makeNgo("two", true),
+        makeNgo("three", false),
+      ]);
+
+    donorId = donor._id.toString();
+    otherDonorId = otherDonor._id.toString();
+    adminId = admin._id.toString();
+    ngo1Id = ngo1._id.toString();
+    ngo2Id = ngo2._id.toString();
+    unverifiedNgoId = unverified._id.toString();
+
+    donorToken = sign(donorId, "donor");
+    otherDonorToken = sign(otherDonorId, "donor");
+    adminToken = sign(adminId, "admin");
+    ngo1Token = sign(ngo1Id, "ngo");
+    ngo2Token = sign(ngo2Id, "ngo");
+    unverifiedNgoToken = sign(unverifiedNgoId, "ngo");
+
+    httpServer = http.createServer(app);
+    io = createSocketServer(httpServer);
+    await new Promise<void>((resolve) => httpServer.listen(0, resolve));
+    baseUrl = `http://localhost:${(httpServer.address() as AddressInfo).port}`;
+  });
+
+  afterEach(() => {
+    sockets.splice(0).forEach((s) => s.disconnect());
+    messageRateLimiter.reset();
+  });
+
+  afterAll(async () => {
+    await new Promise<void>((resolve) => io.close(() => resolve()));
+    setSocketServer(null);
+    await cleanDb();
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  describe("Conversation availability", () => {
+    it("does not offer a chat for an unclaimed donation", async () => {
+      const donation = await createApprovedDonation();
+
+      const res = await conversationFor(donation._id.toString(), donorToken);
+
+      expect(res.status).toBe(404);
+      expect(await Conversation.countDocuments({ donationId: donation._id })).toBe(0);
+    });
+
+    it("rejects a claim from an unverified NGO and creates no conversation", async () => {
+      const donation = await createApprovedDonation();
+
+      const res = await claim(donation._id.toString(), unverifiedNgoToken);
+
+      expect(res.status).toBe(403);
+      expect(await Conversation.countDocuments({ donationId: donation._id })).toBe(0);
+      const fresh = await Donation.findById(donation._id);
+      expect(fresh?.status).toBe("Available");
+    });
+
+    it("rejects a claim on a donation that is not approved", async () => {
+      const donation = await createApprovedDonation();
+      await Donation.updateOne({ _id: donation._id }, { adminStatus: "Pending" });
+
+      const res = await claim(donation._id.toString(), ngo1Token);
+
+      expect(res.status).toBe(400);
+      expect(await Conversation.countDocuments({ donationId: donation._id })).toBe(0);
+    });
+
+    it("opens one shared conversation for the donor and the claiming NGO", async () => {
+      const donation = await createApprovedDonation();
+      const id = donation._id.toString();
+
+      const claimRes = await claim(id, ngo1Token);
+      expect(claimRes.status).toBe(200);
+
+      const ngoView = await conversationFor(id, ngo1Token);
+      const donorView = await conversationFor(id, donorToken);
+
+      expect(ngoView.status).toBe(200);
+      expect(donorView.status).toBe(200);
+      expect(ngoView.body.data._id).toBe(donorView.body.data._id);
+      expect(ngoView.body.data.status).toBe("active");
+      expect(ngoView.body.data.canSend).toBe(true);
+      expect(donorView.body.data.participant.name).toBe("Helping Hands one");
+      expect(donorView.body.data.participant.isVerified).toBe(true);
+      expect(ngoView.body.data.participant.name).toBe("Chat donor");
+      expect(ngoView.body.data.donation.title).toBe("Winter Jackets");
+      // No credentials or private fields leak through participant data
+      expect(JSON.stringify(donorView.body.data)).not.toMatch(/password|email/);
+    });
+
+    it("lets only participants list a conversation", async () => {
+      const donation = await createApprovedDonation();
+      await claim(donation._id.toString(), ngo1Token);
+
+      const donorList = await request(app)
+        .get("/api/v1/chat/conversations")
+        .set(auth(donorToken));
+      const otherList = await request(app)
+        .get("/api/v1/chat/conversations")
+        .set(auth(otherDonorToken));
+
+      expect(donorList.status).toBe(200);
+      expect(donorList.body.data.length).toBeGreaterThan(0);
+      expect(donorList.body.meta).toMatchObject({ page: 1, limit: 20 });
+      expect(otherList.body.data).toHaveLength(0);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  describe("Duplicate prevention", () => {
+    it("lets exactly one of several concurrent claims win, with one conversation", async () => {
+      const donation = await createApprovedDonation();
+      const id = donation._id.toString();
+
+      const results = await Promise.all([
+        claim(id, ngo1Token),
+        claim(id, ngo2Token),
+        claim(id, ngo1Token),
+        claim(id, ngo2Token),
+      ]);
+
+      expect(results.filter((r) => r.status === 200)).toHaveLength(1);
+      expect(await Conversation.countDocuments({ donationId: donation._id })).toBe(1);
+      expect(await RewardHistory.countDocuments({ donationId: donation._id })).toBe(1);
+    });
+
+    it("resolves repeated conversation setup for the same claim to one document", async () => {
+      const donation = await createApprovedDonation();
+      await claim(donation._id.toString(), ngo1Token);
+      const claimed = (await Donation.findById(donation._id))!;
+
+      const results = await Promise.all(
+        Array.from({ length: 5 }, () => chatService.openConversationForClaim(claimed)),
+      );
+
+      const ids = new Set(results.map((c) => c!._id.toString()));
+      expect(ids.size).toBe(1);
+      expect(await Conversation.countDocuments({ donationId: donation._id })).toBe(1);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  describe("Messaging over REST", () => {
+    let donationId: string;
+    let conversationId: string;
+
+    beforeAll(async () => {
+      const donation = await createApprovedDonation("Rice Bags");
+      donationId = donation._id.toString();
+      await claim(donationId, ngo1Token);
+      conversationId = (await conversationFor(donationId, donorToken)).body.data._id;
+    });
+
+    it("persists messages from both sides and returns them in order", async () => {
+      const a = await send(conversationId, donorToken, { message: "  Hello NGO  " });
+      const b = await send(conversationId, ngo1Token, { message: "Hi! Pickup tomorrow?" });
+
+      expect(a.status).toBe(201);
+      expect(a.body.data.message).toBe("Hello NGO"); // trimmed server side
+      expect(a.body.data.senderRole).toBe("donor");
+      expect(b.body.data.senderRole).toBe("ngo");
+
+      // A fresh fetch (e.g. after a page refresh) returns the same history
+      const history = await request(app)
+        .get(`/api/v1/chat/conversations/${conversationId}/messages`)
+        .set(auth(donorToken));
+
+      expect(history.status).toBe(200);
+      expect(history.body.data.messages.map((m: any) => m.message)).toEqual([
+        "Hello NGO",
+        "Hi! Pickup tomorrow?",
+      ]);
+    });
+
+    it("pages back through older messages with a cursor", async () => {
+      for (let i = 1; i <= 5; i++) {
+        await send(conversationId, donorToken, { message: `page ${i}` });
+      }
+
+      const first = await request(app)
+        .get(`/api/v1/chat/conversations/${conversationId}/messages?limit=3`)
+        .set(auth(ngo1Token));
+      expect(first.body.data.messages.map((m: any) => m.message)).toEqual([
+        "page 3",
+        "page 4",
+        "page 5",
+      ]);
+      expect(first.body.data.hasMore).toBe(true);
+
+      const second = await request(app)
+        .get(
+          `/api/v1/chat/conversations/${conversationId}/messages?limit=3&before=${first.body.data.nextCursor}`,
+        )
+        .set(auth(ngo1Token));
+      expect(second.body.data.messages.map((m: any) => m.message)).toEqual([
+        "Hi! Pickup tomorrow?",
+        "page 1",
+        "page 2",
+      ]);
+    });
+
+    it("tracks unread counts and clears them when read", async () => {
+      // Both sides read everything first
+      for (const token of [donorToken, ngo1Token]) {
+        await request(app)
+          .put(`/api/v1/chat/conversations/${conversationId}/read`)
+          .set(auth(token));
+      }
+
+      const before = await request(app).get("/api/v1/chat/unread-count").set(auth(donorToken));
+      expect(before.body.data.count).toBe(0);
+
+      await send(conversationId, ngo1Token, { message: "Are you home at 10?" });
+      await send(conversationId, ngo1Token, { message: "Or 11?" });
+
+      const after = await request(app).get("/api/v1/chat/unread-count").set(auth(donorToken));
+      expect(after.body.data.count).toBe(2);
+
+      const list = await request(app).get("/api/v1/chat/conversations").set(auth(donorToken));
+      const summary = list.body.data.find((c: any) => c._id === conversationId);
+      expect(summary.unreadCount).toBe(2);
+      expect(summary.lastMessage).toBe("Or 11?");
+      expect(summary.lastMessageFromMe).toBe(false);
+
+      // Sender's own messages never count as unread for them
+      const ngoCount = await request(app).get("/api/v1/chat/unread-count").set(auth(ngo1Token));
+      expect(ngoCount.body.data.count).toBe(0);
+
+      const read = await request(app)
+        .put(`/api/v1/chat/conversations/${conversationId}/read`)
+        .set(auth(donorToken));
+      expect(read.body.data).toMatchObject({ markedCount: 2, unreadTotal: 0 });
+
+      const latest = await Message.findOne({ message: "Or 11?" });
+      expect(latest!.readBy.map(String)).toContain(donorId);
+    });
+
+    it("rejects empty, whitespace-only, missing and over-long messages", async () => {
+      const cases = [
+        { message: "" },
+        { message: "     " },
+        {},
+        { message: 42 },
+        { message: "x".repeat(CHAT_MESSAGE_MAX_LENGTH + 1) },
+      ];
+
+      for (const body of cases) {
+        const res = await send(conversationId, donorToken, body);
+        expect(res.status).toBe(400);
+      }
+      const ok = await send(conversationId, donorToken, {
+        message: "x".repeat(CHAT_MESSAGE_MAX_LENGTH),
+      });
+      expect(ok.status).toBe(201);
+    });
+
+    it("treats a retried send with the same clientMessageId as one message", async () => {
+      const body = { message: "Retry me", clientMessageId: "retry-0001-abcd" };
+
+      const first = await send(conversationId, donorToken, body);
+      const second = await send(conversationId, donorToken, body);
+
+      expect(first.status).toBe(201);
+      expect(second.status).toBe(200);
+      expect(second.body.data._id).toBe(first.body.data._id);
+      expect(await Message.countDocuments({ clientMessageId: "retry-0001-abcd" })).toBe(1);
+    });
+
+    it("rate-limits message floods", async () => {
+      messageRateLimiter.reset();
+      const statuses: number[] = [];
+      for (let i = 0; i < 16; i++) {
+        statuses.push((await send(conversationId, ngo1Token, { message: `flood ${i}` })).status);
+      }
+      expect(statuses.slice(0, 15).every((s) => s === 201)).toBe(true);
+      expect(statuses[15]).toBe(429);
+    });
+
+    it("hides the conversation from non-participants", async () => {
+      const attempts = [
+        request(app).get(`/api/v1/chat/conversations/${conversationId}`).set(auth(otherDonorToken)),
+        request(app).get(`/api/v1/chat/conversations/${conversationId}`).set(auth(ngo2Token)),
+        request(app)
+          .get(`/api/v1/chat/conversations/${conversationId}/messages`)
+          .set(auth(ngo2Token)),
+        send(conversationId, otherDonorToken, { message: "let me in" }),
+        send(conversationId, ngo2Token, { message: "let me in" }),
+        request(app)
+          .put(`/api/v1/chat/conversations/${conversationId}/read`)
+          .set(auth(ngo2Token)),
+        conversationFor(donationId, ngo2Token),
+        conversationFor(donationId, otherDonorToken),
+      ];
+
+      for (const res of await Promise.all(attempts)) {
+        expect(res.status).toBe(404);
+      }
+      expect(await Message.countDocuments({ message: "let me in" })).toBe(0);
+    });
+
+    it("blocks admins, missing tokens, invalid ids and expired tokens", async () => {
+      const admin = await request(app).get("/api/v1/chat/conversations").set(auth(adminToken));
+      expect(admin.status).toBe(403);
+
+      const anonymous = await request(app).get("/api/v1/chat/conversations");
+      expect(anonymous.status).toBe(401);
+
+      const badId = await request(app)
+        .get("/api/v1/chat/conversations/not-an-id")
+        .set(auth(donorToken));
+      expect(badId.status).toBe(404);
+
+      const expired = jwt.sign(
+        { id: donorId, role: "donor", exp: Math.floor(Date.now() / 1000) - 60 },
+        SECRET_KEY,
+      );
+      const expiredRes = await request(app).get("/api/v1/chat/conversations").set(auth(expired));
+      expect(expiredRes.status).toBe(401);
+      expect(expiredRes.body.message).toBe("Token expired");
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  describe("Donation workflow integration", () => {
+    it("closes the conversation on release and opens a separate one for the next NGO", async () => {
+      const donation = await createApprovedDonation("Blankets");
+      const id = donation._id.toString();
+
+      await claim(id, ngo1Token);
+      const first = (await conversationFor(id, ngo1Token)).body.data;
+      await send(first._id, ngo1Token, { message: "We will collect soon" });
+      const pointsAfterFirstClaim = (await Donor.findById(donorId))!.rewardPoints;
+
+      const release = await request(app)
+        .patch(`/api/v1/donation/ngo/${id}/release`)
+        .set(auth(ngo1Token));
+      expect(release.status).toBe(200);
+
+      const closed = await Conversation.findById(first._id);
+      expect(closed!.status).toBe("closed");
+      expect(closed!.closedReason).toBe("released");
+
+      // No new messages, but history stays readable
+      const blocked = await send(first._id, ngo1Token, { message: "still there?" });
+      expect(blocked.status).toBe(403);
+      const oldHistory = await request(app)
+        .get(`/api/v1/chat/conversations/${first._id}/messages`)
+        .set(auth(donorToken));
+      expect(oldHistory.body.data.messages).toHaveLength(1);
+
+      // A different NGO claims → new, separate conversation
+      const reclaim = await claim(id, ngo2Token);
+      expect(reclaim.status).toBe(200);
+      const second = (await conversationFor(id, ngo2Token)).body.data;
+      expect(second._id).not.toBe(first._id);
+      expect(second.status).toBe("active");
+
+      // Donor now lands on the new conversation; the first NGO only sees its old one
+      expect((await conversationFor(id, donorToken)).body.data._id).toBe(second._id);
+      expect((await conversationFor(id, ngo1Token)).body.data._id).toBe(first._id);
+      const ngo1Access = await request(app)
+        .get(`/api/v1/chat/conversations/${second._id}`)
+        .set(auth(ngo1Token));
+      expect(ngo1Access.status).toBe(404);
+
+      // Re-claiming does not grant the donor reward points a second time
+      expect((await Donor.findById(donorId))!.rewardPoints).toBe(pointsAfterFirstClaim);
+      expect(await Conversation.countDocuments({ donationId: donation._id })).toBe(2);
+    });
+
+    it("keeps history after pickup and completion", async () => {
+      const donation = await createApprovedDonation("Lentils");
+      const id = donation._id.toString();
+      await claim(id, ngo1Token);
+      const conversation = (await conversationFor(id, donorToken)).body.data;
+      await send(conversation._id, donorToken, { message: "Thank you!" });
+
+      await request(app).patch(`/api/v1/donation/ngo/${id}/pickup`).set(auth(ngo1Token));
+      const afterPickup = await request(app)
+        .get(`/api/v1/chat/conversations/${conversation._id}`)
+        .set(auth(donorToken));
+      expect(afterPickup.body.data.status).toBe("active");
+      expect(afterPickup.body.data.donation.status).toBe("PickedUp");
+
+      const complete = await request(app)
+        .patch(`/api/v1/donation/ngo/${id}/complete`)
+        .set(auth(ngo1Token));
+      expect(complete.status).toBe(200);
+
+      const afterComplete = await request(app)
+        .get(`/api/v1/chat/conversations/${conversation._id}`)
+        .set(auth(donorToken));
+      expect(afterComplete.body.data.status).toBe("completed");
+
+      const history = await request(app)
+        .get(`/api/v1/chat/conversations/${conversation._id}/messages`)
+        .set(auth(ngo1Token));
+      expect(history.body.data.messages.map((m: any) => m.message)).toContain("Thank you!");
+    });
+
+    it("closes the conversation when the donation is deleted", async () => {
+      const donation = await createApprovedDonation("Old Shoes");
+      const id = donation._id.toString();
+      await claim(id, ngo1Token);
+      const conversation = (await conversationFor(id, donorToken)).body.data;
+
+      const del = await request(app).delete(`/api/v1/donation/${id}`).set(auth(donorToken));
+      expect(del.status).toBe(200);
+
+      const closed = await Conversation.findById(conversation._id);
+      expect(closed!.status).toBe("closed");
+      expect(closed!.closedReason).toBe("donation_deleted");
+
+      const summary = await request(app)
+        .get(`/api/v1/chat/conversations/${conversation._id}`)
+        .set(auth(donorToken));
+      expect(summary.body.data.donation).toEqual({ _id: null, title: "Old Shoes" });
+    });
+
+    it("creates the conversation on first access for claims made before chat existed", async () => {
+      const donation = await createApprovedDonation("Legacy Claim");
+      await Donation.updateOne(
+        { _id: donation._id },
+        { status: "Claimed", claimedByNgoId: ngo1Id, claimedAt: new Date() },
+      );
+
+      const res = await conversationFor(donation._id.toString(), donorToken);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.status).toBe("active");
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  describe("Socket.IO real-time delivery", () => {
+    let conversationId: string;
+
+    beforeAll(async () => {
+      const donation = await createApprovedDonation("Socket Donation");
+      await claim(donation._id.toString(), ngo1Token);
+      conversationId = (await conversationFor(donation._id.toString(), donorToken)).body.data._id;
+    });
+
+    it("rejects connections without a valid, unexpired donor/NGO token", async () => {
+      await expect(connect("garbage")).rejects.toThrow("Invalid token");
+      await expect(connect(adminToken)).rejects.toThrow(/only available to donors and NGOs/);
+
+      const expired = jwt.sign(
+        { id: donorId, role: "donor", exp: Math.floor(Date.now() / 1000) - 60 },
+        SECRET_KEY,
+      );
+      await expect(connect(expired)).rejects.toThrow("Token expired");
+    });
+
+    it("only lets participants join the conversation room", async () => {
+      const donor = await connect(donorToken);
+      const outsider = await connect(ngo2Token);
+
+      expect(await emitAck(donor, "conversation:join", { conversationId })).toMatchObject({
+        ok: true,
+      });
+      expect(await emitAck(outsider, "conversation:join", { conversationId })).toMatchObject({
+        ok: false,
+        status: 404,
+      });
+      expect(
+        await emitAck(donor, "conversation:join", { conversationId: "nope" }),
+      ).toMatchObject({ ok: false, status: 400 });
+    });
+
+    it("delivers socket-sent messages instantly and acknowledges the saved message", async () => {
+      const donor = await connect(donorToken);
+      const ngo = await connect(ngo1Token);
+      const outsider = await connect(ngo2Token);
+      await emitAck(donor, "conversation:join", { conversationId });
+      await emitAck(ngo, "conversation:join", { conversationId });
+
+      let outsiderGotMessage = false;
+      outsider.on("message:new", () => (outsiderGotMessage = true));
+
+      const incoming = waitFor(donor, "message:new", (e: any) => e.message.message === "Live hello");
+      const unread = waitFor(donor, "unread:count", (e: any) => e.total > 0);
+      const listUpdate = waitFor(donor, "conversation:updated", (e: any) => e._id === conversationId);
+
+      const ack = await emitAck(ngo, "message:send", {
+        conversationId,
+        message: "Live hello",
+        clientMessageId: "socket-0001-abcd",
+      });
+
+      expect(ack.ok).toBe(true);
+      expect(ack.data._id).toBeDefined();
+      expect(ack.data.senderId).toBe(ngo1Id); // taken from the token, never the client
+
+      const event = await incoming;
+      expect(event.message._id).toBe(ack.data._id);
+      expect((await unread).total).toBeGreaterThan(0);
+      expect((await listUpdate).lastMessage).toBe("Live hello");
+      expect(outsiderGotMessage).toBe(false);
+      expect(await Message.countDocuments({ _id: ack.data._id })).toBe(1);
+    });
+
+    it("does not duplicate a message re-sent after a reconnect", async () => {
+      const payload = {
+        conversationId,
+        message: "Sent before the drop",
+        clientMessageId: "reconnect-0001-abcd",
+      };
+
+      const first = await connect(ngo1Token);
+      const ack1 = await emitAck(first, "message:send", payload);
+      first.disconnect();
+
+      const second = await connect(ngo1Token);
+      const ack2 = await emitAck(second, "message:send", payload);
+
+      expect(ack1.ok && ack2.ok).toBe(true);
+      expect(ack2.data._id).toBe(ack1.data._id);
+      expect(await Message.countDocuments({ clientMessageId: "reconnect-0001-abcd" })).toBe(1);
+    });
+
+    it("pushes REST-sent messages to sockets in the room", async () => {
+      const ngo = await connect(ngo1Token);
+      await emitAck(ngo, "conversation:join", { conversationId });
+
+      const incoming = waitFor(ngo, "message:new", (e: any) => e.message.message === "Via REST");
+      await send(conversationId, donorToken, { message: "Via REST" });
+
+      expect((await incoming).conversationId).toBe(conversationId);
+    });
+
+    it("validates socket payloads and refuses impersonation fields", async () => {
+      const donor = await connect(donorToken);
+
+      expect(
+        await emitAck(donor, "message:send", { conversationId, message: "   " }),
+      ).toMatchObject({ ok: false, status: 400 });
+
+      // Extra fields such as senderId are stripped; identity comes from the token
+      const ack = await emitAck(donor, "message:send", {
+        conversationId,
+        message: "Who am I?",
+        senderId: ngo1Id,
+        senderRole: "ngo",
+      });
+      expect(ack.data.senderId).toBe(donorId);
+      expect(ack.data.senderRole).toBe("donor");
+    });
+
+    it("sends read receipts to the other participant", async () => {
+      const donor = await connect(donorToken);
+      const ngo = await connect(ngo1Token);
+      await emitAck(ngo, "conversation:join", { conversationId });
+      await send(conversationId, ngo1Token, { message: "Please confirm" });
+
+      const receipt = waitFor(ngo, "message:read", (e: any) => e.readerId === donorId);
+      const ack = await emitAck(donor, "message:read", { conversationId });
+
+      expect(ack.ok).toBe(true);
+      expect(ack.data.markedCount).toBeGreaterThan(0);
+      expect((await receipt).conversationId).toBe(conversationId);
+
+      const summary = await request(app)
+        .get(`/api/v1/chat/conversations/${conversationId}`)
+        .set(auth(donorToken));
+      expect(summary.body.data.unreadCount).toBe(0);
+    });
+  });
+});
