@@ -6,12 +6,73 @@ import { NGORepository } from "../repositories/ngo.repository";
 import { HttpException } from "../exceptions/http-exception";
 import { ApiResponseHelper } from "../utils/api-response";
 
-type UserRole = "donor" | "ngo" | "admin";
+export type UserRole = "donor" | "ngo" | "admin";
 
 interface JwtPayload {
   id: string;
   role: UserRole;
+  exp?: number;
 }
+
+export interface AuthenticatedUser {
+  id: string;
+  role: UserRole;
+  email?: string;
+  isVerified?: boolean;
+  // Token expiry (ms since epoch), when the token carries one
+  expiresAt?: number;
+}
+
+/**
+ * Verifies a raw JWT and loads the account it belongs to.
+ * Shared by the HTTP middleware and the Socket.IO handshake so both
+ * accept exactly the same tokens.
+ */
+export const authenticateToken = async (
+  token: string | undefined | null,
+): Promise<AuthenticatedUser> => {
+  if (!token || typeof token !== "string") {
+    throw new HttpException(401, "Authorization header missing or malformed");
+  }
+
+  let decoded: JwtPayload;
+  try {
+    decoded = jwt.verify(token, SECRET_KEY) as JwtPayload;
+  } catch (error: any) {
+    throw new HttpException(
+      401,
+      error?.name === "TokenExpiredError" ? "Token expired" : "Invalid token",
+    );
+  }
+
+  if (!decoded?.id || !decoded?.role) {
+    throw new HttpException(401, "Invalid token");
+  }
+
+  let user = null;
+
+  // donor and admin are stored in Donor collection
+  if (decoded.role === "donor" || decoded.role === "admin") {
+    user = await DonorRepository.findById(decoded.id);
+  }
+
+  // ngo stored in NGO collection
+  if (decoded.role === "ngo") {
+    user = await NGORepository.findById(decoded.id);
+  }
+
+  if (!user) {
+    throw new HttpException(401, "User not found");
+  }
+
+  return {
+    id: user._id.toString(),
+    role: decoded.role,
+    email: user.email,
+    isVerified: (user as any).isVerified ?? true,
+    expiresAt: decoded.exp ? decoded.exp * 1000 : undefined,
+  };
+};
 
 /**
  * Extend Express Request
@@ -49,40 +110,9 @@ export const authorizedMiddleware = async (
 
     const token = authHeader.replace("Bearer ", "").trim();
 
-    const decoded = jwt.verify(
-      token,
-      SECRET_KEY
-    ) as JwtPayload;
+    const { id, role, email, isVerified } = await authenticateToken(token);
 
-    if (!decoded?.id || !decoded?.role) {
-      throw new HttpException(401, "Invalid token");
-    }
-
-    let user = null;
-
-    // donor and admin are stored in Donor collection
-    if (
-      decoded.role === "donor" ||
-      decoded.role === "admin"
-    ) {
-      user = await DonorRepository.findById(decoded.id);
-    }
-
-    // ngo stored in NGO collection
-    if (decoded.role === "ngo") {
-      user = await NGORepository.findById(decoded.id);
-    }
-
-    if (!user) {
-      throw new HttpException(401, "User not found");
-    }
-
-    req.user = {
-      id: user._id.toString(),
-      role: decoded.role,
-      email: user.email,
-      isVerified: (user as any).isVerified ?? true,
-    };
+    req.user = { id, role, email, isVerified };
 
     next();
   } catch (error: any) {
