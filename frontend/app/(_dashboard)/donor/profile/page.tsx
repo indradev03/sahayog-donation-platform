@@ -251,7 +251,7 @@ function ProfilePageContent() {
               <p className="text-xs font-medium text-emerald-600  bg-emerald-50  px-2 py-0.5 rounded-md mt-1">
                 @{username}
               </p>
-              <p className="text-sm text-gray-500/90  mt-1.5">{user?.email}</p>
+              <p className="text-sm text-gray-500/90  mt-1.5 max-w-full [overflow-wrap:anywhere]">{user?.email}</p>
 
               {/* REWARD POINTS */}
               <div className="mt-4 w-full p-4">
@@ -311,7 +311,7 @@ function ProfilePageContent() {
 
           {/* RIGHT CONTENT CARD */}
           <div className="md:col-span-2">
-            <div className="bg-white  border border-gray-100  rounded-2xl p-8 md:p-8 shadow-[0_8px_32px_0_rgba(0,0,0,0.03)] min-h-115] flex flex-col justify-between">
+            <div className="bg-white  border border-gray-100  rounded-2xl p-5 sm:p-8 shadow-[0_8px_32px_0_rgba(0,0,0,0.03)] min-h-115] flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-100 ">
                   <h3 className="text-xl font-semibold text-emerald-600  font-serif">
@@ -324,7 +324,7 @@ function ProfilePageContent() {
                   <div className="space-y-6">
                     <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
                       {/* FULL NAME */}
-                      <div className="flex items-start gap-4 p-2 rounded-2xl hover:bg-gray-50/50 /50 transition">
+                      <div className="flex items-start gap-4 p-2 rounded-2xl min-w-0 [overflow-wrap:anywhere] hover:bg-gray-50/50 /50 transition">
                         <div className="bg-emerald-50  text-emerald-600  p-2.5 rounded-2xl mt-0.5">
                           <User size={18} />
                         </div>
@@ -339,7 +339,7 @@ function ProfilePageContent() {
                       </div>
 
                       {/* USERNAME */}
-                      <div className="flex items-start gap-4 p-2 rounded-2xl hover:bg-gray-50/50 /50 transition">
+                      <div className="flex items-start gap-4 p-2 rounded-2xl min-w-0 [overflow-wrap:anywhere] hover:bg-gray-50/50 /50 transition">
                         <div className="bg-emerald-50  text-emerald-600  p-2.5 rounded-2xl mt-0.5">
                           <AtSign size={18} />
                         </div>
@@ -354,7 +354,7 @@ function ProfilePageContent() {
                       </div>
 
                       {/* PHONE NUMBER */}
-                      <div className="flex items-start gap-4 p-2 rounded-2xl hover:bg-gray-50/50 /50 transition group">
+                      <div className="flex items-start gap-4 p-2 rounded-2xl min-w-0 [overflow-wrap:anywhere] hover:bg-gray-50/50 /50 transition group">
                         <div className="bg-emerald-50  text-emerald-600  p-2.5 rounded-2xl mt-0.5">
                           <Phone size={18} />
                         </div>
@@ -383,7 +383,7 @@ function ProfilePageContent() {
                       </div>
 
                       {/* ADDRESS */}
-                      <div className="flex items-start gap-4 p-2 rounded-2xl hover:bg-gray-50/50 /50 transition">
+                      <div className="flex items-start gap-4 p-2 rounded-2xl min-w-0 [overflow-wrap:anywhere] hover:bg-gray-50/50 /50 transition">
                         <div className="bg-emerald-50  text-emerald-600  p-2.5 rounded-2xl mt-0.5">
                           <MapPin size={18} />
                         </div>
@@ -398,7 +398,7 @@ function ProfilePageContent() {
                       </div>
 
                       {/* GENDER */}
-                      <div className="flex items-start gap-4 p-2 rounded-2xl hover:bg-gray-50/50 /50 transition">
+                      <div className="flex items-start gap-4 p-2 rounded-2xl min-w-0 [overflow-wrap:anywhere] hover:bg-gray-50/50 /50 transition">
                         <div className="bg-emerald-50  text-emerald-600  p-2.5 rounded-2xl mt-0.5">
                           <User size={18} />
                         </div>
@@ -431,8 +431,8 @@ function ProfilePageContent() {
 
                     {/* EMAIL ADDRESS */}
                     <div className=" pt-2 ">
-                      <div className=" rounded-2xl p-4 flex items-center justify-between group hover:bg-gray-50  transition">
-                        <div className="flex items-center gap-4">
+                      <div className=" rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 group hover:bg-gray-50  transition">
+                        <div className="flex items-center gap-4 min-w-0 [overflow-wrap:anywhere]">
                           <div className="bg-emerald-50 text-green-600  p-3 rounded-2xl ">
                             <Mail size={18} />
                           </div>
@@ -452,7 +452,7 @@ function ProfilePageContent() {
                               navigator.clipboard.writeText(user.email);
                               toast.info(t("profile.copiedEmail"));
                             }}
-                            className="text-xs text-gray-600  bg-white  border border-gray-200  px-3 py-1.5 rounded-2xl hover:bg-gray-50  transition"
+                            className="self-start sm:self-auto shrink-0 text-xs text-gray-600  bg-white  border border-gray-200  px-3 py-1.5 rounded-2xl hover:bg-gray-50  transition"
                           >
                             {t("profile.copyLink")}
                           </button>
@@ -629,8 +629,8 @@ function ProfilePageContent() {
 
       {/* CHANGE PASSWORD MODAL */}
       {showPasswordModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white  w-full max-w-md rounded-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.4)] overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="my-auto bg-white  w-full max-w-md rounded-2xl shadow-[0_8px_32px_0_rgba(0,0,0,0.12)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.4)] overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b border-gray-100">
               <h2 className="text-2xl font-semibold tracking-tight text-emerald-600 font-serif">

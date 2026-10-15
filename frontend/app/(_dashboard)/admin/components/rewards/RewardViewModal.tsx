@@ -77,8 +77,8 @@ export default function RewardViewModal({
   const imageUrl = getImageUrl("rewards", reward.image);
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-start justify-center z-50 p-4 overflow-y-auto">
+      <div className="my-auto bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header / Hero Image Section */}
         <div className="relative h-48 w-full bg-slate-100 shrink-0">
           {imageUrl && (

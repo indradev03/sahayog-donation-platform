@@ -470,23 +470,23 @@ export default function EditDonation() {
 
         {/* Certification / submit */}
         <div className="pt-8 border-t-2 border-emerald-600">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <p className="text-xs text-gray-500 max-w-md leading-relaxed">
               {t("createDonation.certification")}
             </p>
-            <div className="flex items-center gap-3">
+            <div className="flex w-full sm:w-auto sm:shrink-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => router.push("/donor/history")}
                 disabled={saving}
-                className="shrink-0 px-6 py-3 text-xs font-bold uppercase tracking-wider border border-gray-300 text-gray-600 rounded-xl hover:bg-gray-50 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex-1 sm:flex-none shrink-0 px-6 py-3 text-xs font-bold uppercase tracking-wider border border-gray-300 text-gray-600 rounded-xl hover:bg-gray-50 transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {t("editDonation.button.cancel")}
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="shrink-0 px-6 py-3 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex-1 sm:flex-none shrink-0 px-6 py-3 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {saving ? (
                   <span className="flex items-center justify-center gap-3">

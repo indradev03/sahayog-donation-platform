@@ -137,8 +137,8 @@ export default function AdminNGOsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="space-y-2">
-          <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-extrabold tracking-tight text-emerald-900">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-emerald-900">
               NGOs
             </h1>
             {loading ? (

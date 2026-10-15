@@ -492,7 +492,7 @@ export default function ChatWindow({
                   <div className={`flex ${mine ? "justify-end" : "justify-start"} ${grouped ? "" : "pt-1.5"}`}>
                     <div className={`max-w-[80%] sm:max-w-[70%] flex flex-col ${mine ? "items-end" : "items-start"}`}>
                       <div
-                        className={`px-3.5 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words shadow-sm transition-opacity ${
+                        className={`px-3.5 py-2 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] shadow-sm transition-opacity ${
                           !mine
                             ? "rounded-2xl rounded-bl-md bg-white text-gray-800 border border-slate-100"
                             : m.pending === "failed"
