@@ -2,6 +2,7 @@ import Donation from "../models/donation.model";
 import Notification from "../models/notification.model";
 import RewardHistory from "../models/rewardHistory.model";
 import RewardClaim from "../models/rewards/rewardClaim.model";
+import { ConversationRepository } from "../repositories/chat.repository";
 
 /**
  * Removes or detaches data that references a deleted account, so no
@@ -20,12 +21,17 @@ export const cleanupDonorData = async (donorId: string) => {
     }),
     RewardHistory.deleteMany({ donorId }),
     RewardClaim.deleteMany({ donorId }),
+    // Their conversations only exist for those donations
+    ConversationRepository.deleteByDonor(donorId),
   ]);
 };
 
 // NGO is gone → in-progress claims go back to "Available" for other NGOs,
-// completed donations keep their history but lose the NGO link
+// completed donations keep their history but lose the NGO link.
+// Their conversations stay readable for donors but accept no new messages.
 export const cleanupNgoData = async (ngoId: string) => {
+  await ConversationRepository.closeByNgo(ngoId, "account_deleted");
+
   // Order matters: release in-progress claims before detaching completed ones
   await Donation.updateMany(
     { claimedByNgoId: ngoId, status: { $in: ["Claimed", "PickedUp"] } },
