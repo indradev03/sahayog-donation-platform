@@ -4,6 +4,7 @@ import { ALLOWED_ORIGINS } from "../config/constant";
 import { authenticateToken } from "../middleware/auth.middleware";
 import { setSocketServer } from "./socket.emitter";
 import { registerChatHandlers } from "./chat.gateway";
+import { registerCallHandlers } from "./call.gateway";
 
 /**
  * Attaches Socket.IO to the same HTTP server Express listens on.
@@ -41,7 +42,11 @@ export const createSocketServer = (httpServer: HttpServer) => {
     }
   });
 
-  io.on("connection", registerChatHandlers);
+  io.on("connection", (socket) => {
+    registerChatHandlers(socket);
+    // Audio/video call signalling (WebRTC media itself is peer-to-peer)
+    registerCallHandlers(socket);
+  });
 
   setSocketServer(io);
   return io;

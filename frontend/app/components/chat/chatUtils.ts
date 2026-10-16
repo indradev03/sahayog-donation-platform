@@ -1,5 +1,8 @@
 import axios from "axios";
-import type { ChatMessage, Conversation } from "@/app/lib/api/chat.api";
+import type { CallLog, ChatMessage, Conversation } from "@/app/lib/api/chat.api";
+import type { useLanguage } from "@/app/contexts/LanguageContext";
+
+type Translate = ReturnType<typeof useLanguage>["t"];
 
 // A message as shown in the chat window: server-confirmed, or still local
 export type DisplayMessage = ChatMessage & {
@@ -64,6 +67,38 @@ export const mergeMessages = (
     const diff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
     return diff !== 0 ? diff : a._id.localeCompare(b._id);
   });
+};
+
+export const formatCallDuration = (seconds: number) => {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return h
+    ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+    : `${m}:${String(s).padStart(2, "0")}`;
+};
+
+// How a call log reads for this user. `mine`: I placed the call.
+//   completed → "Outgoing/Incoming voice call" + duration
+//   missed    → caller "Outgoing … · No answer", callee "Missed voice call"
+//   declined  → caller "Outgoing … · Declined",  callee "Incoming … · You declined"
+export const describeCall = (call: CallLog, mine: boolean, t: Translate) => {
+  const video = call.media === "video";
+  const missedByMe = call.outcome === "missed" && !mine;
+  const title = missedByMe
+    ? t(video ? "call.log.missed.video" : "call.log.missed.audio")
+    : mine
+      ? t(video ? "call.log.outgoing.video" : "call.log.outgoing.audio")
+      : t(video ? "call.log.incoming.video" : "call.log.incoming.audio");
+  const detail =
+    call.outcome === "completed"
+      ? formatCallDuration(call.durationSec)
+      : call.outcome === "declined"
+        ? t(mine ? "call.log.declinedByThem" : "call.log.declinedByYou")
+        : mine
+          ? t("call.log.noAnswer")
+          : "";
+  return { title, detail, missed: missedByMe };
 };
 
 // Inbox order: most recent activity first

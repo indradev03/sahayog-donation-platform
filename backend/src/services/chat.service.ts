@@ -7,7 +7,7 @@ import {
   ConversationClosedReason,
   ConversationStatus,
 } from "../models/conversation.model";
-import { IMessage } from "../models/message.model";
+import { CallLog, IMessage } from "../models/message.model";
 import {
   clearedAtField,
   ConversationRepository,
@@ -81,7 +81,7 @@ const statusForDonation = (
   return null;
 };
 
-const canSendIn = (status: ConversationStatus) =>
+export const canSendIn = (status: ConversationStatus) =>
   status === "active" ||
   (status === "completed" && CHAT_ALLOW_MESSAGES_AFTER_COMPLETION);
 
@@ -104,12 +104,34 @@ export const toChatActor = (user?: { id: string; role: string }): ChatActor => {
   return { id: user.id, role: user.role };
 };
 
+const formatDuration = (seconds: number) => {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+};
+
+// Plain-text call summary (clients localise it from `call` instead)
+const callPreview = ({ media, outcome, durationSec }: CallLog) => {
+  const kind = media === "video" ? "video call" : "voice call";
+  if (outcome === "missed") return `Missed ${kind}`;
+  if (outcome === "declined") return `Declined ${kind}`;
+  return `${kind.charAt(0).toUpperCase()}${kind.slice(1)} · ${formatDuration(durationSec)}`;
+};
+
 export const toChatMessage = (doc: IMessage): ChatMessage => ({
   _id: doc._id.toString(),
   conversationId: doc.conversationId.toString(),
   senderId: doc.senderId.toString(),
   senderRole: doc.senderRole,
+  type: doc.type || "text",
   message: doc.message,
+  ...(doc.call && {
+    call: {
+      media: doc.call.media,
+      outcome: doc.call.outcome,
+      durationSec: doc.call.durationSec || 0,
+    },
+  }),
   clientMessageId: doc.clientMessageId,
   readBy: (doc.readBy || []).map((id) => id.toString()),
   createdAt: new Date(doc.createdAt).toISOString(),
@@ -161,6 +183,14 @@ export class ChatService {
         hasVisibleLast &&
         !!conversation.lastMessageSenderId &&
         conversation.lastMessageSenderId.toString() === actor.id,
+      lastMessageCall:
+        hasVisibleLast && conversation.lastMessageCall?.outcome
+          ? {
+              media: conversation.lastMessageCall.media,
+              outcome: conversation.lastMessageCall.outcome,
+              durationSec: conversation.lastMessageCall.durationSec || 0,
+            }
+          : null,
       unreadCount,
       createdAt: new Date(conversation.createdAt).toISOString(),
       updatedAt: new Date(conversation.updatedAt).toISOString(),
@@ -480,6 +510,47 @@ export class ChatService {
     await this.notifyConversationChanged(conversationId);
 
     return { message, duplicate: false };
+  }
+
+  // ── CALL LOG ("Missed voice call", "Video call · 2:31" …)
+  // Written by CallService when a call ends. Like a message, it brings a
+  // deleted chat back and updates both inboxes. A missed call stays unread
+  // for the callee, so they see it (and the badge) even if they were offline.
+  async recordCall(input: {
+    conversationId: string;
+    caller: ChatActor;
+    calleeId: string;
+    call: CallLog;
+  }): Promise<ChatMessage> {
+    const { conversationId, caller, calleeId, call } = input;
+    const preview = callPreview(call);
+
+    const saved = await MessageRepository.createCallLog({
+      conversationId,
+      senderId: caller.id,
+      senderRole: caller.role,
+      message: preview,
+      call,
+      readBy:
+        call.outcome === "missed" ? [caller.id] : [caller.id, calleeId],
+    });
+
+    await ConversationRepository.unhideForAll(conversationId);
+    await ConversationRepository.updateLastMessage(
+      conversationId,
+      preview,
+      saved.createdAt,
+      caller.id,
+      call,
+    );
+
+    const message = toChatMessage(saved);
+    SocketEmitter.toConversation(conversationId, "message:new", {
+      conversationId,
+      message,
+    });
+    await this.notifyConversationChanged(conversationId);
+    return message;
   }
 
   // ── LIST CONVERSATIONS

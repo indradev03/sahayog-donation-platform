@@ -19,6 +19,8 @@ import { createSocketServer } from "../../socket";
 import { setSocketServer } from "../../socket/socket.emitter";
 import { chatService, messageRateLimiter } from "../../services/chat.service";
 import { migrateConversationsToPairs } from "../../services/chatMigration.service";
+import { buildIceServers, callService } from "../../services/call.service";
+import { resetCallLimiters } from "../../socket/call.gateway";
 
 const sign = (id: string, role: string, expiresIn: string | number = "7d") =>
   jwt.sign({ id, role }, SECRET_KEY, { expiresIn } as jwt.SignOptions);
@@ -1221,6 +1223,433 @@ describe("Donor ↔ NGO Chat Integration Tests", () => {
         .get(`/api/v1/chat/conversations/${conversationId}`)
         .set(auth(donorToken));
       expect(summary.body.data.unreadCount).toBe(0);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────
+  describe("Audio/video calls (signalling)", () => {
+    let ngo: { id: string; token: string };
+    let conversationId: string;
+
+    // A fresh NGO with an in-progress claim, so the pair can call
+    const setupPair = async () => {
+      ngo = await createFreshNgo();
+      const donation = await createApprovedDonation("Call Me Donation");
+      await claim(donation._id.toString(), ngo.token);
+      conversationId = (await conversationFor(donation._id.toString(), donorToken)).body.data._id;
+    };
+
+    const noEvent = (socket: ClientSocket, event: string, ms = 300) =>
+      new Promise<boolean>((resolve) => {
+        let fired = false;
+        const handler = () => (fired = true);
+        socket.on(event, handler);
+        setTimeout(() => {
+          socket.off(event, handler);
+          resolve(!fired);
+        }, ms);
+      });
+
+    beforeEach(async () => {
+      await setupPair();
+    });
+
+    afterEach(() => {
+      callService.reset();
+      callService.ringTimeoutMs = 30_000;
+      resetCallLimiters();
+    });
+
+    it("runs a full call: ring, answer in one tab, relay signalling, hang up", async () => {
+      const donor = await connect(donorToken);
+      const ngoTabA = await connect(ngo.token);
+      const ngoTabB = await connect(ngo.token);
+
+      const ringA = waitFor(ngoTabA, "call:incoming");
+      const ringB = waitFor(ngoTabB, "call:incoming");
+      const start = await emitAck(donor, "call:start", { conversationId, media: "video" });
+
+      expect(start.ok).toBe(true);
+      expect(start.data.calleeOnline).toBe(true);
+      expect(start.data.iceServers[0].urls).toEqual(expect.arrayContaining([expect.stringMatching(/^stun:/)]));
+      const { callId } = start.data;
+
+      const incoming = await ringA;
+      expect(incoming).toMatchObject({ callId, conversationId, media: "video" });
+      expect(incoming.from).toMatchObject({ _id: donorId, role: "donor", name: "Chat donor" });
+      expect((await ringB).callId).toBe(callId);
+
+      // Answer in tab A: the caller hears about it, tab B stops ringing
+      const accepted = waitFor(donor, "call:accepted");
+      const tabBStops = waitFor(ngoTabB, "call:ended");
+      const accept = await emitAck(ngoTabA, "call:accept", { callId });
+      expect(accept.ok).toBe(true);
+      expect(accept.data.iceServers.length).toBeGreaterThan(0);
+      expect((await accepted).callId).toBe(callId);
+      expect((await tabBStops).reason).toBe("answered_elsewhere");
+
+      // Offer / answer / candidates go only between the two connections
+      const offerAtA = waitFor(ngoTabA, "call:signal");
+      const tabBQuiet = noEvent(ngoTabB, "call:signal");
+      expect(
+        (await emitAck(donor, "call:signal", { callId, signal: { type: "offer", sdp: "v=0 offer" } })).ok,
+      ).toBe(true);
+      expect((await offerAtA).signal).toEqual({ type: "offer", sdp: "v=0 offer" });
+      expect(await tabBQuiet).toBe(true);
+
+      const answerAtDonor = waitFor(donor, "call:signal");
+      await emitAck(ngoTabA, "call:signal", { callId, signal: { type: "answer", sdp: "v=0 answer" } });
+      expect((await answerAtDonor).signal.type).toBe("answer");
+
+      const candidate = { candidate: "candidate:1 1 udp 2122260223 10.0.0.2 5000 typ host", sdpMid: "0", sdpMLineIndex: 0 };
+      const candidateAtA = waitFor(ngoTabA, "call:signal");
+      await emitAck(donor, "call:signal", { callId, signal: { type: "candidate", candidate } });
+      expect((await candidateAtA).signal.candidate).toEqual(candidate);
+
+      const stateAtDonor = waitFor(donor, "call:signal");
+      await emitAck(ngoTabA, "call:signal", { callId, signal: { type: "state", micOn: false, camOn: true } });
+      expect((await stateAtDonor).signal).toEqual({ type: "state", micOn: false, camOn: true });
+
+      // Fire-and-forget signals (no ack callback) are relayed too
+      const noAckAtA = waitFor(ngoTabA, "call:signal");
+      donor.emit("call:signal", { callId, signal: { type: "candidate", candidate } });
+      expect((await noAckAtA).signal.type).toBe("candidate");
+
+      // The tab that didn't answer can't inject signalling
+      expect(
+        await emitAck(ngoTabB, "call:signal", { callId, signal: { type: "offer", sdp: "x" } }),
+      ).toMatchObject({ ok: false, status: 403 });
+
+      // Hang up
+      const endedAtA = waitFor(ngoTabA, "call:ended");
+      expect((await emitAck(donor, "call:end", { callId })).ok).toBe(true);
+      expect((await endedAtA).reason).toBe("ended");
+      expect(callService.isInCall(donorId)).toBe(false);
+      expect(callService.isInCall(ngo.id)).toBe(false);
+      expect(
+        await emitAck(donor, "call:signal", { callId, signal: { type: "offer", sdp: "x" } }),
+      ).toMatchObject({ ok: false, status: 404 });
+    });
+
+    it("tells the caller when the call is declined, and stops every ringing tab", async () => {
+      const ngoSocket = await connect(ngo.token);
+      const ngoOther = await connect(ngo.token);
+      const donor = await connect(donorToken);
+
+      const ring = waitFor(ngoSocket, "call:incoming");
+      const { data } = await emitAck(donor, "call:start", {
+        conversationId,
+        media: "audio",
+      });
+      await ring;
+
+      const rejected = waitFor(donor, "call:rejected");
+      const otherStops = waitFor(ngoOther, "call:ended");
+      expect((await emitAck(ngoSocket, "call:reject", { callId: data.callId })).ok).toBe(true);
+      expect((await rejected).callId).toBe(data.callId);
+      expect((await otherStops).reason).toBe("rejected_elsewhere");
+      expect(callService.isInCall(donorId)).toBe(false);
+    });
+
+    it("marks an unanswered call as missed for both sides after the timeout", async () => {
+      callService.ringTimeoutMs = 300;
+      const donor = await connect(donorToken);
+      const ngoSocket = await connect(ngo.token);
+
+      const callerMissed = waitFor(donor, "call:missed");
+      const calleeMissed = waitFor(ngoSocket, "call:missed");
+      const { data } = await emitAck(donor, "call:start", { conversationId, media: "video" });
+
+      expect((await callerMissed).callId).toBe(data.callId);
+      expect((await calleeMissed).callId).toBe(data.callId);
+      expect(await emitAck(ngoSocket, "call:accept", { callId: data.callId })).toMatchObject({
+        ok: false,
+        status: 404,
+      });
+    });
+
+    it("rings a callee who comes online mid-ring, and lets the caller cancel", async () => {
+      const donor = await connect(donorToken);
+      const { data } = await emitAck(donor, "call:start", { conversationId, media: "audio" });
+      expect(data.calleeOnline).toBe(false);
+
+      // The callee's page finishes loading while it rings: it rings there
+      // too, and the caller switches to "ringing"
+      const nowRinging = waitFor(donor, "call:ringing");
+      const ngoSocket = await connect(ngo.token);
+      const lateRing = waitFor(ngoSocket, "call:incoming");
+      expect((await emitAck(ngoSocket, "call:sync", {})).ok).toBe(true);
+      const late = await lateRing;
+      expect(late).toMatchObject({ callId: data.callId, media: "audio" });
+      expect(late.from.name).toBe("Chat donor");
+      expect((await nowRinging).callId).toBe(data.callId);
+
+      // Caller hangs up → the callee is told it was cancelled
+      const cancelled = waitFor(ngoSocket, "call:ended");
+      await emitAck(donor, "call:end", { callId: data.callId });
+      expect((await cancelled).reason).toBe("cancelled");
+    });
+
+    it("refuses a second call while either side is busy", async () => {
+      const donor = await connect(donorToken);
+      const ngoSocket = await connect(ngo.token);
+      const first = await emitAck(donor, "call:start", { conversationId, media: "audio" });
+      expect(first.ok).toBe(true);
+
+      // Same caller again
+      expect(await emitAck(donor, "call:start", { conversationId, media: "audio" })).toMatchObject({
+        ok: false,
+        status: 409,
+      });
+      // The NGO calling back at the same time
+      expect(await emitAck(ngoSocket, "call:start", { conversationId, media: "video" })).toMatchObject({
+        ok: false,
+        status: 409,
+      });
+      // Another NGO calling the busy donor
+      const other = await createFreshNgo();
+      const donation = await createApprovedDonation("Second line");
+      await claim(donation._id.toString(), other.token);
+      const otherChat = (await conversationFor(donation._id.toString(), other.token)).body.data._id;
+      const otherSocket = await connect(other.token);
+      expect(
+        await emitAck(otherSocket, "call:start", { conversationId: otherChat, media: "audio" }),
+      ).toMatchObject({ ok: false, status: 409, error: "They are on another call" });
+    });
+
+    it("ends the call for the other side when a participant disconnects", async () => {
+      const donor = await connect(donorToken);
+      const ngoSocket = await connect(ngo.token);
+      const ring = waitFor(ngoSocket, "call:incoming");
+      const { data } = await emitAck(donor, "call:start", { conversationId, media: "video" });
+      await ring;
+      await emitAck(ngoSocket, "call:accept", { callId: data.callId });
+
+      const dropped = waitFor(donor, "call:ended");
+      ngoSocket.disconnect();
+      expect((await dropped).reason).toBe("disconnected");
+      expect(callService.isInCall(donorId)).toBe(false);
+    });
+
+    it("stops the ringing when the caller disconnects before an answer", async () => {
+      const donor = await connect(donorToken);
+      const ngoSocket = await connect(ngo.token);
+      const ring = waitFor(ngoSocket, "call:incoming");
+      await emitAck(donor, "call:start", { conversationId, media: "audio" });
+      await ring;
+
+      const stopped = waitFor(ngoSocket, "call:ended");
+      donor.disconnect();
+      expect((await stopped).reason).toBe("disconnected");
+    });
+
+    it("only allows participants, verified NGOs and open conversations", async () => {
+      const donor = await connect(donorToken);
+
+      // Not a participant
+      for (const token of [otherDonorToken, ngo2Token]) {
+        const outsider = await connect(token);
+        expect(await emitAck(outsider, "call:start", { conversationId, media: "audio" })).toMatchObject({
+          ok: false,
+          status: 404,
+        });
+      }
+
+      // Bad payloads
+      expect(await emitAck(donor, "call:start", { conversationId, media: "screen" })).toMatchObject({
+        ok: false,
+        status: 400,
+      });
+      expect(await emitAck(donor, "call:accept", { callId: "not-a-uuid" })).toMatchObject({
+        ok: false,
+        status: 400,
+      });
+
+      // Signalling before an answer, or answering your own call
+      const { data } = await emitAck(donor, "call:start", { conversationId, media: "audio" });
+      expect(
+        await emitAck(donor, "call:signal", { callId: data.callId, signal: { type: "offer", sdp: "x" } }),
+      ).toMatchObject({ ok: false, status: 409 });
+      expect(await emitAck(donor, "call:accept", { callId: data.callId })).toMatchObject({
+        ok: false,
+        status: 403,
+      });
+      await emitAck(donor, "call:end", { callId: data.callId });
+
+      // NGO loses verification
+      await NGO.updateOne({ _id: ngo.id }, { isVerified: false });
+      expect(await emitAck(donor, "call:start", { conversationId, media: "audio" })).toMatchObject({
+        ok: false,
+        status: 403,
+      });
+      await NGO.updateOne({ _id: ngo.id }, { isVerified: true });
+
+      // Closed conversation (donation released)
+      await Conversation.updateOne({ _id: conversationId }, { status: "closed" });
+      await Donation.updateMany({ claimedByNgoId: ngo.id }, { status: "Available", $unset: { claimedByNgoId: "" } });
+      expect(await emitAck(donor, "call:start", { conversationId, media: "audio" })).toMatchObject({
+        ok: false,
+        status: 403,
+      });
+    });
+
+    // ── Call history in the chat
+    const historyOf = async (token: string) =>
+      (
+        await request(app)
+          .get(`/api/v1/chat/conversations/${conversationId}/messages`)
+          .set(auth(token))
+      ).body.data.messages;
+    const summaryOf = async (token: string) =>
+      (await request(app).get(`/api/v1/chat/conversations/${conversationId}`).set(auth(token))).body.data;
+    const unreadOf = async (token: string) =>
+      (await request(app).get("/api/v1/chat/unread-count").set(auth(token))).body.data.count;
+    // The call log is written right after the call ends
+    const waitForLog = async (token: string, count = 1) => {
+      for (let i = 0; i < 40; i++) {
+        const calls = (await historyOf(token)).filter((m: any) => m.type === "call");
+        if (calls.length >= count) return calls;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      throw new Error("call log was not written");
+    };
+
+    it("logs a missed call that stays unread for an offline callee", async () => {
+      callService.ringTimeoutMs = 200;
+      const donor = await connect(donorToken);
+      const ngoBefore = await unreadOf(ngo.token);
+
+      // The NGO is offline the whole time
+      const missed = waitFor(donor, "call:missed");
+      await emitAck(donor, "call:start", { conversationId, media: "video" });
+      await missed;
+
+      const [log] = await waitForLog(ngo.token);
+      expect(log).toMatchObject({
+        type: "call",
+        senderId: donorId,
+        senderRole: "donor",
+        message: "Missed video call",
+        call: { media: "video", outcome: "missed", durationSec: 0 },
+      });
+
+      // When they come back: unread badge, unread in the chat list, preview
+      expect(await unreadOf(ngo.token)).toBe(ngoBefore + 1);
+      const ngoSummary = await summaryOf(ngo.token);
+      expect(ngoSummary.unreadCount).toBe(1);
+      expect(ngoSummary.lastMessageCall).toEqual({ media: "video", outcome: "missed", durationSec: 0 });
+      expect(ngoSummary.lastMessageFromMe).toBe(false);
+      // The caller sees the same entry as their own, already read
+      const donorSummary = await summaryOf(donorToken);
+      expect(donorSummary.lastMessageFromMe).toBe(true);
+      expect(donorSummary.unreadCount).toBe(0);
+
+      // Opening the chat clears it like any message
+      await request(app).put(`/api/v1/chat/conversations/${conversationId}/read`).set(auth(ngo.token));
+      expect(await unreadOf(ngo.token)).toBe(ngoBefore);
+    });
+
+    it("logs a cancelled call as missed, and pushes it to an open chat live", async () => {
+      const donor = await connect(donorToken);
+      const ngoSocket = await connect(ngo.token);
+      await emitAck(ngoSocket, "conversation:join", { conversationId });
+
+      const ring = waitFor(ngoSocket, "call:incoming");
+      const { data } = await emitAck(donor, "call:start", { conversationId, media: "audio" });
+      await ring;
+
+      const live = waitFor(ngoSocket, "message:new", (e: any) => e.message.type === "call");
+      const inbox = waitFor(ngoSocket, "conversation:updated", (c: any) => c.lastMessageCall?.outcome === "missed");
+      await emitAck(donor, "call:end", { callId: data.callId });
+
+      expect((await live).message.call).toEqual({ media: "audio", outcome: "missed", durationSec: 0 });
+      expect((await inbox).unreadCount).toBe(1);
+    });
+
+    it("logs a completed call with its duration, read by both", async () => {
+      const donor = await connect(donorToken);
+      const ngoSocket = await connect(ngo.token);
+      const ring = waitFor(ngoSocket, "call:incoming");
+      const { data } = await emitAck(donor, "call:start", { conversationId, media: "video" });
+      await ring;
+      await emitAck(ngoSocket, "call:accept", { callId: data.callId });
+      await new Promise((r) => setTimeout(r, 1100));
+      await emitAck(ngoSocket, "call:end", { callId: data.callId });
+
+      const [log] = await waitForLog(donorToken);
+      expect(log.call.outcome).toBe("completed");
+      expect(log.call.durationSec).toBeGreaterThanOrEqual(1);
+      // Logged as the caller's entry even though the callee hung up
+      expect(log.senderId).toBe(donorId);
+      expect(log.readBy.sort()).toEqual([donorId, ngo.id].sort());
+      expect((await summaryOf(ngo.token)).unreadCount).toBe(0);
+    });
+
+    it("logs a declined call, read by both", async () => {
+      const donor = await connect(donorToken);
+      const ngoSocket = await connect(ngo.token);
+      const ring = waitFor(ngoSocket, "call:incoming");
+      const { data } = await emitAck(donor, "call:start", {
+        conversationId,
+        media: "audio",
+      });
+      await ring;
+      await emitAck(ngoSocket, "call:reject", { callId: data.callId });
+
+      const [log] = await waitForLog(ngo.token);
+      expect(log).toMatchObject({ message: "Declined voice call", call: { outcome: "declined" } });
+      expect((await summaryOf(ngo.token)).unreadCount).toBe(0);
+    });
+
+    it("brings a deleted chat back for the callee with only the call in it", async () => {
+      callService.ringTimeoutMs = 200;
+      await request(app).put(`/api/v1/chat/conversations/${conversationId}/read`).set(auth(ngo.token));
+      // The NGO deletes the chat (history cleared for them only)
+      await request(app).delete(`/api/v1/chat/conversations/${conversationId}`).set(auth(ngo.token));
+
+      const donor = await connect(donorToken);
+      const missed = waitFor(donor, "call:missed");
+      await emitAck(donor, "call:start", { conversationId, media: "audio" });
+      await missed;
+      await waitForLog(ngo.token);
+
+      const list = (await request(app).get("/api/v1/chat/conversations").set(auth(ngo.token))).body.data;
+      expect(list.map((c: any) => c._id)).toContain(conversationId);
+      const history = await historyOf(ngo.token);
+      expect(history).toHaveLength(1);
+      expect(history[0].call.outcome).toBe("missed");
+    });
+
+    it("hands out short-lived TURN credentials when a shared secret is configured", () => {
+      const servers = buildIceServers(donorId, {
+        stunUrls: ["stun:stun.example.com:3478"],
+        turnUrls: ["turn:turn.example.com:3478"],
+        turnSecret: "s3cret",
+        turnTtlSeconds: 600,
+        turnUsername: "",
+        turnCredential: "",
+      });
+
+      expect(servers).toHaveLength(2);
+      const turn = servers[1];
+      const [expiry, user] = String(turn.username).split(":");
+      expect(user).toBe(donorId);
+      expect(Number(expiry)).toBeGreaterThan(Date.now() / 1000);
+      expect(turn.credential).toBe(
+        require("crypto").createHmac("sha1", "s3cret").update(turn.username).digest("base64"),
+      );
+
+      // Without TURN configured only STUN is offered
+      expect(
+        buildIceServers(donorId, {
+          stunUrls: ["stun:stun.example.com:3478"],
+          turnUrls: [],
+          turnSecret: "",
+          turnTtlSeconds: 600,
+          turnUsername: "",
+          turnCredential: "",
+        }),
+      ).toEqual([{ urls: ["stun:stun.example.com:3478"] }]);
     });
   });
 });

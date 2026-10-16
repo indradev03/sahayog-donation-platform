@@ -5,6 +5,7 @@ import NgoSidebar from "@/app/components/layout/NgoSidebar";
 import NgoNavbar from "@/app/components/layout/NgoNavbar";
 import "../../globals.css";
 import { ChatProvider } from "@/app/lib/context/ChatContext";
+import { CallProvider } from "@/app/lib/context/CallContext";
 
 export default function NgoLayout({
   children,
@@ -28,6 +29,8 @@ export default function NgoLayout({
   return (
     // Chat socket + unread badge for this dashboard session
     <ChatProvider>
+      {/* Audio/video calls ring on any dashboard page */}
+      <CallProvider>
       <div className="min-h-screen flex bg-[#fcfcfc]">
         {/* Navbar */}
         <NgoNavbar />
@@ -46,6 +49,7 @@ export default function NgoLayout({
           {children}
         </main>
       </div>
+      </CallProvider>
     </ChatProvider>
   );
 }

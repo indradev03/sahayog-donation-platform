@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import "../../globals.css";
 import { ChatProvider } from "@/app/lib/context/ChatContext";
+import { CallProvider } from "@/app/lib/context/CallContext";
 import DonorSidebar from "@/app/components/layout/DonorSidebar";
 import DonorNavbar from "@/app/components/layout/DonorNavbar";
 
@@ -28,6 +29,8 @@ export default function DonorLayout({
   return (
     // Chat socket + unread badge for this dashboard session
     <ChatProvider>
+      {/* Audio/video calls ring on any dashboard page */}
+      <CallProvider>
       <div className="min-h-screen flex bg-[#fcfcfc]">
         {/* Navbar */}
         <DonorNavbar />
@@ -46,6 +49,7 @@ export default function DonorLayout({
           {children}
         </main>
       </div>
+      </CallProvider>
     </ChatProvider>
   );
 }
