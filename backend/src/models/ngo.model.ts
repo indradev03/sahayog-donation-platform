@@ -16,6 +16,8 @@ export interface INGO extends Document {
   role: "ngo";
   resetCode?: string;
   resetCodeExpires?: Date;
+  // Google account linked on the first "Continue with Google" sign-in
+  googleId?: string;
 }
 
 const NGOSchema = new Schema<INGO>(
@@ -36,6 +38,8 @@ const NGOSchema = new Schema<INGO>(
 
     resetCode: { type: String },
     resetCodeExpires: { type: Date },
+
+    googleId: { type: String, unique: true, sparse: true },
   },
   { timestamps: true },
 );

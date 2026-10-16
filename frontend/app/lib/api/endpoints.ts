@@ -104,5 +104,7 @@ export const API = {
     NGO_FORGOT_PASSWORD: "/auth/ngo/forgot-password",
     NGO_VERIFY_RESET_CODE: "/auth/ngo/verify-reset-code",
     NGO_RESET_PASSWORD: "/auth/ngo/reset-password",
+    GOOGLE: "/auth/google",
+    GOOGLE_SIGNUP: "/auth/google/signup",
   },
 };

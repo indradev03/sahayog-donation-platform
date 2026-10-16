@@ -24,6 +24,8 @@ type Language = "en" | "ne";
 type TranslationKey =
   // Chat (keys come straight from the chat translation file)
   | keyof typeof chatTranslations.en
+  // Login (keys come straight from the login translation file)
+  | keyof typeof loginTranslations.en
   // Common (Navbar + Footer)
   | "nav.home"
   | "nav.about"

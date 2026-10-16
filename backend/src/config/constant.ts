@@ -23,6 +23,16 @@ export const ALLOWED_ORIGINS: string[] = Array.from(
   ),
 );
 
+// ── Google sign-in
+// OAuth client ID(s) from Google Cloud Console (comma separated if the web
+// app uses more than one). Must match NEXT_PUBLIC_GOOGLE_CLIENT_ID on the
+// frontend. Not a secret; no client secret is needed for ID-token sign-in.
+export const googleClientIds = (): string[] =>
+  (process.env.GOOGLE_CLIENT_ID || "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+
 // ── Chat
 // Longest message body accepted, in characters (after trimming)
 export const CHAT_MESSAGE_MAX_LENGTH: number =

@@ -37,6 +37,38 @@ export type AuthResponse<T> = {
   data: T;
 };
 
+// ── Continue with Google (signs in, or starts a donor sign-up)
+// Google sign-in is for donor accounts only
+export type GoogleSignedIn = {
+  status: "signed_in";
+  token: string;
+  role: "donor";
+  user: { _id: string; email: string };
+  isNew?: boolean;
+};
+
+export type GoogleNeedsProfile = {
+  status: "needs_profile";
+  signupToken: string; // short-lived; only for finishing the sign-up
+  profile: { email: string; name: string; picture: string };
+};
+
+export const googleLoginApi = async (
+  credential: string,
+): Promise<AuthResponse<GoogleSignedIn | GoogleNeedsProfile>> => {
+  const res = await axiosInstance.post(API.AUTH.GOOGLE, { credential });
+  return res.data;
+};
+
+export const googleSignupApi = async (payload: {
+  signupToken: string;
+  fullName: string;
+  phoneNumber: string;
+}): Promise<AuthResponse<GoogleSignedIn>> => {
+  const res = await axiosInstance.post(API.AUTH.GOOGLE_SIGNUP, payload);
+  return res.data;
+};
+
 // ── Donor API
 
 export const donorRegisterApi = async (payload: RegisterDonorPayload) => {
