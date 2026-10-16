@@ -13,6 +13,7 @@ import { loginNGOAction } from "@/app/lib/actions/ngo.actions";
 import donorImage from "@/app/assets/ngo-role-selection.png";
 import { useAuth } from "@/app/lib/context/AuthContext";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import GoogleSignInButton from "@/app/components/auth/GoogleSignInButton";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -24,6 +25,13 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // After "Continue with Google" (donor accounts only)
+  const onGoogleSignedIn = (isNew: boolean) => {
+    checkAuth();
+    toast.success(t(isNew ? "login.successNewDonor" : "login.successDonor"));
+    router.push("/donor");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -240,6 +248,14 @@ export default function LoginForm() {
               </Button>
             </div>
           </form>
+
+          {/* Continue with Google (renders only when configured) */}
+          <GoogleSignInButton
+            onSignedIn={onGoogleSignedIn}
+            disabled={loading}
+            divider={t("login.orContinueWith")}
+            hint={t("login.googleHint")}
+          />
 
           {/* Centered Footer Navigation Link */}
           <p className="text-sm mt-6 text-slate-500 font-medium text-center">

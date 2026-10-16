@@ -13,6 +13,8 @@ export interface IDonor extends Document {
   rewardPoints: number;
   resetCode?: string;
   resetCodeExpires?: Date;
+  // Google account linked on the first "Continue with Google" sign-in
+  googleId?: string;
 }
 
 const DonorSchema = new Schema<IDonor>(
@@ -33,6 +35,8 @@ const DonorSchema = new Schema<IDonor>(
 
     resetCode: { type: String },
     resetCodeExpires: { type: Date },
+
+    googleId: { type: String, unique: true, sparse: true },
   },
   { timestamps: true },
 );

@@ -65,6 +65,9 @@ EMAIL_FROM="Sahayog Support" <sahayog@gmail.com>
 # Gemini Configuration
 GEMINI_API_KEY=your_gemini_api_key
 
+# Google sign-in (optional — see "Google Sign-in" below)
+# GOOGLE_CLIENT_ID=1234567890-xxxxxxxx.apps.googleusercontent.com
+
 # Audio/video calls (all optional — see "Audio & Video Calls" below)
 # STUN_URLS=stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302
 # TURN_URLS=turn:turn.example.com:3478,turns:turn.example.com:5349
@@ -80,6 +83,13 @@ GEMINI_API_KEY=your_gemini_api_key
 ```bash
 cd frontend
 npm install
+```
+
+Create `frontend/.env` (see `frontend/.env.example`):
+```env
+NEXT_PUBLIC_API_URL=http://localhost:5000
+# Optional: shows "Continue with Google" on the login page
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=1234567890-xxxxxxxx.apps.googleusercontent.com
 ```
 
 ## 🏃 Running the Application
@@ -147,7 +157,7 @@ sahayog/
 
 ## 🔐 Features
 
-- **User Authentication** - Secure JWT-based authentication
+- **User Authentication** - Secure JWT-based authentication, plus Google sign-in / sign-up for donors
 - **File Uploads** - Support for documents, donations, and profile pictures
 - **Email Services** - Email notifications via Nodemailer
 - **AI Integration** - Google Gemini AI for intelligent features
@@ -171,6 +181,43 @@ For email functionality, configure Gmail with App Password:
 1. Enable 2-factor authentication on your Google account
 2. Generate an App Password from Google Account settings
 3. Use the App Password in the `EMAIL_PASS` environment variable
+
+## 🔑 Google Sign-in
+
+The login page has **Continue with Google** — **for donor accounts only**:
+
+- **Existing donor** with the same verified email → signed straight in. The
+  first Google sign-in links that Google account; after that, a different
+  Google account with the same email is refused.
+- **New email** → a one-time *Complete your account* step (name and email from
+  Google, plus a phone number) creates a **donor** account linked to Google.
+  Every later time, Continue with Google signs straight in.
+- **NGO and admin accounts can't use Google** — they sign in with email and
+  password (admins are the most privileged accounts; NGOs have their own
+  registration and verification). NGOs register with the normal form.
+- Google-created accounts get a random password; the donor can set one with
+  *Forgot password* if they also want email/password login.
+
+**How it works:** Google's own button (Google Identity Services) returns a
+signed ID token → `POST /api/v1/auth/google` verifies it with
+`google-auth-library` against Google's public keys → the backend issues the
+normal Sahayog JWT, or (new email) a 15-minute sign-up token that
+`POST /api/v1/auth/google/signup` exchanges, with the phone number, for a new
+donor account. No client secret or paid service is involved.
+
+**Setup (free, ~5 minutes)**
+1. Go to [Google Cloud Console → APIs & Services](https://console.cloud.google.com/apis/credentials)
+   and create a project (or pick one).
+2. **OAuth consent screen:** choose *External*, fill in the app name and support
+   email. Basic scopes (email, profile) need no Google review.
+3. **Credentials → Create credentials → OAuth client ID → Web application.**
+   Under **Authorized JavaScript origins** add every frontend origin, e.g.
+   `http://localhost:3000` and `https://sarojkumarayer.com.np`.
+   No redirect URIs are needed (the button uses a popup).
+4. Put the client ID in **both** `backend/.env` as `GOOGLE_CLIENT_ID` and
+   `frontend/.env` as `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, then restart both servers.
+
+Without a client ID the button is simply hidden and password login works as before.
 
 ## 📞 Audio & Video Calls
 

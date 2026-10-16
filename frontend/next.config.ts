@@ -21,6 +21,12 @@ const nextConfig: NextConfig = {
         hostname: "res.cloudinary.com",
         pathname: "/**",
       },
+      // Profile photos of donors who signed up with Google
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+        pathname: "/**",
+      },
       {
         protocol: "https",
         hostname: "unpkg.com",
