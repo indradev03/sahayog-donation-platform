@@ -5,14 +5,17 @@ import {
   BadgeCheck,
   MessageCircle,
   MoreVertical,
+  Phone,
+  PhoneMissed,
   RefreshCw,
   Trash2,
+  Video,
 } from "lucide-react";
 import type { Conversation } from "@/app/lib/api/chat.api";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { Skeleton, SkeletonCircle } from "@/app/components/ui/Skeleton";
 import ChatAvatar from "./ChatAvatar";
-import { formatListTime } from "./chatUtils";
+import { describeCall, formatListTime } from "./chatUtils";
 
 interface ConversationListProps {
   conversations: Conversation[];
@@ -117,9 +120,22 @@ export default function ConversationList({
         // Open upward near the bottom so the scroll area doesn't clip it
         const openUp = conversations.length > 3 && index >= conversations.length - 2;
         const unread = c.unreadCount > 0 && !active;
-        const preview = c.lastMessage
-          ? `${c.lastMessageFromMe ? `${t("chat.you")} ` : ""}${c.lastMessage}`
-          : t("chat.newConversation");
+        // A call log reads from this user's side ("Missed voice call")
+        const callInfo = c.lastMessageCall
+          ? describeCall(c.lastMessageCall, c.lastMessageFromMe, t)
+          : null;
+        const preview = callInfo
+          ? [callInfo.title, callInfo.detail].filter(Boolean).join(" · ")
+          : c.lastMessage
+            ? `${c.lastMessageFromMe ? `${t("chat.you")} ` : ""}${c.lastMessage}`
+            : t("chat.newConversation");
+        const PreviewIcon = callInfo
+          ? callInfo.missed
+            ? PhoneMissed
+            : c.lastMessageCall?.media === "video"
+              ? Video
+              : Phone
+          : null;
 
         return (
           <li
@@ -167,11 +183,16 @@ export default function ConversationList({
 
                 <div className="flex items-center justify-between gap-2 mt-0.5">
                   <p
-                    className={`text-xs truncate ${
-                      unread ? "text-gray-800 font-medium" : "text-gray-500"
+                    className={`text-xs truncate flex items-center gap-1 min-w-0 ${
+                      callInfo?.missed
+                        ? "text-red-600 font-medium"
+                        : unread
+                          ? "text-gray-800 font-medium"
+                          : "text-gray-500"
                     } ${c.lastMessage ? "" : "italic"}`}
                   >
-                    {preview}
+                    {PreviewIcon && <PreviewIcon size={12} className="shrink-0" aria-hidden="true" />}
+                    <span className="truncate">{preview}</span>
                   </p>
                   {unread && (
                     <span className="shrink-0 min-w-5 h-5 px-1.5 rounded-full bg-emerald-600 text-white text-[10px] font-semibold flex items-center justify-center">

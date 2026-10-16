@@ -18,13 +18,19 @@ import {
   Loader2,
   Lock,
   MessageCircle,
+  Phone,
+  PhoneIncoming,
+  PhoneMissed,
+  PhoneOutgoing,
   RotateCw,
   SendHorizontal,
+  Video,
   WifiOff,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { useChat } from "@/app/lib/context/ChatContext";
+import { isTerminal, useCall } from "@/app/lib/context/CallContext";
 import { Skeleton } from "@/app/components/ui/Skeleton";
 import {
   CHAT_MESSAGE_MAX_LENGTH,
@@ -44,6 +50,7 @@ import {
   apiErrorMessage,
   apiErrorStatus,
   DisplayMessage,
+  describeCall,
   formatDayLabel,
   formatTime,
   isSameDay,
@@ -367,6 +374,18 @@ export default function ChatWindow({
   }, [draft]);
 
   const { participant } = conversation;
+
+  // Why calling is unavailable right now (shown as the button tooltip)
+  const { call, startCall } = useCall();
+  const callBlocked = !participant._id
+    ? t("call.blocked.deleted")
+    : !conversation.canSend
+      ? t("call.blocked.closed")
+      : !connected
+        ? t("call.error.offline")
+        : call && !isTerminal(call.status)
+          ? t("call.blocked.inCall")
+          : null;
   const remaining = CHAT_MESSAGE_MAX_LENGTH - draft.length;
 
   return (
@@ -413,6 +432,23 @@ export default function ChatWindow({
             )}
           </div>
         </button>
+
+        {/* Audio / video call */}
+        <div className="flex items-center gap-1 shrink-0">
+          {(["audio", "video"] as const).map((media) => (
+            <button
+              key={media}
+              type="button"
+              onClick={() => startCall(conversation, media)}
+              disabled={!!callBlocked}
+              aria-label={t(media === "video" ? "call.startVideo" : "call.startAudio")}
+              title={callBlocked || t(media === "video" ? "call.startVideo" : "call.startAudio")}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-emerald-700 hover:bg-emerald-50 disabled:text-gray-300 disabled:hover:bg-transparent disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 transition-colors"
+            >
+              {media === "video" ? <Video size={19} /> : <Phone size={18} />}
+            </button>
+          ))}
+        </div>
       </header>
 
       {/* ── Messages */}
@@ -467,8 +503,20 @@ export default function ChatWindow({
               const mine = m.senderRole === myRole;
               const prev = messages[i - 1];
               const newDay = !prev || !isSameDay(prev.createdAt, m.createdAt);
-              const grouped = !newDay && prev && prev.senderRole === m.senderRole;
+              const isCall = m.type === "call" && !!m.call;
+              const grouped =
+                !newDay && prev && prev.senderRole === m.senderRole && !isCall && prev.type !== "call";
               const seen = mine && !m.pending && !!otherId && m.readBy.includes(otherId);
+              const callInfo = isCall ? describeCall(m.call!, mine, t) : null;
+              const CallIcon = !callInfo
+                ? null
+                : callInfo.missed
+                  ? PhoneMissed
+                  : m.call!.media === "video"
+                    ? Video
+                    : mine
+                      ? PhoneOutgoing
+                      : PhoneIncoming;
 
               return (
                 <div key={m.clientMessageId || m._id}>
@@ -479,6 +527,39 @@ export default function ChatWindow({
                       </span>
                     </div>
                   )}
+                  {callInfo && CallIcon ? (
+                    // Call history entry
+                    <div className={`flex ${mine ? "justify-end" : "justify-start"} pt-1.5`}>
+                      <div className="flex items-center gap-3 max-w-[85%] sm:max-w-[70%] rounded-2xl bg-white border border-slate-200 shadow-sm pl-3 pr-2 py-2">
+                        <span
+                          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                            callInfo.missed ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-700"
+                          }`}
+                          aria-hidden="true"
+                        >
+                          <CallIcon size={17} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className={`text-sm font-medium ${callInfo.missed ? "text-red-600" : "text-gray-800"}`}>
+                            {callInfo.title}
+                          </p>
+                          <p className="text-[11px] text-gray-500">
+                            {[callInfo.detail, formatTime(m.createdAt)].filter(Boolean).join(" · ")}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => startCall(conversation, m.call!.media)}
+                          disabled={!!callBlocked}
+                          aria-label={t("call.log.callBack")}
+                          title={callBlocked || t("call.log.callBack")}
+                          className="ml-1 w-8 h-8 rounded-full flex items-center justify-center text-emerald-700 hover:bg-emerald-50 disabled:text-gray-300 disabled:hover:bg-transparent disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 shrink-0"
+                        >
+                          {m.call!.media === "video" ? <Video size={16} /> : <Phone size={15} />}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
                   <div className={`flex ${mine ? "justify-end" : "justify-start"} ${grouped ? "" : "pt-1.5"}`}>
                     <div className={`max-w-[80%] sm:max-w-[70%] flex flex-col ${mine ? "items-end" : "items-start"}`}>
                       <div
@@ -522,6 +603,7 @@ export default function ChatWindow({
                       </div>
                     </div>
                   </div>
+                  )}
                 </div>
               );
             })}

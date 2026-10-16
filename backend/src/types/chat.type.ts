@@ -1,5 +1,7 @@
 import type { ConversationStatus } from "../models/conversation.model";
-import type { MessageSenderRole } from "../models/message.model";
+import type { CallLog, MessageSenderRole, MessageType } from "../models/message.model";
+
+export type { CallLog };
 
 // Shapes sent to clients over REST and Socket.IO.
 // Mirrored on the frontend in app/lib/api/chat.api.ts.
@@ -59,6 +61,7 @@ export interface ConversationSummary {
   lastMessage: string | null;
   lastMessageAt: string | null;
   lastMessageFromMe: boolean;
+  lastMessageCall: CallLog | null; // the latest message is a call log
   unreadCount: number;
   createdAt: string;
   updatedAt: string;
@@ -69,7 +72,9 @@ export interface ChatMessage {
   conversationId: string;
   senderId: string;
   senderRole: ChatRole;
+  type: MessageType;
   message: string;
+  call?: CallLog; // set when type is "call"
   clientMessageId?: string;
   readBy: string[];
   createdAt: string;

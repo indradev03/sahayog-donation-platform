@@ -49,6 +49,13 @@ export type ConversationProfile = {
   counts: { claimed: number; pickedUp: number; completed: number };
 };
 
+// A call shown in the chat history; the sender is whoever placed it
+export type CallLog = {
+  media: "audio" | "video";
+  outcome: "completed" | "missed" | "declined";
+  durationSec: number;
+};
+
 export type Conversation = {
   _id: string;
   status: ConversationStatus;
@@ -57,6 +64,7 @@ export type Conversation = {
   lastMessage: string | null;
   lastMessageAt: string | null;
   lastMessageFromMe: boolean;
+  lastMessageCall: CallLog | null; // the latest message is a call log
   unreadCount: number;
   createdAt: string;
   updatedAt: string;
@@ -67,7 +75,9 @@ export type ChatMessage = {
   conversationId: string;
   senderId: string;
   senderRole: ChatRole;
+  type?: "text" | "call";
   message: string;
+  call?: CallLog; // set when type is "call"
   clientMessageId?: string;
   readBy: string[];
   createdAt: string;

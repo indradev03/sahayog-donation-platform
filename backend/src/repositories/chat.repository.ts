@@ -3,7 +3,11 @@ import Conversation, {
   IConversation,
   ConversationClosedReason,
 } from "../models/conversation.model";
-import Message, { IMessage, MessageSenderRole } from "../models/message.model";
+import Message, {
+  CallLog,
+  IMessage,
+  MessageSenderRole,
+} from "../models/message.model";
 
 const toObjectId = (id: string | mongoose.Types.ObjectId) =>
   typeof id === "string" ? new mongoose.Types.ObjectId(id) : id;
@@ -211,6 +215,7 @@ export const ConversationRepository = {
     preview: string,
     at: Date,
     senderId: string,
+    call: CallLog | null = null,
   ) {
     return await Conversation.updateOne(
       {
@@ -226,6 +231,7 @@ export const ConversationRepository = {
           lastMessage: preview,
           lastMessageAt: at,
           lastMessageSenderId: toObjectId(senderId),
+          lastMessageCall: call,
           lastActivityAt: at,
         },
       },
@@ -243,7 +249,24 @@ export const MessageRepository = {
   }): Promise<IMessage> {
     return await Message.create({
       ...data,
+      type: "text",
       readBy: [toObjectId(data.senderId)],
+    });
+  },
+
+  // A call log entry; readBy decides who still has it as unread
+  async createCallLog(data: {
+    conversationId: string;
+    senderId: string;
+    senderRole: MessageSenderRole;
+    message: string;
+    call: CallLog;
+    readBy: string[];
+  }): Promise<IMessage> {
+    return await Message.create({
+      ...data,
+      type: "call",
+      readBy: data.readBy.map(toObjectId),
     });
   },
 

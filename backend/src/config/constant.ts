@@ -40,3 +40,37 @@ export const CHAT_RATE_LIMIT_MAX: number =
 
 export const CHAT_RATE_LIMIT_WINDOW_MS: number =
   Number(process.env.CHAT_RATE_LIMIT_WINDOW_MS) || 10_000;
+
+// ── Calls (WebRTC audio/video, signalled over Socket.IO)
+const csv = (value: string | undefined) =>
+  (value || "")
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+
+// How long an unanswered call rings before it counts as missed
+export const CALL_RING_TIMEOUT_MS: number =
+  Number(process.env.CALL_RING_TIMEOUT_MS) || 30_000;
+
+// Ring-spam protection: calls a user may start per minute
+export const CALL_START_RATE_LIMIT_MAX: number =
+  Number(process.env.CALL_START_RATE_LIMIT_MAX) || 5;
+
+// Public STUN server(s) for discovering each peer's public address
+export const STUN_URLS: string[] = csv(
+  process.env.STUN_URLS || "stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302",
+);
+
+// Optional TURN relay for peers that can't connect directly (strict NATs,
+// mobile networks). e.g. "turn:turn.example.com:3478,turns:turn.example.com:5349"
+export const TURN_URLS: string[] = csv(process.env.TURN_URLS);
+
+// Preferred: coturn's shared secret (use-auth-secret). Each call gets
+// short-lived credentials, so no long-term password reaches the browser.
+export const TURN_SECRET: string = process.env.TURN_SECRET || "";
+export const TURN_CREDENTIAL_TTL_SECONDS: number =
+  Number(process.env.TURN_CREDENTIAL_TTL_SECONDS) || 3600;
+
+// Fallback: a fixed TURN username/password (e.g. from a hosted TURN provider)
+export const TURN_USERNAME: string = process.env.TURN_USERNAME || "";
+export const TURN_CREDENTIAL: string = process.env.TURN_CREDENTIAL || "";
