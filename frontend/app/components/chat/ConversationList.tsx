@@ -165,15 +165,6 @@ export default function ConversationList({
                   </span>
                 </div>
 
-                <p className="text-xs text-emerald-700/80 font-medium truncate mt-0.5">
-                  {c.donation.title}
-                  {c.status !== "active" && (
-                    <span className="ml-1.5 text-gray-400 font-normal">
-                      · {t(c.status === "completed" ? "chat.status.completed" : "chat.status.closed")}
-                    </span>
-                  )}
-                </p>
-
                 <div className="flex items-center justify-between gap-2 mt-0.5">
                   <p
                     className={`text-xs truncate ${

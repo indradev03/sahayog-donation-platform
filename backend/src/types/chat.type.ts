@@ -19,21 +19,42 @@ export interface ChatParticipant {
   isVerified?: boolean; // NGOs only
 }
 
-export interface ConversationDonation {
-  _id: string | null; // null when the donation has been deleted
+// The other participant, as shown in the chat's profile panel. Contact
+// details are only included while the two share at least one donation.
+export interface ParticipantProfile extends ChatParticipant {
+  email?: string;
+  phoneNumber?: string; // donors only
+  address?: string;
+  contactPerson?: string; // NGOs only
+  impactDescription?: string; // NGOs only
+  yearEstablished?: string; // NGOs only
+  memberSince?: string;
+}
+
+// A donation shared by exactly this donor and this NGO
+export interface SharedDonation {
+  _id: string;
   title: string;
   photo?: string;
-  status?: "Available" | "Claimed" | "PickedUp" | "Completed";
-  category?: string;
-  quantity?: number;
-  unit?: string;
+  category: string;
+  quantity: number;
+  unit: string;
+  status: "Claimed" | "PickedUp" | "Completed";
+  pickupAddress: string;
+  claimedAt: string | null;
+  updatedAt: string;
+}
+
+export interface ConversationProfile {
+  participant: ParticipantProfile;
+  donations: SharedDonation[]; // newest claim first
+  counts: { claimed: number; pickedUp: number; completed: number };
 }
 
 export interface ConversationSummary {
   _id: string;
   status: ConversationStatus;
   canSend: boolean;
-  donation: ConversationDonation;
   participant: ChatParticipant;
   lastMessage: string | null;
   lastMessageAt: string | null;
@@ -70,6 +91,8 @@ export interface MessageReadEvent {
   conversationId: string;
   readerId: string;
   readAt: string;
+  // The reader deleted the chat at this time; earlier messages stay unread
+  since: string | null;
 }
 
 export interface ConversationHiddenEvent {

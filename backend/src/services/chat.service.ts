@@ -1,13 +1,18 @@
 import mongoose from "mongoose";
 import Donation, { IDonation } from "../models/donation.model";
+import Donor from "../models/donor.model";
+import NGO from "../models/ngo.model";
 import {
   IConversation,
+  ConversationClosedReason,
   ConversationStatus,
 } from "../models/conversation.model";
 import { IMessage } from "../models/message.model";
 import {
+  clearedAtField,
   ConversationRepository,
   MessageRepository,
+  MessageScope,
   ParticipantField,
 } from "../repositories/chat.repository";
 import { HttpException } from "../exceptions/http-exception";
@@ -23,8 +28,10 @@ import {
 import {
   ChatActor,
   ChatMessage,
+  ConversationProfile,
   ConversationSummary,
   MessagePage,
+  SharedDonation,
 } from "../types/chat.type";
 
 // Shared by REST and Socket.IO sends, keyed by user id
@@ -48,11 +55,22 @@ const refId = (value: any): string | null => {
   return value.toString();
 };
 
-const sameTime = (a?: Date | null, b?: Date | null) =>
-  (a ? new Date(a).getTime() : null) === (b ? new Date(b).getTime() : null);
-
 const participantField = (actor: ChatActor): ParticipantField =>
   actor.role === "donor" ? "donorId" : "ngoId";
+
+// When this user last deleted the chat; they only see messages after it
+const clearedAtFor = (
+  conversation: IConversation,
+  actor: ChatActor,
+): Date | null => conversation[clearedAtField(participantField(actor))] ?? null;
+
+const scopeFor = (
+  conversation: IConversation,
+  actor: ChatActor,
+): MessageScope => ({
+  conversationId: conversation._id as mongoose.Types.ObjectId,
+  after: clearedAtFor(conversation, actor),
+});
 
 // Conversation status implied by the donation's workflow status
 const statusForDonation = (
@@ -67,10 +85,17 @@ const canSendIn = (status: ConversationStatus) =>
   status === "active" ||
   (status === "completed" && CHAT_ALLOW_MESSAGES_AFTER_COMPLETION);
 
-// Does this conversation belong to the donation's current claim?
-const matchesClaim = (conversation: IConversation, donation: IDonation) =>
-  refId(donation.claimedByNgoId) === conversation.ngoId.toString() &&
-  sameTime(donation.claimedAt, conversation.claimedAt);
+// Donations that tie a donor and an NGO together in chat
+const LINKED_STATUSES: IDonation["status"][] = ["Claimed", "PickedUp", "Completed"];
+
+const closedReasonFor = (
+  donation: Pick<IDonation, "status"> | null,
+): ConversationClosedReason =>
+  !donation
+    ? "donation_deleted"
+    : donation.status === "Available"
+      ? "released"
+      : "reassigned";
 
 export const toChatActor = (user?: { id: string; role: string }): ChatActor => {
   if (!user || (user.role !== "donor" && user.role !== "ngo")) {
@@ -97,10 +122,8 @@ export class ChatService {
     actor: ChatActor,
     unreadCount: number,
   ): ConversationSummary {
-    const donation: any = conversation.donationId;
     const donor: any = conversation.donorId;
     const ngo: any = conversation.ngoId;
-    const populatedDonation = donation && donation.title !== undefined;
 
     const participant =
       actor.role === "donor"
@@ -118,27 +141,24 @@ export class ChatService {
             profileImage: donor?.profileImage || undefined,
           };
 
+    // A preview from before this user deleted the chat is not theirs to see
+    const clearedAt = clearedAtFor(conversation, actor);
+    const hasVisibleLast =
+      !!conversation.lastMessageAt &&
+      (!clearedAt ||
+        new Date(conversation.lastMessageAt).getTime() > clearedAt.getTime());
+
     return {
       _id: conversation._id.toString(),
       status: conversation.status,
       canSend: canSendIn(conversation.status),
-      donation: populatedDonation
-        ? {
-            _id: donation._id.toString(),
-            title: donation.title,
-            photo: donation.photos?.[0],
-            status: donation.status,
-            category: donation.category,
-            quantity: donation.quantity,
-            unit: donation.unit,
-          }
-        : { _id: null, title: conversation.donationTitle },
       participant,
-      lastMessage: conversation.lastMessage ?? null,
-      lastMessageAt: conversation.lastMessageAt
-        ? new Date(conversation.lastMessageAt).toISOString()
+      lastMessage: hasVisibleLast ? (conversation.lastMessage ?? null) : null,
+      lastMessageAt: hasVisibleLast
+        ? new Date(conversation.lastMessageAt!).toISOString()
         : null,
       lastMessageFromMe:
+        hasVisibleLast &&
         !!conversation.lastMessageSenderId &&
         conversation.lastMessageSenderId.toString() === actor.id,
       unreadCount,
@@ -169,88 +189,137 @@ export class ChatService {
     return conversation;
   }
 
+  // ── DONOR ↔ NGO PAIR → CONVERSATION
+  // Re-derives the pair's single conversation from their donations: which
+  // donation it is about (the latest in-progress claim, else the latest
+  // completed one) and whether it accepts messages. Creates the conversation
+  // when the pair has a donation to talk about and none exists yet.
+  async refreshPair(
+    donorId: string,
+    ngoId: string,
+    closedReason: ConversationClosedReason = "released",
+  ): Promise<{ conversation: IConversation; changed: boolean } | null> {
+    const [donations, existing] = await Promise.all([
+      Donation.find({
+        donorId,
+        claimedByNgoId: ngoId,
+        status: { $in: LINKED_STATUSES },
+      })
+        .select("title status claimedAt")
+        .sort({ claimedAt: -1, _id: -1 }),
+      ConversationRepository.findPair(donorId, ngoId),
+    ]);
+
+    const focus =
+      donations.find((d) => statusForDonation(d.status) === "active") ||
+      donations[0] ||
+      null;
+    const status: ConversationStatus = focus
+      ? statusForDonation(focus.status)!
+      : "closed";
+
+    // Nothing to talk about and no history to keep
+    if (!existing && !focus) return null;
+
+    const sameFocus =
+      !focus || existing?.donationId?.toString() === focus._id.toString();
+    if (existing && existing.status === status && sameFocus) {
+      return { conversation: existing, changed: false };
+    }
+
+    const set: Record<string, unknown> = { status };
+    const unset: Record<string, ""> = {};
+    if (focus) {
+      set.donationId = focus._id;
+      set.donationTitle = focus.title;
+      set.claimedAt = focus.claimedAt ?? null;
+    }
+    if (status === "closed") {
+      set.closedReason = closedReason;
+      set.closedAt = new Date();
+    } else {
+      unset.closedReason = "";
+      unset.closedAt = "";
+    }
+
+    const conversation = await ConversationRepository.upsertPair(
+      donorId,
+      ngoId,
+      set,
+      unset,
+    );
+    return { conversation, changed: true };
+  }
+
   // ── CLAIM → CONVERSATION
-  // Called once the claim is persisted. Safe to call repeatedly for the same
-  // claim: it always resolves to the same conversation.
+  // Called once the claim is persisted. The NGO's existing conversation with
+  // this donor (if any) is reused and moved onto the new donation. Safe to
+  // call repeatedly: it always resolves to the same conversation.
   async openConversationForClaim(donation: IDonation) {
-    const donationId = donation._id.toString();
     const donorId = refId(donation.donorId);
     const ngoId = refId(donation.claimedByNgoId);
-    const status = statusForDonation(donation.status);
 
-    if (!donorId || !ngoId || !status) return null;
+    if (!donorId || !ngoId || !statusForDonation(donation.status)) return null;
 
-    const claimedAt = donation.claimedAt ?? null;
+    const result = await this.refreshPair(donorId, ngoId);
+    if (!result) return null;
 
-    // Any conversation from an earlier claim stops being writable
-    await ConversationRepository.closeOtherClaims(
-      donationId,
-      ngoId,
-      claimedAt,
-      "reassigned",
-    );
-
-    const { conversation, created } =
-      await ConversationRepository.upsertForClaim({
-        donationId,
-        donorId,
-        ngoId,
-        claimedAt,
-        donationTitle: donation.title,
-        status,
-      });
-
-    let current = conversation;
-    if (conversation.status !== status && conversation.status !== "closed") {
-      current =
-        (await ConversationRepository.setStatus(
-          conversation._id.toString(),
-          status,
-        )) || conversation;
+    if (result.changed) {
+      await this.notifyConversationChanged(result.conversation._id.toString());
     }
 
-    if (created || current.status !== conversation.status) {
-      await this.notifyConversationChanged(current._id.toString());
-    }
+    // An earlier claimant's conversation may still point at this donation
+    await this.syncDonationConversations(donation._id.toString(), {
+      skipConversationId: result.conversation._id.toString(),
+    });
 
-    return current;
+    return result.conversation;
   }
 
   // ── DONATION WORKFLOW → CONVERSATION STATUS
-  // Re-derives every conversation's status from the donation record after a
-  // release, pickup, completion or deletion.
-  async syncDonationConversations(donationId: string) {
+  // Re-derives every conversation about this donation after a release,
+  // pickup, completion or deletion. A pair with another claim in progress
+  // stays open and moves onto that donation.
+  async syncDonationConversations(
+    donationId: string,
+    options: { skipConversationId?: string } = {},
+  ) {
     const [donation, conversations] = await Promise.all([
-      Donation.findById(donationId).select("status claimedByNgoId claimedAt"),
+      Donation.findById(donationId).select("status donorId claimedByNgoId"),
       ConversationRepository.findByDonation(donationId),
     ]);
 
+    const pairs = new Map<string, [string, string]>();
     for (const conversation of conversations) {
-      if (conversation.status === "closed") continue;
+      if (conversation._id.toString() === options.skipConversationId) continue;
+      const donorId = conversation.donorId.toString();
+      const ngoId = conversation.ngoId.toString();
+      pairs.set(`${donorId}:${ngoId}`, [donorId, ngoId]);
+    }
 
-      const id = conversation._id.toString();
-      const expected =
-        donation && matchesClaim(conversation, donation)
-          ? statusForDonation(donation.status)
-          : null;
+    // The current claimant's pair, in case its conversation is elsewhere
+    const claimantDonor = refId(donation?.donorId);
+    const claimantNgo = refId(donation?.claimedByNgoId);
+    if (
+      !options.skipConversationId &&
+      claimantDonor &&
+      claimantNgo &&
+      statusForDonation(donation!.status)
+    ) {
+      pairs.set(`${claimantDonor}:${claimantNgo}`, [claimantDonor, claimantNgo]);
+    }
 
-      if (expected && expected !== conversation.status) {
-        await ConversationRepository.setStatus(id, expected);
-      } else if (!expected) {
-        await ConversationRepository.setStatus(
-          id,
-          "closed",
-          !donation
-            ? "donation_deleted"
-            : donation.status === "Available"
-              ? "released"
-              : "reassigned",
-        );
-      }
-
+    for (const [donorId, ngoId] of pairs.values()) {
+      const result = await this.refreshPair(
+        donorId,
+        ngoId,
+        closedReasonFor(donation),
+      );
       // Donation status shows in the chat header, so notify even if the
-      // conversation status itself did not change (e.g. Claimed → PickedUp)
-      await this.notifyConversationChanged(id);
+      // conversation itself did not change (e.g. Claimed → PickedUp)
+      if (result) {
+        await this.notifyConversationChanged(result.conversation._id.toString());
+      }
     }
   }
 
@@ -283,7 +352,7 @@ export class ChatService {
 
         const [unreadMap, total] = await Promise.all([
           MessageRepository.countUnreadByConversation(
-            [conversation._id as mongoose.Types.ObjectId],
+            [scopeFor(conversation, actor)],
             actor.id,
           ),
           this.getUnreadTotal(actor),
@@ -306,36 +375,25 @@ export class ChatService {
     }
   }
 
-  // ── SEND GUARD: checks the conversation against the live donation record
+  // ── SEND GUARD: checks the conversation against the live donation records
   private async assertCanSend(conversation: IConversation) {
-    const closedMessage =
-      conversation.status === "completed"
-        ? "This donation is completed and the conversation is now read-only"
-        : "This conversation is closed and no longer accepts messages";
-
-    if (!canSendIn(conversation.status)) {
-      throw new HttpException(403, closedMessage);
+    // Repairs a conversation that fell out of sync (e.g. a missed hook)
+    const result = await this.refreshPair(
+      conversation.donorId.toString(),
+      conversation.ngoId.toString(),
+    );
+    if (result?.changed) {
+      await this.notifyConversationChanged(result.conversation._id.toString());
     }
 
-    const donation = await Donation.findById(conversation.donationId).select(
-      "status claimedByNgoId claimedAt",
-    );
-    const expected =
-      donation && matchesClaim(conversation, donation)
-        ? statusForDonation(donation.status)
-        : null;
-
-    if (expected !== conversation.status) {
-      // The conversation fell out of sync (e.g. a missed hook) — repair it
-      await this.syncDonationConversations(conversation.donationId.toString());
-      if (!expected || !canSendIn(expected)) {
-        throw new HttpException(
-          403,
-          expected === "completed"
-            ? "This donation is completed and the conversation is now read-only"
-            : "This conversation is closed and no longer accepts messages",
-        );
-      }
+    const status = result?.conversation.status ?? conversation.status;
+    if (!canSendIn(status)) {
+      throw new HttpException(
+        403,
+        status === "completed"
+          ? "This donation is completed and the conversation is now read-only"
+          : "This conversation is closed and no longer accepts messages",
+      );
     }
   }
 
@@ -442,7 +500,7 @@ export class ChatService {
     ]);
 
     const unread = await MessageRepository.countUnreadByConversation(
-      conversations.map((c) => c._id as mongoose.Types.ObjectId),
+      conversations.map((c) => scopeFor(c, actor)),
       actor.id,
     );
 
@@ -467,12 +525,12 @@ export class ChatService {
     actor: ChatActor,
     conversationId: string,
   ): Promise<ConversationSummary> {
-    await this.getConversationForActor(actor, conversationId);
+    const own = await this.getConversationForActor(actor, conversationId);
 
     const [conversation, unread] = await Promise.all([
       ConversationRepository.findByIdPopulated(conversationId),
       MessageRepository.countUnreadByConversation(
-        [new mongoose.Types.ObjectId(conversationId)],
+        [scopeFor(own, actor)],
         actor.id,
       ),
     ]);
@@ -485,10 +543,10 @@ export class ChatService {
   }
 
   // ── CONVERSATION FOR A DONATION ("Message NGO" / "Message Donor")
-  // Uses the donation record as the source of truth: only the donor and the
+  // Opens the donor ↔ NGO conversation for this donation. The donor and the
   // currently claiming NGO get the live conversation (created if missing,
-  // e.g. for claims made before chat existed). Earlier participants still
-  // reach their own read-only history.
+  // e.g. for claims made before chat existed). An earlier claimant still
+  // reaches their own conversation with the donor.
   async getConversationForDonation(
     actor: ChatActor,
     donationId: string,
@@ -502,43 +560,134 @@ export class ChatService {
       throw new HttpException(404, "Donation not found");
     }
 
-    const isDonor = refId(donation.donorId) === actor.id;
-    const isClaimingNgo = refId(donation.claimedByNgoId) === actor.id;
-    const isCurrentParticipant =
-      (actor.role === "donor" && isDonor) ||
-      (actor.role === "ngo" && isClaimingNgo);
+    const donorId = refId(donation.donorId);
+    const isDonor = actor.role === "donor" && donorId === actor.id;
+    const isClaimingNgo =
+      actor.role === "ngo" && refId(donation.claimedByNgoId) === actor.id;
 
-    if (isCurrentParticipant && statusForDonation(donation.status)) {
-      const conversation = await this.openConversationForClaim(donation);
-      if (conversation) {
-        // Opening the chat from the donation is an explicit request for it,
-        // so it returns to the user's list if they had hidden it
-        await ConversationRepository.unhideForUser(
-          conversation._id.toString(),
+    let conversation: IConversation | null = null;
+    if ((isDonor || isClaimingNgo) && statusForDonation(donation.status)) {
+      conversation = await this.openConversationForClaim(donation);
+    } else if (isDonor) {
+      conversation =
+        await ConversationRepository.findLatestForDonationParticipant(
+          donationId,
+          "donorId",
           actor.id,
         );
-        return this.getConversationSummary(actor, conversation._id.toString());
-      }
+    } else if (actor.role === "ngo" && donorId) {
+      conversation = await ConversationRepository.findPair(donorId, actor.id);
     }
 
-    const previous =
-      await ConversationRepository.findLatestForDonationParticipant(
-        donationId,
-        participantField(actor),
-        actor.id,
+    if (!conversation) {
+      throw new HttpException(
+        404,
+        "Chat becomes available once a verified NGO claims this donation",
       );
-    if (previous) {
-      await ConversationRepository.unhideForUser(
-        previous._id.toString(),
-        actor.id,
-      );
-      return this.getConversationSummary(actor, previous._id.toString());
     }
 
-    throw new HttpException(
-      404,
-      "Chat becomes available once a verified NGO claims this donation",
+    // Opening the chat from the donation is an explicit request for it,
+    // so it returns to the user's list if they had deleted it
+    await ConversationRepository.unhideForUser(
+      conversation._id.toString(),
+      actor.id,
     );
+    return this.getConversationSummary(actor, conversation._id.toString());
+  }
+
+  // ── PARTICIPANT PROFILE (the other person + donations shared with them)
+  // Donations are always those between this conversation's donor and NGO,
+  // never another pair's.
+  async getParticipantProfile(
+    actor: ChatActor,
+    conversationId: string,
+  ): Promise<ConversationProfile> {
+    const conversation = await this.getConversationForActor(
+      actor,
+      conversationId,
+    );
+    const donorId = conversation.donorId.toString();
+    const ngoId = conversation.ngoId.toString();
+
+    const [docs, other] = await Promise.all([
+      Donation.find({
+        donorId,
+        claimedByNgoId: ngoId,
+        status: { $in: LINKED_STATUSES },
+      })
+        .select(
+          "title photos category quantity unit status pickupAddress claimedAt updatedAt",
+        )
+        .sort({ claimedAt: -1, _id: -1 })
+        .lean(),
+      actor.role === "donor"
+        ? NGO.findById(ngoId)
+            .select(
+              "organizationName profileImage isVerified email address contactPerson impactDescription yearEstablished createdAt",
+            )
+            .lean()
+        : Donor.findById(donorId)
+            .select("fullName profileImage email phoneNumber address createdAt")
+            .lean(),
+    ]);
+
+    const donations: SharedDonation[] = docs.map((d: any) => ({
+      _id: d._id.toString(),
+      title: d.title,
+      photo: d.photos?.[0],
+      category: d.category,
+      quantity: d.quantity,
+      unit: d.unit,
+      status: d.status,
+      pickupAddress: d.pickupAddress,
+      claimedAt: d.claimedAt ? new Date(d.claimedAt).toISOString() : null,
+      updatedAt: new Date(d.updatedAt).toISOString(),
+    }));
+
+    const user: any = other;
+    const shareContact = donations.length > 0;
+    const participant =
+      actor.role === "donor"
+        ? {
+            _id: user ? ngoId : null,
+            role: "ngo" as const,
+            name: user?.organizationName || "Deleted organization",
+            profileImage: user?.profileImage || undefined,
+            isVerified: !!user?.isVerified,
+            contactPerson: user?.contactPerson,
+            impactDescription: user?.impactDescription,
+            yearEstablished: user?.yearEstablished,
+            ...(shareContact && {
+              email: user?.email,
+              address: user?.address || undefined,
+            }),
+          }
+        : {
+            _id: user ? donorId : null,
+            role: "donor" as const,
+            name: user?.fullName || "Deleted user",
+            profileImage: user?.profileImage || undefined,
+            ...(shareContact && {
+              email: user?.email,
+              phoneNumber: user?.phoneNumber,
+              address: user?.address || undefined,
+            }),
+          };
+
+    return {
+      participant: {
+        ...participant,
+        memberSince: user?.createdAt
+          ? new Date(user.createdAt).toISOString()
+          : undefined,
+      },
+      donations,
+      counts: {
+        claimed: donations.filter((d) => d.status === "Claimed").length,
+        pickedUp: donations.filter((d) => d.status === "PickedUp").length,
+        completed: donations.filter((d) => d.status === "Completed").length,
+      },
+    };
   }
 
   // ── MESSAGE HISTORY (cursor pagination, oldest first in each page)
@@ -548,7 +697,10 @@ export class ChatService {
     limit: number,
     before?: string,
   ): Promise<MessagePage> {
-    await this.getConversationForActor(actor, conversationId);
+    const conversation = await this.getConversationForActor(
+      actor,
+      conversationId,
+    );
 
     let cursor: { createdAt: Date; _id: mongoose.Types.ObjectId } | undefined;
     if (before) {
@@ -569,6 +721,7 @@ export class ChatService {
       conversationId,
       limit + 1,
       cursor,
+      clearedAtFor(conversation, actor),
     );
     const hasMore = docs.length > limit;
     const page = docs.slice(0, limit).reverse();
@@ -582,11 +735,16 @@ export class ChatService {
 
   // ── MARK AS READ (only ever for the requesting user)
   async markAsRead(actor: ChatActor, conversationId: string) {
-    await this.getConversationForActor(actor, conversationId);
+    const conversation = await this.getConversationForActor(
+      actor,
+      conversationId,
+    );
+    const clearedAt = clearedAtFor(conversation, actor);
 
     const result = await MessageRepository.markConversationRead(
       conversationId,
       actor.id,
+      clearedAt,
     );
     const unreadTotal = await this.getUnreadTotal(actor);
 
@@ -595,6 +753,8 @@ export class ChatService {
         conversationId,
         readerId: actor.id,
         readAt: new Date().toISOString(),
+        // Messages up to here were deleted by the reader and stay unread
+        since: clearedAt ? clearedAt.toISOString() : null,
       });
       await this.notifyConversationChanged(conversationId);
     }
@@ -602,14 +762,31 @@ export class ChatService {
     return { markedCount: result.modifiedCount, unreadTotal };
   }
 
-  // ── DELETE CHAT (hide from the requesting user's list only)
-  // Nothing is deleted: the other participant keeps the conversation, and
-  // every message, donation and claim record is preserved.
+  // ── DELETE CHAT (for the requesting user only)
+  // Removes the chat from their list and clears their history: if it comes
+  // back (a new message, or reopening it from the donation) they only see
+  // messages sent after this point. Nothing is deleted from the database, so
+  // the other participant keeps the full conversation, and every message,
+  // donation and claim record is preserved.
   async hideConversation(actor: ChatActor, conversationId: string) {
     // Throws 404 unless the requester is a participant
-    await this.getConversationForActor(actor, conversationId);
+    const conversation = await this.getConversationForActor(
+      actor,
+      conversationId,
+    );
 
-    await ConversationRepository.hideForUser(conversationId, actor.id);
+    // Never before the latest message, so the whole current history is cleared
+    const lastAt = conversation.lastMessageAt
+      ? new Date(conversation.lastMessageAt).getTime()
+      : 0;
+    const clearedAt = new Date(Math.max(Date.now(), lastAt));
+
+    await ConversationRepository.clearForUser(
+      conversationId,
+      participantField(actor),
+      actor.id,
+      clearedAt,
+    );
     const unreadTotal = await this.getUnreadTotal(actor);
 
     // Keep the user's other tabs/devices in sync
@@ -621,11 +798,11 @@ export class ChatService {
 
   // ── UNREAD TOTAL (sidebar badge)
   async getUnreadTotal(actor: ChatActor): Promise<number> {
-    const ids = await ConversationRepository.findIdsByParticipant(
+    const scopes = await ConversationRepository.findScopesByParticipant(
       participantField(actor),
       actor.id,
     );
-    return MessageRepository.countUnread(ids, actor.id);
+    return MessageRepository.countUnread(scopes, actor.id);
   }
 }
 

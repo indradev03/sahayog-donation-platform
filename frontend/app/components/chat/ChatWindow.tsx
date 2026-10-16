@@ -18,7 +18,6 @@ import {
   Loader2,
   Lock,
   MessageCircle,
-  Package,
   RotateCw,
   SendHorizontal,
   WifiOff,
@@ -26,9 +25,7 @@ import {
 import { toast } from "react-toastify";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { useChat } from "@/app/lib/context/ChatContext";
-import StatusBadge from "@/app/components/ui/StatusBadge";
 import { Skeleton } from "@/app/components/ui/Skeleton";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import {
   CHAT_MESSAGE_MAX_LENGTH,
   getMessagesApi,
@@ -42,6 +39,7 @@ import {
   type SocketAck,
 } from "@/app/lib/api/chat.api";
 import ChatAvatar from "./ChatAvatar";
+import ParticipantProfilePanel from "./ParticipantProfilePanel";
 import {
   apiErrorMessage,
   apiErrorStatus,
@@ -109,6 +107,7 @@ export default function ChatWindow({
   const [cursor, setCursor] = useState<string | null>(null);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [draft, setDraft] = useState("");
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -219,11 +218,13 @@ export default function ChatWindow({
     const onRead = (event: MessageReadEvent) => {
       if (event.conversationId !== conversationId || event.readerId !== otherId) return;
       const readAt = new Date(event.readAt).getTime();
+      const since = event.since ? new Date(event.since).getTime() : -Infinity;
       setMessages((prev) =>
         prev.map((m) =>
           m.senderRole === myRole &&
           !m.pending &&
           !m.readBy.includes(event.readerId) &&
+          new Date(m.createdAt).getTime() > since &&
           new Date(m.createdAt).getTime() <= readAt
             ? { ...m, readBy: [...m.readBy, event.readerId] }
             : m,
@@ -365,11 +366,14 @@ export default function ChatWindow({
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   }, [draft]);
 
-  const { participant, donation } = conversation;
+  const { participant } = conversation;
   const remaining = CHAT_MESSAGE_MAX_LENGTH - draft.length;
 
   return (
-    <section className="flex flex-col h-full min-h-0 bg-white" aria-label={participant.name}>
+    // Wide screens: chat and profile side by side. Narrower: the profile
+    // slides over the chat.
+    <div className="flex h-full min-h-0">
+      <section className="flex-1 min-w-0 flex flex-col h-full min-h-0 bg-white" aria-label={participant.name}>
       {/* ── Header */}
       <header className="shrink-0 flex items-center gap-3 px-3 sm:px-5 py-3 border-b border-slate-100">
         <button
@@ -381,48 +385,34 @@ export default function ChatWindow({
           <ArrowLeft size={18} />
         </button>
 
-        <ChatAvatar name={participant.name} image={participant.profileImage} size="sm" />
+        {/* Name and photo open the participant's profile */}
+        <button
+          type="button"
+          onClick={() => setProfileOpen((open) => !open)}
+          aria-label={t("chat.profile.open", { name: participant.name })}
+          aria-expanded={profileOpen}
+          className="flex-1 min-w-0 flex items-center gap-3 -my-1 py-1 pr-2 rounded-xl text-left hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 transition-colors"
+        >
+          <ChatAvatar name={participant.name} image={participant.profileImage} size="sm" />
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <h2 className="font-semibold text-gray-900 truncate">{participant.name}</h2>
-            {participant.role === "ngo" && participant.isVerified && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full shrink-0">
-                <BadgeCheck size={11} /> <span className="hidden sm:inline">{t("chat.verified")}</span>
-              </span>
-            )}
-          </div>
-          {!connected && (
-            <p className="flex items-center gap-1 text-[11px] text-amber-600">
-              <WifiOff size={11} /> {t("chat.reconnecting")}
-            </p>
-          )}
-        </div>
-
-        {/* Donation context */}
-        <div className="flex items-center gap-2.5 min-w-0 max-w-[45%] pl-3 border-l border-slate-100">
-          <div className="w-10 h-10 rounded-xl overflow-hidden bg-gray-100 shrink-0 flex items-center justify-center">
-            {donation.photo ? (
-              <img
-                src={resolveUploadUrl("donations", donation.photo)}
-                alt={donation.title}
-                className="w-full h-full object-cover"
-              />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h2 className="font-semibold text-gray-900 truncate">{participant.name}</h2>
+              {participant.role === "ngo" && participant.isVerified && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full shrink-0">
+                  <BadgeCheck size={11} /> <span className="hidden sm:inline">{t("chat.verified")}</span>
+                </span>
+              )}
+            </div>
+            {connected ? (
+              <p className="text-[11px] text-gray-400">{t("chat.profile.hint")}</p>
             ) : (
-              <Package className="w-5 h-5 text-gray-400" />
+              <p className="flex items-center gap-1 text-[11px] text-amber-600">
+                <WifiOff size={11} /> {t("chat.reconnecting")}
+              </p>
             )}
           </div>
-          <div className="min-w-0 hidden sm:block">
-            <p className="text-sm font-medium text-gray-800 truncate">
-              {donation._id ? donation.title : `${donation.title} · ${t("chat.donationRemoved")}`}
-            </p>
-            {donation.status && (
-              <div className="mt-0.5 scale-90 origin-left">
-                <StatusBadge status={donation.status} />
-              </div>
-            )}
-          </div>
-        </div>
+        </button>
       </header>
 
       {/* ── Messages */}
@@ -585,6 +575,15 @@ export default function ChatWindow({
           <p>{t(conversation.status === "completed" ? "chat.completedReadOnly" : "chat.closed")}</p>
         </div>
       )}
-    </section>
+      </section>
+
+      {profileOpen && (
+        <ParticipantProfilePanel
+          conversationId={conversationId}
+          participant={participant}
+          onClose={() => setProfileOpen(false)}
+        />
+      )}
+    </div>
   );
 }
