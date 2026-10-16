@@ -62,6 +62,8 @@ export type MessageReadEvent = {
   conversationId: string;
   readerId: string;
   readAt: string;
+  // The reader deleted the chat at this time; earlier messages stay unread
+  since: string | null;
 };
 export type UnreadCountEvent = { total: number };
 export type ConversationHiddenEvent = { conversationId: string };

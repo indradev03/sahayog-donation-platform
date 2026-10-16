@@ -45,8 +45,8 @@ export const chatTranslations = {
     "chat.delete.action": "Delete Chat",
     "chat.delete.title": "Delete this chat?",
     "chat.delete.message":
-      "The conversation with {name} will be removed from your chat list. {name} will still see the conversation and all messages. If a new message is sent, the chat will reappear.",
-    "chat.delete.success": "Chat removed from your list",
+      "The conversation with {name} and its messages will be removed for you only. {name} will still see the full conversation. If you message each other again, you'll start with a fresh chat.",
+    "chat.delete.success": "Chat deleted",
     "chat.delete.error": "Couldn't delete the chat. Please try again.",
     "chat.search.placeholder": "Search by name or donation",
     "chat.search.clear": "Clear search",
@@ -99,8 +99,8 @@ export const chatTranslations = {
     "chat.delete.action": "कुराकानी मेटाउनुहोस्",
     "chat.delete.title": "यो कुराकानी मेटाउने?",
     "chat.delete.message":
-      "{name} सँगको कुराकानी तपाईंको सूचीबाट हटाइनेछ। {name} ले भने कुराकानी र सबै सन्देशहरू देखिरहनेछन्। नयाँ सन्देश आएमा कुराकानी फेरि देखिनेछ।",
-    "chat.delete.success": "कुराकानी तपाईंको सूचीबाट हटाइयो",
+      "{name} सँगको कुराकानी र सन्देशहरू तपाईंका लागि मात्र मेटिनेछन्। {name} ले भने पूरा कुराकानी देखिरहनेछन्। फेरि सन्देश आदानप्रदान गरेमा नयाँ कुराकानीबाट सुरु हुनेछ।",
+    "chat.delete.success": "कुराकानी मेटाइयो",
     "chat.delete.error": "कुराकानी मेटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
     "chat.search.placeholder": "नाम वा दानबाट खोज्नुहोस्",
     "chat.search.clear": "खोज हटाउनुहोस्",

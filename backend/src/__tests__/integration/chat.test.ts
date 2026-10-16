@@ -593,7 +593,7 @@ describe("Donor ↔ NGO Chat Integration Tests", () => {
   });
 
   // ─────────────────────────────────────────────────────────────
-  describe("Delete chat (hide for one participant)", () => {
+  describe("Delete chat (for one participant only)", () => {
     let donationId: string;
     let conversationId: string;
 
@@ -605,6 +605,12 @@ describe("Donor ↔ NGO Chat Integration Tests", () => {
       request(app).delete(`/api/v1/chat/conversations/${id}`).set(auth(token)).send(body);
     const unread = async (token: string) =>
       (await request(app).get("/api/v1/chat/unread-count").set(auth(token))).body.data.count;
+    const history = async (id: string, token: string) =>
+      (
+        await request(app)
+          .get(`/api/v1/chat/conversations/${id}/messages`)
+          .set(auth(token))
+      ).body.data.messages;
 
     beforeEach(async () => {
       const donation = await createApprovedDonation("Hide Me Donation");
@@ -677,16 +683,124 @@ describe("Donor ↔ NGO Chat Integration Tests", () => {
       expect(await listIds(ngo1Token)).toContain(conversationId);
       expect((await Conversation.findById(conversationId))!.hiddenFor).toHaveLength(0);
 
-      // Full history survived the hide
-      const history = await request(app)
-        .get(`/api/v1/chat/conversations/${conversationId}/messages`)
-        .set(auth(donorToken));
-      expect(history.body.data.messages.map((m: any) => m.message)).toEqual([
+      // Both deleted it, so both start fresh — but nothing was removed
+      for (const token of [donorToken, ngo1Token]) {
+        expect((await history(conversationId, token)).map((m: any) => m.message)).toEqual([
+          "Are you still there?",
+        ]);
+      }
+      expect(await Message.countDocuments({ conversationId })).toBe(3);
+    });
+
+    it("clears history for the deleter only and starts them fresh", async () => {
+      await hide(conversationId, donorToken);
+
+      // The NGO keeps everything and carries on normally
+      expect((await history(conversationId, ngo1Token)).map((m: any) => m.message)).toEqual([
         "First message",
         "Reply from NGO",
-        "Are you still there?",
+      ]);
+      expect((await send(conversationId, ngo1Token, { message: "New update" })).status).toBe(201);
+      expect((await history(conversationId, ngo1Token)).map((m: any) => m.message)).toEqual([
+        "First message",
+        "Reply from NGO",
+        "New update",
+      ]);
+
+      // The donor only sees what arrived after they deleted the chat
+      expect((await history(conversationId, donorToken)).map((m: any) => m.message)).toEqual([
+        "New update",
+      ]);
+      expect(await send(conversationId, donorToken, { message: "Thanks!" })).toHaveProperty(
+        "status",
+        201,
+      );
+      expect((await history(conversationId, donorToken)).map((m: any) => m.message)).toEqual([
+        "New update",
+        "Thanks!",
+      ]);
+      expect((await history(conversationId, ngo1Token)).map((m: any) => m.message)).toEqual([
+        "First message",
+        "Reply from NGO",
+        "New update",
+        "Thanks!",
       ]);
     });
+
+    it("shows an empty chat when the deleter reopens it from the donation", async () => {
+      await hide(conversationId, donorToken);
+
+      const reopened = await conversationFor(donationId, donorToken);
+      expect(reopened.body.data._id).toBe(conversationId);
+      expect(reopened.body.data.lastMessage).toBeNull();
+      expect(reopened.body.data.lastMessageAt).toBeNull();
+      expect(await history(conversationId, donorToken)).toEqual([]);
+
+      // The NGO's preview is unchanged
+      const ngoView = await request(app)
+        .get(`/api/v1/chat/conversations/${conversationId}`)
+        .set(auth(ngo1Token));
+      expect(ngoView.body.data.lastMessage).toBe("Reply from NGO");
+    });
+
+    it("persists the cleared history across sessions", async () => {
+      await hide(conversationId, ngo1Token);
+      await send(conversationId, donorToken, { message: "After the delete" });
+
+      const stored = await Conversation.findById(conversationId);
+      expect(stored!.ngoClearedAt).toBeInstanceOf(Date);
+      expect(stored!.donorClearedAt).toBeNull();
+
+      // A brand-new token (fresh login) gets the same view
+      const freshNgoToken = sign(ngo1Id, "ngo");
+      expect((await history(conversationId, freshNgoToken)).map((m: any) => m.message)).toEqual([
+        "After the delete",
+      ]);
+      const listed = (
+        await request(app).get("/api/v1/chat/conversations").set(auth(freshNgoToken))
+      ).body.data.find((c: any) => c._id === conversationId);
+      expect(listed.lastMessage).toBe("After the delete");
+      expect(listed.unreadCount).toBe(1);
+    });
+
+    it("does not count or mark deleted messages as read", async () => {
+      const unreadBefore = await Message.countDocuments({
+        conversationId,
+        senderId: ngo1Id,
+        readBy: { $ne: donorId },
+      });
+      expect(unreadBefore).toBe(1);
+
+      await hide(conversationId, donorToken);
+      await send(conversationId, ngo1Token, { message: "Fresh message" });
+
+      const summary = await request(app)
+        .get(`/api/v1/chat/conversations/${conversationId}`)
+        .set(auth(donorToken));
+      expect(summary.body.data.unreadCount).toBe(1);
+
+      const read = await request(app)
+        .put(`/api/v1/chat/conversations/${conversationId}/read`)
+        .set(auth(donorToken));
+      expect(read.body.data.markedCount).toBe(1);
+
+      // The NGO's pre-delete message never gets a false read receipt
+      const old = await Message.findOne({ conversationId, message: "Reply from NGO" });
+      expect(old!.readBy.map(String)).not.toContain(donorId);
+    });
+
+    it("deletes again from the latest point", async () => {
+      await hide(conversationId, donorToken);
+      await send(conversationId, ngo1Token, { message: "Round two" });
+      expect((await history(conversationId, donorToken)).map((m: any) => m.message)).toEqual([
+        "Round two",
+      ]);
+
+      await hide(conversationId, donorToken);
+      expect(await history(conversationId, donorToken)).toEqual([]);
+      expect(await history(conversationId, ngo1Token)).toHaveLength(3);
+    });
+
 
     it("restores the chat when the user opens it from the donation", async () => {
       await hide(conversationId, donorToken);

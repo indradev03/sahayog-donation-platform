@@ -16,11 +16,33 @@ const NGO_FIELDS = "organizationName profileImage isVerified";
 
 export type ParticipantField = "donorId" | "ngoId";
 
+// Where each participant's "deleted chat" cutoff is stored
+export const clearedAtField = (
+  field: ParticipantField,
+): "donorClearedAt" | "ngoClearedAt" =>
+  field === "donorId" ? "donorClearedAt" : "ngoClearedAt";
+
+// A conversation as one participant sees it: only messages after `after`
+export interface MessageScope {
+  conversationId: mongoose.Types.ObjectId;
+  after?: Date | null;
+}
+
 // The user's conversations, minus any they have hidden from their list
 const visibleTo = (field: ParticipantField, userId: string) => ({
   [field]: userId,
   hiddenFor: { $ne: toObjectId(userId) },
 });
+
+// Message filter covering each scope's conversation from its cutoff onwards
+const scopeFilter = (scopes: MessageScope[]) => {
+  const uncut = scopes.filter((s) => !s.after).map((s) => s.conversationId);
+  const clauses: any[] = scopes
+    .filter((s) => s.after)
+    .map((s) => ({ conversationId: s.conversationId, createdAt: { $gt: s.after } }));
+  if (uncut.length) clauses.push({ conversationId: { $in: uncut } });
+  return clauses.length === 1 ? clauses[0] : { $or: clauses };
+};
 
 export const ConversationRepository = {
   // ── Find
@@ -67,12 +89,19 @@ export const ConversationRepository = {
     return await Conversation.countDocuments(visibleTo(field, userId));
   },
 
-  // Ids of the user's visible conversations (unread badge total)
-  async findIdsByParticipant(
+  // The user's visible conversations with their cutoffs (unread badge total)
+  async findScopesByParticipant(
     field: ParticipantField,
     userId: string,
-  ): Promise<mongoose.Types.ObjectId[]> {
-    return await Conversation.find(visibleTo(field, userId)).distinct("_id");
+  ): Promise<MessageScope[]> {
+    const cleared = clearedAtField(field);
+    const rows = await Conversation.find(visibleTo(field, userId))
+      .select(cleared)
+      .lean();
+    return rows.map((row: any) => ({
+      conversationId: row._id,
+      after: row[cleared] ?? null,
+    }));
   },
 
   async findByDonation(donationId: string): Promise<IConversation[]> {
@@ -178,10 +207,20 @@ export const ConversationRepository = {
   },
 
   // ── Per-user visibility
-  async hideForUser(id: string, userId: string) {
+  // "Delete chat": hides it from the user's list and clears their history up
+  // to `at`. The other participant's fields are never touched.
+  async clearForUser(
+    id: string,
+    field: ParticipantField,
+    userId: string,
+    at: Date,
+  ) {
     return await Conversation.updateOne(
-      { _id: id },
-      { $addToSet: { hiddenFor: toObjectId(userId) } },
+      { _id: id, [field]: userId },
+      {
+        $addToSet: { hiddenFor: toObjectId(userId) },
+        $set: { [clearedAtField(field)]: at },
+      },
     );
   },
 
@@ -250,13 +289,16 @@ export const MessageRepository = {
     return await Message.findOne({ conversationId, senderId, clientMessageId });
   },
 
-  // Newest-first page strictly older than the cursor message
+  // Newest-first page strictly older than the cursor message, limited to
+  // messages after the reader's cutoff (if they deleted the chat)
   async findPage(
     conversationId: string,
     limit: number,
     before?: { createdAt: Date; _id: mongoose.Types.ObjectId },
+    after?: Date | null,
   ): Promise<IMessage[]> {
     const filter: any = { conversationId };
+    if (after) filter.createdAt = { $gt: after };
     if (before) {
       filter.$or = [
         { createdAt: { $lt: before.createdAt } },
@@ -276,39 +318,45 @@ export const MessageRepository = {
     return await Message.findOne({ _id: messageId, conversationId });
   },
 
-  async markConversationRead(conversationId: string, readerId: string) {
+  // Only messages after the reader's cutoff: anything they deleted stays
+  // unread for the other participant instead of showing a false receipt
+  async markConversationRead(
+    conversationId: string,
+    readerId: string,
+    after?: Date | null,
+  ) {
     const reader = toObjectId(readerId);
-    return await Message.updateMany(
-      { conversationId, senderId: { $ne: reader }, readBy: { $ne: reader } },
-      { $addToSet: { readBy: reader } },
-    );
+    const filter: any = {
+      conversationId,
+      senderId: { $ne: reader },
+      readBy: { $ne: reader },
+    };
+    if (after) filter.createdAt = { $gt: after };
+    return await Message.updateMany(filter, { $addToSet: { readBy: reader } });
   },
 
-  async countUnread(
-    conversationIds: mongoose.Types.ObjectId[],
-    readerId: string,
-  ): Promise<number> {
-    if (conversationIds.length === 0) return 0;
+  async countUnread(scopes: MessageScope[], readerId: string): Promise<number> {
+    if (scopes.length === 0) return 0;
     const reader = toObjectId(readerId);
     return await Message.countDocuments({
-      conversationId: { $in: conversationIds },
+      ...scopeFilter(scopes),
       senderId: { $ne: reader },
       readBy: { $ne: reader },
     });
   },
 
   async countUnreadByConversation(
-    conversationIds: mongoose.Types.ObjectId[],
+    scopes: MessageScope[],
     readerId: string,
   ): Promise<Map<string, number>> {
     const counts = new Map<string, number>();
-    if (conversationIds.length === 0) return counts;
+    if (scopes.length === 0) return counts;
 
     const reader = toObjectId(readerId);
     const rows = await Message.aggregate<{ _id: mongoose.Types.ObjectId; count: number }>([
       {
         $match: {
-          conversationId: { $in: conversationIds },
+          ...scopeFilter(scopes),
           senderId: { $ne: reader },
           readBy: { $ne: reader },
         },

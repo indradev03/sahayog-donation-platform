@@ -219,11 +219,13 @@ export default function ChatWindow({
     const onRead = (event: MessageReadEvent) => {
       if (event.conversationId !== conversationId || event.readerId !== otherId) return;
       const readAt = new Date(event.readAt).getTime();
+      const since = event.since ? new Date(event.since).getTime() : -Infinity;
       setMessages((prev) =>
         prev.map((m) =>
           m.senderRole === myRole &&
           !m.pending &&
           !m.readBy.includes(event.readerId) &&
+          new Date(m.createdAt).getTime() > since &&
           new Date(m.createdAt).getTime() <= readAt
             ? { ...m, readBy: [...m.readBy, event.readerId] }
             : m,

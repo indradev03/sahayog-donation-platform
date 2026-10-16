@@ -33,6 +33,10 @@ export interface IConversation extends Document {
   // Per user only — the other participant and all messages are unaffected.
   // Cleared when a new message is sent so the chat reappears for both.
   hiddenFor: mongoose.Types.ObjectId[];
+  // When each participant last deleted the chat. That participant only sees
+  // messages sent after this point; the other participant's view is unchanged.
+  donorClearedAt?: Date | null;
+  ngoClearedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -93,6 +97,14 @@ const ConversationSchema = new Schema<IConversation>(
         type: Schema.Types.ObjectId,
       },
     ],
+    donorClearedAt: {
+      type: Date,
+      default: null,
+    },
+    ngoClearedAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 );

@@ -6,8 +6,10 @@ import {
 } from "../models/conversation.model";
 import { IMessage } from "../models/message.model";
 import {
+  clearedAtField,
   ConversationRepository,
   MessageRepository,
+  MessageScope,
   ParticipantField,
 } from "../repositories/chat.repository";
 import { HttpException } from "../exceptions/http-exception";
@@ -53,6 +55,20 @@ const sameTime = (a?: Date | null, b?: Date | null) =>
 
 const participantField = (actor: ChatActor): ParticipantField =>
   actor.role === "donor" ? "donorId" : "ngoId";
+
+// When this user last deleted the chat; they only see messages after it
+const clearedAtFor = (
+  conversation: IConversation,
+  actor: ChatActor,
+): Date | null => conversation[clearedAtField(participantField(actor))] ?? null;
+
+const scopeFor = (
+  conversation: IConversation,
+  actor: ChatActor,
+): MessageScope => ({
+  conversationId: conversation._id as mongoose.Types.ObjectId,
+  after: clearedAtFor(conversation, actor),
+});
 
 // Conversation status implied by the donation's workflow status
 const statusForDonation = (
@@ -118,6 +134,13 @@ export class ChatService {
             profileImage: donor?.profileImage || undefined,
           };
 
+    // A preview from before this user deleted the chat is not theirs to see
+    const clearedAt = clearedAtFor(conversation, actor);
+    const hasVisibleLast =
+      !!conversation.lastMessageAt &&
+      (!clearedAt ||
+        new Date(conversation.lastMessageAt).getTime() > clearedAt.getTime());
+
     return {
       _id: conversation._id.toString(),
       status: conversation.status,
@@ -134,11 +157,12 @@ export class ChatService {
           }
         : { _id: null, title: conversation.donationTitle },
       participant,
-      lastMessage: conversation.lastMessage ?? null,
-      lastMessageAt: conversation.lastMessageAt
-        ? new Date(conversation.lastMessageAt).toISOString()
+      lastMessage: hasVisibleLast ? (conversation.lastMessage ?? null) : null,
+      lastMessageAt: hasVisibleLast
+        ? new Date(conversation.lastMessageAt!).toISOString()
         : null,
       lastMessageFromMe:
+        hasVisibleLast &&
         !!conversation.lastMessageSenderId &&
         conversation.lastMessageSenderId.toString() === actor.id,
       unreadCount,
@@ -283,7 +307,7 @@ export class ChatService {
 
         const [unreadMap, total] = await Promise.all([
           MessageRepository.countUnreadByConversation(
-            [conversation._id as mongoose.Types.ObjectId],
+            [scopeFor(conversation, actor)],
             actor.id,
           ),
           this.getUnreadTotal(actor),
@@ -442,7 +466,7 @@ export class ChatService {
     ]);
 
     const unread = await MessageRepository.countUnreadByConversation(
-      conversations.map((c) => c._id as mongoose.Types.ObjectId),
+      conversations.map((c) => scopeFor(c, actor)),
       actor.id,
     );
 
@@ -467,12 +491,12 @@ export class ChatService {
     actor: ChatActor,
     conversationId: string,
   ): Promise<ConversationSummary> {
-    await this.getConversationForActor(actor, conversationId);
+    const own = await this.getConversationForActor(actor, conversationId);
 
     const [conversation, unread] = await Promise.all([
       ConversationRepository.findByIdPopulated(conversationId),
       MessageRepository.countUnreadByConversation(
-        [new mongoose.Types.ObjectId(conversationId)],
+        [scopeFor(own, actor)],
         actor.id,
       ),
     ]);
@@ -548,7 +572,10 @@ export class ChatService {
     limit: number,
     before?: string,
   ): Promise<MessagePage> {
-    await this.getConversationForActor(actor, conversationId);
+    const conversation = await this.getConversationForActor(
+      actor,
+      conversationId,
+    );
 
     let cursor: { createdAt: Date; _id: mongoose.Types.ObjectId } | undefined;
     if (before) {
@@ -569,6 +596,7 @@ export class ChatService {
       conversationId,
       limit + 1,
       cursor,
+      clearedAtFor(conversation, actor),
     );
     const hasMore = docs.length > limit;
     const page = docs.slice(0, limit).reverse();
@@ -582,11 +610,16 @@ export class ChatService {
 
   // ── MARK AS READ (only ever for the requesting user)
   async markAsRead(actor: ChatActor, conversationId: string) {
-    await this.getConversationForActor(actor, conversationId);
+    const conversation = await this.getConversationForActor(
+      actor,
+      conversationId,
+    );
+    const clearedAt = clearedAtFor(conversation, actor);
 
     const result = await MessageRepository.markConversationRead(
       conversationId,
       actor.id,
+      clearedAt,
     );
     const unreadTotal = await this.getUnreadTotal(actor);
 
@@ -595,6 +628,8 @@ export class ChatService {
         conversationId,
         readerId: actor.id,
         readAt: new Date().toISOString(),
+        // Messages up to here were deleted by the reader and stay unread
+        since: clearedAt ? clearedAt.toISOString() : null,
       });
       await this.notifyConversationChanged(conversationId);
     }
@@ -602,14 +637,31 @@ export class ChatService {
     return { markedCount: result.modifiedCount, unreadTotal };
   }
 
-  // ── DELETE CHAT (hide from the requesting user's list only)
-  // Nothing is deleted: the other participant keeps the conversation, and
-  // every message, donation and claim record is preserved.
+  // ── DELETE CHAT (for the requesting user only)
+  // Removes the chat from their list and clears their history: if it comes
+  // back (a new message, or reopening it from the donation) they only see
+  // messages sent after this point. Nothing is deleted from the database, so
+  // the other participant keeps the full conversation, and every message,
+  // donation and claim record is preserved.
   async hideConversation(actor: ChatActor, conversationId: string) {
     // Throws 404 unless the requester is a participant
-    await this.getConversationForActor(actor, conversationId);
+    const conversation = await this.getConversationForActor(
+      actor,
+      conversationId,
+    );
 
-    await ConversationRepository.hideForUser(conversationId, actor.id);
+    // Never before the latest message, so the whole current history is cleared
+    const lastAt = conversation.lastMessageAt
+      ? new Date(conversation.lastMessageAt).getTime()
+      : 0;
+    const clearedAt = new Date(Math.max(Date.now(), lastAt));
+
+    await ConversationRepository.clearForUser(
+      conversationId,
+      participantField(actor),
+      actor.id,
+      clearedAt,
+    );
     const unreadTotal = await this.getUnreadTotal(actor);
 
     // Keep the user's other tabs/devices in sync
@@ -621,11 +673,11 @@ export class ChatService {
 
   // ── UNREAD TOTAL (sidebar badge)
   async getUnreadTotal(actor: ChatActor): Promise<number> {
-    const ids = await ConversationRepository.findIdsByParticipant(
+    const scopes = await ConversationRepository.findScopesByParticipant(
       participantField(actor),
       actor.id,
     );
-    return MessageRepository.countUnread(ids, actor.id);
+    return MessageRepository.countUnread(scopes, actor.id);
   }
 }
 

@@ -70,6 +70,8 @@ export interface MessageReadEvent {
   conversationId: string;
   readerId: string;
   readAt: string;
+  // The reader deleted the chat at this time; earlier messages stay unread
+  since: string | null;
 }
 
 export interface ConversationHiddenEvent {
