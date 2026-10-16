@@ -2,7 +2,6 @@ import mongoose from "mongoose";
 import Conversation, {
   IConversation,
   ConversationClosedReason,
-  ConversationStatus,
 } from "../models/conversation.model";
 import Message, { IMessage, MessageSenderRole } from "../models/message.model";
 
@@ -10,7 +9,6 @@ const toObjectId = (id: string | mongoose.Types.ObjectId) =>
   typeof id === "string" ? new mongoose.Types.ObjectId(id) : id;
 
 // Fields the inbox and chat header need from related documents
-const DONATION_FIELDS = "title photos status category quantity unit";
 const DONOR_FIELDS = "fullName profileImage";
 const NGO_FIELDS = "organizationName profileImage isVerified";
 
@@ -52,7 +50,6 @@ export const ConversationRepository = {
 
   async findByIdPopulated(id: string): Promise<IConversation | null> {
     return await Conversation.findById(id)
-      .populate("donationId", DONATION_FIELDS)
       .populate("donorId", DONOR_FIELDS)
       .populate("ngoId", NGO_FIELDS);
   },
@@ -77,7 +74,6 @@ export const ConversationRepository = {
       .sort({ lastActivityAt: -1, _id: -1 })
       .skip(skip)
       .limit(limit)
-      .populate("donationId", DONATION_FIELDS)
       .populate("donorId", DONOR_FIELDS)
       .populate("ngoId", NGO_FIELDS);
   },
@@ -104,6 +100,7 @@ export const ConversationRepository = {
     }));
   },
 
+  // Conversations currently about this donation
   async findByDonation(donationId: string): Promise<IConversation[]> {
     return await Conversation.find({ donationId });
   },
@@ -118,66 +115,48 @@ export const ConversationRepository = {
     });
   },
 
-  // ── Claim → conversation
-  // Idempotent: the (donation, ngo, claimedAt) key is unique, so repeated or
-  // concurrent calls for the same claim all resolve to the same document.
-  async upsertForClaim(data: {
-    donationId: string;
-    donorId: string;
-    ngoId: string;
-    claimedAt: Date | null;
-    donationTitle: string;
-    status: ConversationStatus;
-  }): Promise<{ conversation: IConversation; created: boolean }> {
-    const key = {
-      donationId: toObjectId(data.donationId),
-      ngoId: toObjectId(data.ngoId),
-      claimedAt: data.claimedAt,
+  async findPair(
+    donorId: string,
+    ngoId: string,
+  ): Promise<IConversation | null> {
+    return await Conversation.findOne({
+      donorId: toObjectId(donorId),
+      ngoId: toObjectId(ngoId),
+    });
+  },
+
+  // ── Donor ↔ NGO pair → conversation
+  // Idempotent: (donorId, ngoId) is unique, so repeated or concurrent calls
+  // for the same pair all resolve to the same document.
+  async upsertPair(
+    donorId: string,
+    ngoId: string,
+    set: Record<string, unknown>,
+    unset: Record<string, ""> = {},
+  ): Promise<IConversation> {
+    const key = { donorId: toObjectId(donorId), ngoId: toObjectId(ngoId) };
+    const update: any = {
+      $set: set,
+      $setOnInsert: { ...key, lastActivityAt: new Date() },
     };
+    if (Object.keys(unset).length) update.$unset = unset;
 
     try {
-      const result = await Conversation.findOneAndUpdate(
-        key,
-        {
-          $setOnInsert: {
-            ...key,
-            donorId: toObjectId(data.donorId),
-            donationTitle: data.donationTitle,
-            status: data.status,
-            lastActivityAt: new Date(),
-          },
-        },
-        { upsert: true, new: true, includeResultMetadata: true },
-      );
-      return {
-        conversation: result.value!,
-        created: !result.lastErrorObject?.updatedExisting,
-      };
+      return (await Conversation.findOneAndUpdate(key, update, {
+        upsert: true,
+        new: true,
+      }))!;
     } catch (error: any) {
-      // Lost an upsert race against an identical request — read the winner
+      // Lost an upsert race against an identical request — apply to the winner
       if (error?.code === 11000) {
-        const existing = await Conversation.findOne(key);
-        if (existing) return { conversation: existing, created: false };
+        delete update.$setOnInsert;
+        const existing = await Conversation.findOneAndUpdate(key, update, {
+          new: true,
+        });
+        if (existing) return existing;
       }
       throw error;
     }
-  },
-
-  // Close the donation's open conversations that belong to any other claim
-  async closeOtherClaims(
-    donationId: string,
-    ngoId: string,
-    claimedAt: Date | null,
-    reason: ConversationClosedReason,
-  ) {
-    return await Conversation.updateMany(
-      {
-        donationId,
-        status: { $ne: "closed" },
-        $nor: [{ ngoId: toObjectId(ngoId), claimedAt }],
-      },
-      { $set: { status: "closed", closedReason: reason, closedAt: new Date() } },
-    );
   },
 
   async closeByNgo(ngoId: string, reason: ConversationClosedReason) {
@@ -191,19 +170,6 @@ export const ConversationRepository = {
     const ids = await Conversation.find({ donorId }).distinct("_id");
     await Message.deleteMany({ conversationId: { $in: ids } });
     return await Conversation.deleteMany({ _id: { $in: ids } });
-  },
-
-  async setStatus(
-    id: string,
-    status: ConversationStatus,
-    closedReason?: ConversationClosedReason,
-  ): Promise<IConversation | null> {
-    const update: any =
-      status === "closed"
-        ? { $set: { status, closedReason, closedAt: new Date() } }
-        : { $set: { status }, $unset: { closedReason: "", closedAt: "" } };
-
-    return await Conversation.findByIdAndUpdate(id, update, { new: true });
   },
 
   // ── Per-user visibility

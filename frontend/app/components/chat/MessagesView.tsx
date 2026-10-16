@@ -222,11 +222,7 @@ export default function MessagesView({ role }: { role: ChatRole }) {
 
   const search = query.trim().toLowerCase();
   const visibleConversations = search
-    ? conversations.filter(
-        (c) =>
-          c.participant.name.toLowerCase().includes(search) ||
-          c.donation.title.toLowerCase().includes(search),
-      )
+    ? conversations.filter((c) => c.participant.name.toLowerCase().includes(search))
     : conversations;
 
   return (

@@ -15,21 +15,44 @@ export type ChatParticipant = {
   isVerified?: boolean;
 };
 
-export type ConversationDonation = {
-  _id: string | null; // null when the donation was deleted
+// The other participant as shown in the profile panel. Contact details are
+// only sent while the two share at least one donation.
+export type ParticipantProfile = ChatParticipant & {
+  email?: string;
+  phoneNumber?: string; // donors only
+  address?: string;
+  contactPerson?: string; // NGOs only
+  impactDescription?: string; // NGOs only
+  yearEstablished?: string; // NGOs only
+  memberSince?: string;
+};
+
+export type SharedDonationStatus = "Claimed" | "PickedUp" | "Completed";
+
+// A donation shared by exactly this donor and this NGO
+export type SharedDonation = {
+  _id: string;
   title: string;
   photo?: string;
-  status?: "Available" | "Claimed" | "PickedUp" | "Completed";
-  category?: string;
-  quantity?: number;
-  unit?: string;
+  category: string;
+  quantity: number;
+  unit: string;
+  status: SharedDonationStatus;
+  pickupAddress: string;
+  claimedAt: string | null;
+  updatedAt: string;
+};
+
+export type ConversationProfile = {
+  participant: ParticipantProfile;
+  donations: SharedDonation[]; // newest claim first
+  counts: { claimed: number; pickedUp: number; completed: number };
 };
 
 export type Conversation = {
   _id: string;
   status: ConversationStatus;
   canSend: boolean;
-  donation: ConversationDonation;
   participant: ChatParticipant;
   lastMessage: string | null;
   lastMessageAt: string | null;
@@ -137,6 +160,14 @@ export const sendMessageApi = async (
     message,
     clientMessageId,
   });
+  return res.data;
+};
+
+// ── PARTICIPANT PROFILE (+ donations shared with them)
+export const getConversationProfileApi = async (
+  id: string,
+): Promise<ApiResponse<ConversationProfile>> => {
+  const res = await axiosInstance.get(API.CHAT.PROFILE(id));
   return res.data;
 };
 

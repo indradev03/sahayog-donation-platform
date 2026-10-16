@@ -38,6 +38,12 @@ router.get(
   chatController.getConversation.bind(chatController),
 );
 
+// The other participant's profile and the donations shared with them
+router.get(
+  "/conversations/:id/profile",
+  chatController.getParticipantProfile.bind(chatController),
+);
+
 // Message history (?before=<messageId>&limit=)
 router.get(
   "/conversations/:id/messages",

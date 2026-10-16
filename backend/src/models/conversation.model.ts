@@ -9,15 +9,18 @@ export type ConversationClosedReason =
   | "account_deleted";
 
 /**
- * One conversation per claim: the donor of a donation and the NGO that
- * claimed it. A release closes it; a later claim (by any NGO) opens a new one,
- * so older history is never mixed with a new pairing.
+ * One conversation per donor ↔ NGO pair, like a direct message thread. Every
+ * donation the NGO claims from that donor is coordinated in the same thread;
+ * donationId points at the donation it is currently about. The status follows
+ * the pair's donations: active while any claim is in progress, completed when
+ * only completed ones remain, closed when none are left (released/deleted).
  */
 export interface IConversation extends Document {
+  // The donation the conversation is currently about
   donationId: mongoose.Types.ObjectId;
   donorId: mongoose.Types.ObjectId;
   ngoId: mongoose.Types.ObjectId;
-  // Donation.claimedAt of the claim this conversation belongs to
+  // Donation.claimedAt of that donation's claim
   claimedAt?: Date | null;
   // Kept so the conversation still has a name if the donation is deleted
   donationTitle: string;
@@ -109,18 +112,12 @@ const ConversationSchema = new Schema<IConversation>(
   { timestamps: true },
 );
 
-// One conversation per claim — repeated or concurrent claim handling
+// One conversation per donor ↔ NGO pair — repeated or concurrent setup
 // upserts onto this key instead of creating duplicates
-ConversationSchema.index(
-  { donationId: 1, ngoId: 1, claimedAt: 1 },
-  { unique: true },
-);
+ConversationSchema.index({ donorId: 1, ngoId: 1 }, { unique: true });
 
-// A donation never has more than one open (active) conversation
-ConversationSchema.index(
-  { donationId: 1 },
-  { unique: true, partialFilterExpression: { status: "active" } },
-);
+// Conversations currently about a donation (workflow sync)
+ConversationSchema.index({ donationId: 1 });
 
 // Inbox listing for each side
 ConversationSchema.index({ donorId: 1, lastActivityAt: -1 });

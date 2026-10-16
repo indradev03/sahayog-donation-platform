@@ -83,6 +83,7 @@ export const API = {
   CHAT: {
     CONVERSATIONS: "/chat/conversations",
     CONVERSATION: (id: string) => `/chat/conversations/${id}`,
+    PROFILE: (id: string) => `/chat/conversations/${id}/profile`,
     MESSAGES: (id: string) => `/chat/conversations/${id}/messages`,
     MARK_READ: (id: string) => `/chat/conversations/${id}/read`,
     UNREAD_COUNT: "/chat/unread-count",

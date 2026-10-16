@@ -11,10 +11,14 @@ export default function ChatAvatar({
 }: {
   name: string;
   image?: string;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
 }) {
   const [broken, setBroken] = useState(false);
-  const dims = size === "sm" ? "w-10 h-10 text-sm" : "w-11 h-11 text-base";
+  const dims = {
+    sm: "w-10 h-10 text-sm",
+    md: "w-11 h-11 text-base",
+    lg: "w-20 h-20 text-2xl",
+  }[size];
 
   if (image && !broken) {
     return (

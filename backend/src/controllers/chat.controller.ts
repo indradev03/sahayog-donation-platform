@@ -76,6 +76,31 @@ export class ChatController {
     }
   }
 
+  // GET THE OTHER PARTICIPANT'S PROFILE
+
+  async getParticipantProfile(req: Request, res: Response) {
+    try {
+      const actor = toChatActor(req.user);
+      const profile = await chatService.getParticipantProfile(
+        actor,
+        req.params.id,
+      );
+
+      return ApiResponseHelper.success(
+        res,
+        profile,
+        200,
+        "Profile fetched successfully",
+      );
+    } catch (error: any) {
+      return ApiResponseHelper.error(
+        res,
+        error.message || "Failed to fetch profile",
+        error.status || 500,
+      );
+    }
+  }
+
   // GET CONVERSATION FOR A DONATION
 
   async getConversationForDonation(req: Request, res: Response) {
