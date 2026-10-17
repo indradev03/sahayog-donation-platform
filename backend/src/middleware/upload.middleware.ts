@@ -7,6 +7,10 @@ import {
   isCloudinaryEnabled,
   CLOUDINARY_ROOT_FOLDER,
 } from "../config/cloudinary";
+import {
+  CHAT_MEDIA_MAX_IMAGE_SIZE,
+  CHAT_MEDIA_MAX_VIDEO_SIZE,
+} from "../config/constant";
 
 const createFolder = (folderPath: string) => {
   if (!fs.existsSync(folderPath)) {
@@ -30,6 +34,16 @@ const allowedTypes = [
 
 const allowedTypesAI = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
+// Allowed types for chat media (images and videos)
+const allowedTypesChatMedia = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "video/mp4",
+  "video/webm",
+];
+
 /**
  * Multer storage engine that streams files to Cloudinary.
  * Sets file.filename and file.path to the Cloudinary secure URL so existing
@@ -38,13 +52,17 @@ const allowedTypesAI = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const createCloudinaryStorage = (mainFolder: string): multer.StorageEngine => ({
   _handleFile(req, file, cb) {
     const isPdf = file.mimetype === "application/pdf";
+    const isVideo = file.mimetype.startsWith("video/");
 
     const uploadStream = cloudinary.uploader.upload_stream(
       {
         folder: `${CLOUDINARY_ROOT_FOLDER}/${mainFolder}`,
-        resource_type: isPdf ? "raw" : "image",
+        resource_type: isPdf ? "raw" : isVideo ? "video" : "image",
         ...(isPdf && {
           public_id: `${Date.now()}-${Math.round(Math.random() * 1e9)}.pdf`,
+        }),
+        ...(isVideo && {
+          chunk_size: 6000000, // 6MB chunks for better video upload
         }),
       },
       (error, result) => {
@@ -62,6 +80,9 @@ const createCloudinaryStorage = (mainFolder: string): multer.StorageEngine => ({
           size: result.bytes,
           public_id: result.public_id,
           resource_type: result.resource_type,
+          width: result.width,
+          height: result.height,
+          duration: result.duration,
         } as Partial<Express.Multer.File>);
       },
     );
@@ -168,3 +189,46 @@ export const uploadDonationPhotos = createUpload("donations", "photos");
 export const uploadAIImage = createUpload("ai", "temp", allowedTypesAI, {
   localOnly: true,
 });
+
+// Chat media upload (images and videos for chat messages)
+export const uploadChatMedia = (() => {
+  const diskStorage = createDiskStorage("chat");
+  const cloudStorage = createCloudinaryStorage("chat");
+
+  const storage: multer.StorageEngine = {
+    _handleFile(req, file, cb) {
+      const engine = isCloudinaryEnabled() ? cloudStorage : diskStorage;
+      engine._handleFile(req, file, cb);
+    },
+    _removeFile(req, file, cb) {
+      const engine = (file as any).public_id ? cloudStorage : diskStorage;
+      engine._removeFile(req, file, cb);
+    },
+  };
+
+  const fileFilter = (
+    req: Request,
+    file: Express.Multer.File,
+    cb: FileFilterCallback,
+  ) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const allowedExt = [".jpg", ".jpeg", ".png", ".webp", ".mp4", ".webm"];
+
+    const isMimeValid = allowedTypesChatMedia.includes(file.mimetype);
+    const isExtValid = allowedExt.includes(ext);
+
+    if (isMimeValid && isExtValid) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only JPG, PNG, WebP images and MP4, WebM videos are allowed"));
+    }
+  };
+
+  return multer({
+    storage,
+    fileFilter,
+    limits: {
+      fileSize: Math.max(CHAT_MEDIA_MAX_IMAGE_SIZE, CHAT_MEDIA_MAX_VIDEO_SIZE),
+    },
+  });
+})();

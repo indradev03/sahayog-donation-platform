@@ -5,6 +5,7 @@ import Conversation, {
 } from "../models/conversation.model";
 import Message, {
   CallLog,
+  MediaAttachment,
   IMessage,
   MessageSenderRole,
 } from "../models/message.model";
@@ -216,6 +217,7 @@ export const ConversationRepository = {
     at: Date,
     senderId: string,
     call: CallLog | null = null,
+    attachment: MediaAttachment | null = null,
   ) {
     return await Conversation.updateOne(
       {
@@ -232,6 +234,7 @@ export const ConversationRepository = {
           lastMessageAt: at,
           lastMessageSenderId: toObjectId(senderId),
           lastMessageCall: call,
+          lastMessageAttachment: attachment,
           lastActivityAt: at,
         },
       },
@@ -267,6 +270,27 @@ export const MessageRepository = {
       ...data,
       type: "call",
       readBy: data.readBy.map(toObjectId),
+    });
+  },
+
+  // A media message (image or video)
+  async createMediaMessage(data: {
+    conversationId: string;
+    senderId: string;
+    senderRole: MessageSenderRole;
+    message: string;
+    attachment: MediaAttachment;
+    clientMessageId?: string;
+  }): Promise<IMessage> {
+    return await Message.create({
+      conversationId: data.conversationId,
+      senderId: data.senderId,
+      senderRole: data.senderRole,
+      type: data.attachment.fileType,
+      message: data.message || "",
+      attachment: data.attachment,
+      clientMessageId: data.clientMessageId,
+      readBy: [toObjectId(data.senderId)],
     });
   },
 

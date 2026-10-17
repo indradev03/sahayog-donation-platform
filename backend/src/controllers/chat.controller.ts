@@ -6,6 +6,7 @@ import {
 } from "../dtos/chat.dto";
 import { HttpException } from "../exceptions/http-exception";
 import { ApiResponseHelper } from "../utils/api-response";
+import { uploadChatMedia } from "../middleware/upload.middleware";
 
 const parseOrThrow = <T>(
   result: { success: true; data: T } | { success: false; error: any },
@@ -244,6 +245,41 @@ export class ChatController {
       return ApiResponseHelper.error(
         res,
         error.message || "Failed to fetch unread count",
+        error.status || 500,
+      );
+    }
+  }
+
+  // UPLOAD MEDIA (image or video for chat message)
+
+  async uploadMedia(req: Request, res: Response) {
+    try {
+      const actor = toChatActor(req.user);
+      const conversation = await chatService.getConversationForActor(
+        actor,
+        req.params.id,
+      );
+
+      if (!req.file) {
+        throw new HttpException(400, "No file uploaded");
+      }
+
+      const mediaData = await chatService.saveMediaAttachment(
+        actor,
+        conversation._id.toString(),
+        req.file,
+      );
+
+      return ApiResponseHelper.success(
+        res,
+        mediaData,
+        200,
+        "Media uploaded successfully",
+      );
+    } catch (error: any) {
+      return ApiResponseHelper.error(
+        res,
+        error.message || "Failed to upload media",
         error.status || 500,
       );
     }

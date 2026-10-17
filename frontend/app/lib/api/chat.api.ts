@@ -56,6 +56,18 @@ export type CallLog = {
   durationSec: number;
 };
 
+// Media attachment for image/video messages
+export type MediaAttachment = {
+  url: string;
+  fileType: "image" | "video";
+  mimeType: string;
+  sizeBytes: number;
+  width?: number;
+  height?: number;
+  durationSec?: number;
+  publicId?: string;
+};
+
 export type Conversation = {
   _id: string;
   status: ConversationStatus;
@@ -65,6 +77,7 @@ export type Conversation = {
   lastMessageAt: string | null;
   lastMessageFromMe: boolean;
   lastMessageCall: CallLog | null; // the latest message is a call log
+  lastMessageAttachment: MediaAttachment | null; // the latest message is media
   unreadCount: number;
   createdAt: string;
   updatedAt: string;
@@ -75,9 +88,10 @@ export type ChatMessage = {
   conversationId: string;
   senderId: string;
   senderRole: ChatRole;
-  type?: "text" | "call";
+  type?: "text" | "call" | "image" | "video";
   message: string;
   call?: CallLog; // set when type is "call"
+  attachment?: MediaAttachment; // set when type is "image" or "video"
   clientMessageId?: string;
   readBy: string[];
   createdAt: string;
@@ -202,5 +216,25 @@ export const getChatUnreadCountApi = async (): Promise<
   ApiResponse<{ count: number }>
 > => {
   const res = await axiosInstance.get(API.CHAT.UNREAD_COUNT);
+  return res.data;
+};
+
+// ── UPLOAD MEDIA (image or video for chat message)
+export const uploadChatMediaApi = async (
+  conversationId: string,
+  file: File,
+): Promise<ApiResponse<MediaAttachment>> => {
+  const formData = new FormData();
+  formData.append("media", file);
+
+  const res = await axiosInstance.post(
+    API.CHAT.CONVERSATION(conversationId) + "/media",
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    },
+  );
   return res.data;
 };
