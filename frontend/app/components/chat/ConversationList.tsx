@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   BadgeCheck,
+  Image as ImageIcon,
   MessageCircle,
   MoreVertical,
   Phone,
@@ -126,16 +127,22 @@ export default function ConversationList({
           : null;
         const preview = callInfo
           ? [callInfo.title, callInfo.detail].filter(Boolean).join(" · ")
-          : c.lastMessage
-            ? `${c.lastMessageFromMe ? `${t("chat.you")} ` : ""}${c.lastMessage}`
-            : t("chat.newConversation");
+          : c.lastMessageAttachment
+            ? c.lastMessageAttachment.fileType === "image"
+              ? "📷 Photo"
+              : "🎥 Video"
+            : c.lastMessage
+              ? `${c.lastMessageFromMe ? `${t("chat.you")} ` : ""}${c.lastMessage}`
+              : t("chat.newConversation");
         const PreviewIcon = callInfo
           ? callInfo.missed
             ? PhoneMissed
             : c.lastMessageCall?.media === "video"
               ? Video
               : Phone
-          : null;
+          : c.lastMessageAttachment
+            ? ImageIcon
+            : null;
 
         return (
           <li

@@ -27,6 +27,8 @@ import {
   Video,
   WifiOff,
 } from "lucide-react";
+import MediaUpload from "./MediaUpload";
+import MediaMessage from "./MediaMessage";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import { useChat } from "@/app/lib/context/ChatContext";
@@ -115,6 +117,7 @@ export default function ChatWindow({
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [draft, setDraft] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
+  const [pendingAttachment, setPendingAttachment] = useState<any>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -286,14 +289,29 @@ export default function ChatWindow({
 
   // ── Send (socket with ack when online, REST otherwise; both idempotent
   //    through clientMessageId, so a retry never creates a duplicate)
-  const deliver = async (text: string, clientMessageId: string): Promise<ChatMessage> => {
+  const deliver = async (
+    text: string,
+    clientMessageId: string,
+    type: "text" | "image" | "video" = "text",
+    attachment?: any,
+  ): Promise<ChatMessage> => {
     const { socket: s, connected: online } = liveRef.current;
+
+    const payload: any = {
+      conversationId,
+      message: text,
+      clientMessageId,
+      type,
+    };
+    if (attachment) {
+      payload.attachment = attachment;
+    }
 
     if (s && online) {
       return new Promise((resolve, reject) => {
         s.timeout(ACK_TIMEOUT_MS).emit(
           "message:send",
-          { conversationId, message: text, clientMessageId },
+          payload,
           (err: Error | null, ack: SocketAck<ChatMessage>) => {
             if (err) return reject(new SendError(t("chat.failed")));
             if (ack.ok) resolve(ack.data);
@@ -310,13 +328,20 @@ export default function ChatWindow({
     }
   };
 
-  const send = async (text: string, clientMessageId = newClientMessageId()) => {
+  const send = async (
+    text: string,
+    clientMessageId = newClientMessageId(),
+    type: "text" | "image" | "video" = "text",
+    attachment?: any,
+  ) => {
     const pending: DisplayMessage = {
       _id: `local-${clientMessageId}`,
       conversationId,
       senderId: "",
       senderRole: myRole,
       message: text,
+      type,
+      ...(attachment && { attachment }),
       clientMessageId,
       readBy: [],
       createdAt: new Date().toISOString(),
@@ -326,7 +351,7 @@ export default function ChatWindow({
     setMessages((prev) => mergeMessages(prev, [pending]));
 
     try {
-      const saved = await deliver(text, clientMessageId);
+      const saved = await deliver(text, clientMessageId, type, attachment);
       setMessages((prev) => mergeMessages(prev, [saved]));
     } catch (err) {
       const message = apiErrorMessage(err) || t("chat.failed");
@@ -344,12 +369,23 @@ export default function ChatWindow({
     }
   };
 
-  const submit = () => {
-    const text = draft.trim();
-    if (!text || !conversation.canSend) return;
-    if (text.length > CHAT_MESSAGE_MAX_LENGTH) return;
+  const submit = async (textOverride?: string, attachmentOverride?: any) => {
+    const text = (textOverride || draft).trim();
+    const attachment = attachmentOverride || pendingAttachment;
+
+    if ((!text && !attachment) || !conversation.canSend) return;
+    if (text && text.length > CHAT_MESSAGE_MAX_LENGTH) return;
+
     setDraft("");
-    send(text);
+    setPendingAttachment(null);
+
+    if (attachment) {
+      // Send media message
+      await send(text, undefined, "image", attachment);
+    } else {
+      // Send text message
+      send(text);
+    }
     inputRef.current?.focus();
   };
 
@@ -562,19 +598,30 @@ export default function ChatWindow({
                   ) : (
                   <div className={`flex ${mine ? "justify-end" : "justify-start"} ${grouped ? "" : "pt-1.5"}`}>
                     <div className={`max-w-[80%] sm:max-w-[70%] flex flex-col ${mine ? "items-end" : "items-start"}`}>
-                      <div
-                        className={`px-3.5 py-2 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] shadow-sm transition-opacity ${
-                          !mine
-                            ? "rounded-2xl rounded-bl-md bg-white text-gray-800 border border-slate-100"
-                            : m.pending === "failed"
-                              ? "rounded-2xl rounded-br-md text-white bg-gradient-to-br from-red-500 to-rose-500"
-                              : `rounded-2xl rounded-br-md text-white bg-gradient-to-br from-emerald-600 to-green-600 ${
-                                  m.pending === "sending" ? "opacity-70" : ""
-                                }`
-                        }`}
-                      >
-                        {m.message}
-                      </div>
+                      {/* Media attachment */}
+                      {m.attachment && (
+                        <div className="mb-2">
+                          <MediaMessage attachment={m.attachment} caption={m.message} />
+                        </div>
+                      )}
+
+                      {/* Text message or caption */}
+                      {m.message && (
+                        <div
+                          className={`px-3.5 py-2 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] shadow-sm transition-opacity ${
+                            !mine
+                              ? "rounded-2xl rounded-bl-md bg-white text-gray-800 border border-slate-100"
+                              : m.pending === "failed"
+                                ? "rounded-2xl rounded-br-md text-white bg-gradient-to-br from-red-500 to-rose-500"
+                                : `rounded-2xl rounded-br-md text-white bg-gradient-to-br from-emerald-600 to-green-600 ${
+                                    m.pending === "sending" ? "opacity-70" : ""
+                                  }`
+                          }`}
+                        >
+                          {m.message}
+                        </div>
+                      )}
+
                       <div className="flex items-center gap-1 mt-0.5 px-1 text-[10px] text-gray-400">
                         {m.pending === "failed" ? (
                           <button
@@ -618,9 +665,18 @@ export default function ChatWindow({
             e.preventDefault();
             submit();
           }}
-          className="shrink-0 border-t border-slate-100 px-3 sm:px-5 py-3 bg-white"
+          className="shrink-0 border-t border-slate-100 px-3 sm:px-5 py-3 bg-white relative"
         >
           <div className="flex items-end gap-2">
+            <MediaUpload
+              conversationId={conversationId}
+              onMediaUploaded={(attachment, caption) => {
+                setPendingAttachment(attachment);
+                setDraft(caption);
+                submit(caption, attachment);
+              }}
+              disabled={loading || !!loadError}
+            />
             <label htmlFor="chat-input" className="sr-only">
               {t("chat.inputPlaceholder")}
             </label>
@@ -638,7 +694,7 @@ export default function ChatWindow({
             />
             <button
               type="submit"
-              disabled={!draft.trim() || loading || !!loadError}
+              disabled={(!draft.trim() && !pendingAttachment) || loading || !!loadError}
               aria-label={t("chat.send")}
               className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-white bg-gradient-to-r from-emerald-600 to-green-600 shadow-md shadow-emerald-500/20 transition hover:scale-[1.04] active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed"
             >

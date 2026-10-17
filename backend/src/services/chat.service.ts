@@ -7,7 +7,7 @@ import {
   ConversationClosedReason,
   ConversationStatus,
 } from "../models/conversation.model";
-import { CallLog, IMessage } from "../models/message.model";
+import { CallLog, MediaAttachment, IMessage } from "../models/message.model";
 import {
   clearedAtField,
   ConversationRepository,
@@ -33,6 +33,7 @@ import {
   MessagePage,
   SharedDonation,
 } from "../types/chat.type";
+import { isCloudinaryUrl, deleteFromCloudinary } from "../config/cloudinary";
 
 // Shared by REST and Socket.IO sends, keyed by user id
 export const messageRateLimiter = new SlidingWindowRateLimiter(
@@ -132,6 +133,18 @@ export const toChatMessage = (doc: IMessage): ChatMessage => ({
       durationSec: doc.call.durationSec || 0,
     },
   }),
+  ...(doc.attachment && {
+    attachment: {
+      url: doc.attachment.url,
+      fileType: doc.attachment.fileType,
+      mimeType: doc.attachment.mimeType,
+      sizeBytes: doc.attachment.sizeBytes,
+      width: doc.attachment.width,
+      height: doc.attachment.height,
+      durationSec: doc.attachment.durationSec,
+      publicId: doc.attachment.publicId,
+    },
+  }),
   clientMessageId: doc.clientMessageId,
   readBy: (doc.readBy || []).map((id) => id.toString()),
   createdAt: new Date(doc.createdAt).toISOString(),
@@ -189,6 +202,19 @@ export class ChatService {
               media: conversation.lastMessageCall.media,
               outcome: conversation.lastMessageCall.outcome,
               durationSec: conversation.lastMessageCall.durationSec || 0,
+            }
+          : null,
+      lastMessageAttachment:
+        hasVisibleLast && conversation.lastMessageAttachment?.url
+          ? {
+              url: conversation.lastMessageAttachment.url,
+              fileType: conversation.lastMessageAttachment.fileType,
+              mimeType: conversation.lastMessageAttachment.mimeType,
+              sizeBytes: conversation.lastMessageAttachment.sizeBytes,
+              width: conversation.lastMessageAttachment.width,
+              height: conversation.lastMessageAttachment.height,
+              durationSec: conversation.lastMessageAttachment.durationSec,
+              publicId: conversation.lastMessageAttachment.publicId,
             }
           : null,
       unreadCount,
@@ -440,7 +466,7 @@ export class ChatService {
         parsed.error.issues.map((e) => e.message).join(", "),
       );
     }
-    const { message: text, clientMessageId } = parsed.data;
+    const { message: text, clientMessageId, type, attachment } = parsed.data;
 
     const conversation = await this.getConversationForActor(
       actor,
@@ -470,13 +496,27 @@ export class ChatService {
 
     let saved: IMessage;
     try {
-      saved = await MessageRepository.create({
-        conversationId,
-        senderId: actor.id,
-        senderRole: actor.role,
-        message: text,
-        clientMessageId,
-      });
+      if (type === "image" || type === "video") {
+        if (!attachment) {
+          throw new HttpException(400, "Attachment is required for media messages");
+        }
+        saved = await MessageRepository.createMediaMessage({
+          conversationId,
+          senderId: actor.id,
+          senderRole: actor.role,
+          message: text || "",
+          attachment,
+          clientMessageId,
+        });
+      } else {
+        saved = await MessageRepository.create({
+          conversationId,
+          senderId: actor.id,
+          senderRole: actor.role,
+          message: text || "",
+          clientMessageId,
+        });
+      }
     } catch (error: any) {
       // Concurrent retry with the same client id won the insert
       if (error?.code === 11000 && clientMessageId) {
@@ -495,11 +535,14 @@ export class ChatService {
     // A new message brings a hidden chat back for both participants
     await ConversationRepository.unhideForAll(conversationId);
 
+    const preview = text || (type === "image" ? "📷 Photo" : "🎥 Video");
     await ConversationRepository.updateLastMessage(
       conversationId,
-      text.length > PREVIEW_LENGTH ? `${text.slice(0, PREVIEW_LENGTH)}…` : text,
+      preview.length > PREVIEW_LENGTH ? `${preview.slice(0, PREVIEW_LENGTH)}…` : preview,
       saved.createdAt,
       actor.id,
+      null,
+      attachment || null,
     );
 
     const message = toChatMessage(saved);
@@ -510,6 +553,39 @@ export class ChatService {
     await this.notifyConversationChanged(conversationId);
 
     return { message, duplicate: false };
+  }
+
+  // ── SAVE MEDIA ATTACHMENT (stores metadata after upload)
+  async saveMediaAttachment(
+    actor: ChatActor,
+    conversationId: string,
+    file: Express.Multer.File,
+  ): Promise<MediaAttachment> {
+    const conversation = await this.getConversationForActor(
+      actor,
+      conversationId,
+    );
+
+    await this.assertCanSend(conversation);
+
+    const isVideo = file.mimetype.startsWith("video/");
+    const fileType: "image" | "video" = isVideo ? "video" : "image";
+
+    const fileWithMetadata = file as any;
+    const attachment: MediaAttachment = {
+      url: file.path || file.filename,
+      fileType,
+      mimeType: file.mimetype,
+      sizeBytes: file.size || 0,
+      ...(fileWithMetadata.width && { width: fileWithMetadata.width }),
+      ...(fileWithMetadata.height && { height: fileWithMetadata.height }),
+      ...(fileWithMetadata.duration && { durationSec: Math.round(fileWithMetadata.duration) }),
+      ...(isCloudinaryUrl(file.path) && {
+        publicId: fileWithMetadata.public_id,
+      }),
+    };
+
+    return attachment;
   }
 
   // ── CALL LOG ("Missed voice call", "Video call · 2:31" …)
@@ -542,6 +618,7 @@ export class ChatService {
       saved.createdAt,
       caller.id,
       call,
+      null,
     );
 
     const message = toChatMessage(saved);
@@ -874,6 +951,15 @@ export class ChatService {
       actor.id,
     );
     return MessageRepository.countUnread(scopes, actor.id);
+  }
+
+  // ── DELETE MEDIA ATTACHMENT (cleanup when message is deleted)
+  async deleteMediaAttachment(attachment: MediaAttachment): Promise<void> {
+    if (isCloudinaryUrl(attachment.url) && attachment.publicId) {
+      await deleteFromCloudinary(attachment.url);
+    }
+    // For local storage, files are in the uploads/ folder
+    // Could add local file deletion here if needed
   }
 }
 

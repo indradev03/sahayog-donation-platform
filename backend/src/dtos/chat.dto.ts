@@ -10,14 +10,27 @@ export const SendMessageDTO = z.object({
   message: z
     .string({ error: "Message is required" })
     .trim()
-    .min(1, "Message cannot be empty")
     .max(
       CHAT_MESSAGE_MAX_LENGTH,
       `Message cannot exceed ${CHAT_MESSAGE_MAX_LENGTH} characters`,
-    ),
+    )
+    .optional(),
   clientMessageId: z
     .string()
     .regex(/^[A-Za-z0-9_-]{8,64}$/, "Invalid client message id")
+    .optional(),
+  type: z.enum(["text", "image", "video"]).default("text"),
+  attachment: z
+    .object({
+      url: z.string().url("Invalid attachment URL"),
+      fileType: z.enum(["image", "video"]),
+      mimeType: z.string(),
+      sizeBytes: z.number().min(0),
+      width: z.number().optional(),
+      height: z.number().optional(),
+      durationSec: z.number().optional(),
+      publicId: z.string().optional(),
+    })
     .optional(),
 });
 

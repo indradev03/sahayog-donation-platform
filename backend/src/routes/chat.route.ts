@@ -4,6 +4,7 @@ import {
   authorizedMiddleware,
   authorizeRoles,
 } from "../middleware/auth.middleware";
+import { uploadChatMedia } from "../middleware/upload.middleware";
 
 const router = Router();
 const chatController = new ChatController();
@@ -67,6 +68,13 @@ router.post(
 router.put(
   "/conversations/:id/read",
   chatController.markAsRead.bind(chatController),
+);
+
+// Upload media (image or video) for a chat message
+router.post(
+  "/conversations/:id/media",
+  uploadChatMedia.single("media"),
+  chatController.uploadMedia.bind(chatController),
 );
 
 export default router;

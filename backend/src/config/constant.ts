@@ -51,6 +51,15 @@ export const CHAT_RATE_LIMIT_MAX: number =
 export const CHAT_RATE_LIMIT_WINDOW_MS: number =
   Number(process.env.CHAT_RATE_LIMIT_WINDOW_MS) || 10_000;
 
+// ── Chat Media Uploads
+// Maximum file size for image uploads (in bytes)
+export const CHAT_MEDIA_MAX_IMAGE_SIZE: number =
+  Number(process.env.CHAT_MEDIA_MAX_IMAGE_SIZE) || 10 * 1024 * 1024; // 10MB default
+
+// Maximum file size for video uploads (in bytes)
+export const CHAT_MEDIA_MAX_VIDEO_SIZE: number =
+  Number(process.env.CHAT_MEDIA_MAX_VIDEO_SIZE) || 50 * 1024 * 1024; // 50MB default
+
 // ── Calls (WebRTC audio/video, signalled over Socket.IO)
 const csv = (value: string | undefined) =>
   (value || "")

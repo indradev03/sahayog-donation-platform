@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
-import type { CallLog } from "./message.model";
+import type { CallLog, MediaAttachment } from "./message.model";
 
 export type ConversationStatus = "active" | "completed" | "closed";
 
@@ -34,6 +34,8 @@ export interface IConversation extends Document {
   // Set when the latest message is a call log, so each side can describe it
   // from their own point of view ("Missed call" vs "No answer")
   lastMessageCall?: CallLog | null;
+  // Set when the latest message is media (image/video)
+  lastMessageAttachment?: MediaAttachment | null;
   // Sort key for the inbox: creation time, then the latest message time
   lastActivityAt: Date;
   // Participants who removed ("deleted") this chat from their own list.
@@ -101,6 +103,22 @@ const ConversationSchema = new Schema<IConversation>(
           media: { type: String, enum: ["audio", "video"] },
           outcome: { type: String, enum: ["completed", "missed", "declined"] },
           durationSec: { type: Number, default: 0 },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
+    lastMessageAttachment: {
+      type: new Schema<MediaAttachment>(
+        {
+          url: { type: String },
+          fileType: { type: String, enum: ["image", "video"] },
+          mimeType: { type: String },
+          sizeBytes: { type: Number },
+          width: { type: Number },
+          height: { type: Number },
+          durationSec: { type: Number },
+          publicId: { type: String },
         },
         { _id: false },
       ),

@@ -2,7 +2,7 @@ import mongoose, { Schema, Document } from "mongoose";
 
 export type MessageSenderRole = "donor" | "ngo";
 
-export type MessageType = "text" | "call";
+export type MessageType = "text" | "call" | "image" | "video";
 export type CallOutcome = "completed" | "missed" | "declined";
 
 // A call shown in the chat history. The sender is whoever placed the call.
@@ -10,6 +10,18 @@ export interface CallLog {
   media: "audio" | "video";
   outcome: CallOutcome;
   durationSec: number; // 0 unless completed
+}
+
+// Media attachment metadata for image/video messages
+export interface MediaAttachment {
+  url: string; // Cloudinary URL or local path
+  fileType: "image" | "video";
+  mimeType: string; // e.g., "image/jpeg", "video/mp4"
+  sizeBytes: number;
+  width?: number; // for images
+  height?: number; // for images
+  durationSec?: number; // for videos
+  publicId?: string; // Cloudinary public_id for deletion
 }
 
 export interface IMessage extends Document {
@@ -20,6 +32,8 @@ export interface IMessage extends Document {
   // Plain-text summary for text-only views; call details are in `call`
   message: string;
   call?: CallLog;
+  // Media attachment for image/video messages
+  attachment?: MediaAttachment;
   // Client-generated id used to make retries idempotent
   clientMessageId?: string;
   // Participants who have read the message (the sender is always included)
@@ -45,13 +59,13 @@ const MessageSchema = new Schema<IMessage>(
     },
     type: {
       type: String,
-      enum: ["text", "call"],
+      enum: ["text", "call", "image", "video"],
       default: "text",
     },
     message: {
       type: String,
-      required: true,
       trim: true,
+      default: "",
     },
     call: {
       type: new Schema<CallLog>(
@@ -63,6 +77,22 @@ const MessageSchema = new Schema<IMessage>(
             required: true,
           },
           durationSec: { type: Number, default: 0, min: 0 },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+    },
+    attachment: {
+      type: new Schema<MediaAttachment>(
+        {
+          url: { type: String, required: true },
+          fileType: { type: String, enum: ["image", "video"], required: true },
+          mimeType: { type: String, required: true },
+          sizeBytes: { type: Number, required: true, min: 0 },
+          width: { type: Number },
+          height: { type: Number },
+          durationSec: { type: Number },
+          publicId: { type: String },
         },
         { _id: false },
       ),

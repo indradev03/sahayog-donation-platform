@@ -1,7 +1,7 @@
 import type { ConversationStatus } from "../models/conversation.model";
-import type { CallLog, MessageSenderRole, MessageType } from "../models/message.model";
+import type { CallLog, MediaAttachment, MessageSenderRole, MessageType } from "../models/message.model";
 
-export type { CallLog };
+export type { CallLog, MediaAttachment };
 
 // Shapes sent to clients over REST and Socket.IO.
 // Mirrored on the frontend in app/lib/api/chat.api.ts.
@@ -62,6 +62,7 @@ export interface ConversationSummary {
   lastMessageAt: string | null;
   lastMessageFromMe: boolean;
   lastMessageCall: CallLog | null; // the latest message is a call log
+  lastMessageAttachment: MediaAttachment | null; // the latest message is media
   unreadCount: number;
   createdAt: string;
   updatedAt: string;
@@ -75,6 +76,7 @@ export interface ChatMessage {
   type: MessageType;
   message: string;
   call?: CallLog; // set when type is "call"
+  attachment?: MediaAttachment; // set when type is "image" or "video"
   clientMessageId?: string;
   readBy: string[];
   createdAt: string;
