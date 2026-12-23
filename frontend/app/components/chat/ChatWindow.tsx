@@ -460,9 +460,9 @@ export default function ChatWindow({
               )}
             </div>
             {connected ? (
-              <p className="text-[11px] text-gray-400">{t("chat.profile.hint")}</p>
+              <p className="text-[11px] text-gray-500">{t("chat.profile.hint")}</p>
             ) : (
-              <p className="flex items-center gap-1 text-[11px] text-amber-600">
+              <p className="flex items-center gap-1 text-[11px] text-amber-700">
                 <WifiOff size={11} /> {t("chat.reconnecting")}
               </p>
             )}
@@ -499,7 +499,7 @@ export default function ChatWindow({
           <MessagesSkeleton />
         ) : loadError ? (
           <div className="h-full flex flex-col items-center justify-center gap-3 text-center">
-            <AlertCircle className="w-8 h-8 text-red-500" />
+            <AlertCircle className="w-8 h-8 text-red-600" />
             <p className="text-sm text-red-600">
               {loadError.message || t("chat.error.messages")}
             </p>
@@ -514,7 +514,7 @@ export default function ChatWindow({
         ) : messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center gap-2 text-center px-6">
             <div className="w-14 h-14 rounded-2xl bg-emerald-100/70 flex items-center justify-center">
-              <MessageCircle className="w-7 h-7 text-emerald-600" />
+              <MessageCircle className="w-7 h-7 text-emerald-700" />
             </div>
             <p className="font-semibold text-gray-800">{t("chat.noMessages")}</p>
             <p className="text-sm text-gray-500">{t("chat.noMessagesDesc")}</p>
@@ -569,7 +569,7 @@ export default function ChatWindow({
                       <div className="flex items-center gap-3 max-w-[85%] sm:max-w-[70%] rounded-2xl bg-white border border-slate-200 shadow-sm pl-3 pr-2 py-2">
                         <span
                           className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                            callInfo.missed ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-700"
+                            callInfo.missed ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"
                           }`}
                           aria-hidden="true"
                         >
@@ -622,7 +622,7 @@ export default function ChatWindow({
                         </div>
                       )}
 
-                      <div className="flex items-center gap-1 mt-0.5 px-1 text-[10px] text-gray-400">
+                      <div className="flex items-center gap-1 mt-0.5 px-1 text-[10px] text-gray-500">
                         {m.pending === "failed" ? (
                           <button
                             type="button"
@@ -641,7 +641,7 @@ export default function ChatWindow({
                             <span>{formatTime(m.createdAt)}</span>
                             {mine &&
                               (seen ? (
-                                <CheckCheck size={13} className="text-emerald-600" aria-label={t("chat.seen")} />
+                                <CheckCheck size={13} className="text-emerald-700" aria-label={t("chat.seen")} />
                               ) : (
                                 <Check size={13} aria-label={t("chat.sent")} />
                               ))}
@@ -690,26 +690,26 @@ export default function ChatWindow({
               onKeyDown={onKeyDown}
               placeholder={t("chat.inputPlaceholder")}
               disabled={loading || !!loadError}
-              className="flex-1 resize-none rounded-2xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition disabled:opacity-60"
+              className="flex-1 resize-none rounded-2xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={(!draft.trim() && !pendingAttachment) || loading || !!loadError}
               aria-label={t("chat.send")}
-              className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-white bg-gradient-to-r from-emerald-600 to-green-600 shadow-md shadow-emerald-500/20 transition hover:scale-[1.04] active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed"
+              className="shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-white bg-gradient-to-r from-emerald-700 to-green-700 shadow-md shadow-emerald-500/20 transition hover:scale-[1.04] active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed"
             >
               <SendHorizontal size={18} />
             </button>
           </div>
           {remaining <= 200 && (
-            <p className={`text-[11px] mt-1 px-2 ${remaining <= 20 ? "text-red-600" : "text-gray-400"}`}>
+            <p className={`text-[11px] mt-1 px-2 ${remaining <= 20 ? "text-red-600" : "text-gray-500"}`}>
               {t("chat.charsLeft", { count: remaining })}
             </p>
           )}
         </form>
       ) : (
         <div className="shrink-0 border-t border-slate-100 px-4 py-3 bg-gray-50 flex items-start gap-2 text-sm text-gray-600">
-          <Lock size={15} className="mt-0.5 shrink-0 text-gray-400" />
+          <Lock size={15} className="mt-0.5 shrink-0 text-gray-500" />
           <p>{t(conversation.status === "completed" ? "chat.completedReadOnly" : "chat.closed")}</p>
         </div>
       )}

@@ -102,7 +102,7 @@ export default function RewardForm({ mode, reward }: RewardFormProps) {
       <div className="mb-6 mt-8">
         <button
           onClick={() => router.back()}
-          className="group flex items-center gap-2 text-emerald-600 hover:text-emerald-700 transition-colors font-medium text-sm"
+          className="group flex items-center gap-2 text-emerald-700 hover:text-emerald-800 transition-colors font-medium text-sm"
         >
           <div className="p-2 bg-emerald-50 rounded-full group-hover:bg-emerald-100 transition-colors">
             <ArrowLeft size={18} />
@@ -117,7 +117,7 @@ export default function RewardForm({ mode, reward }: RewardFormProps) {
       >
         {/* IMAGE SECTION */}
         <div className="space-y-4">
-          <label className="text-xs font-bold uppercase text-slate-400 block">
+          <label className="text-xs font-bold uppercase text-slate-500 block">
             Reward Image
           </label>
           <div className="h-48 w-full md:w-48 overflow-hidden rounded-2xl bg-slate-100 flex items-center justify-center relative">
@@ -248,13 +248,13 @@ export default function RewardForm({ mode, reward }: RewardFormProps) {
             />
           </Field>
 
-          {errors.root && <p className="text-xs text-red-500">{errors.root}</p>}
+          {errors.root && <p className="text-xs text-red-600">{errors.root}</p>}
 
           <div className="flex gap-3 pt-2">
             <button
               type="submit"
               disabled={submitting}
-              className="bg-emerald-500 text-white px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2"
+              className="bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2"
             >
               {submitting && <Loader2 size={14} className="animate-spin" />}
               {mode === "create" ? "Create Reward" : "Save Changes"}
@@ -297,7 +297,7 @@ function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-bold uppercase text-slate-400">
+      <label className="text-xs font-bold uppercase text-slate-500">
         {label}
       </label>
       {children}

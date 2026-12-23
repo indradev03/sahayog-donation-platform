@@ -343,13 +343,13 @@ export default function AdminDonations() {
           <div className="flex flex-col lg:flex-row gap-4">
             {/* Search */}
             <div className="flex-1 relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" />
               <input
                 type="text"
                 placeholder="Search by title, donor, category, or address..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200"
+                className="w-full pl-12 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200"
               />
             </div>
 
@@ -395,7 +395,7 @@ export default function AdminDonations() {
         <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
           {filteredDonations.length === 0 ? (
             <div className="p-12 text-center">
-              <div className="bg-gray-100 text-gray-400 p-4 rounded-2xl inline-flex mb-4">
+              <div className="bg-gray-100 text-gray-600 p-4 rounded-2xl inline-flex mb-4">
                 <Inbox size={32} />
               </div>
               <h3 className="text-xl font-semibold text-gray-900 mb-2">
@@ -437,7 +437,7 @@ export default function AdminDonations() {
                         />
                       ) : (
                         <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center shadow-sm">
-                          <Package className="w-5 h-5 text-gray-400" />
+                          <Package className="w-5 h-5 text-gray-500" />
                         </div>
                       )}
                     </div>
@@ -467,7 +467,7 @@ export default function AdminDonations() {
                     {/* Quantity */}
                     <div className="col-span-1">
                       <div className="flex items-center gap-1 text-sm text-gray-600">
-                        <Package size={14} className="text-gray-400" />
+                        <Package size={14} className="text-gray-500" />
                         <span className="font-medium">
                           {donation.quantity} {donation.unit}
                         </span>
@@ -477,7 +477,7 @@ export default function AdminDonations() {
                     {/* Pickup Address */}
                     <div className="col-span-3 min-w-0">
                       <div className="flex items-center gap-1 text-sm text-gray-600">
-                        <MapPin size={14} className="text-gray-400 shrink-0" />
+                        <MapPin size={14} className="text-gray-500 shrink-0" />
                         <span className="truncate">
                           {donation.pickupAddress}
                         </span>

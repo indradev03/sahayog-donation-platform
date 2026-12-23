@@ -105,7 +105,7 @@ export default function ConversationList({
     return (
       <div className="flex flex-col items-center justify-center text-center px-6 py-16 gap-3">
         <div className="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center">
-          <MessageCircle className="w-7 h-7 text-emerald-600" />
+          <MessageCircle className="w-7 h-7 text-emerald-700" />
         </div>
         <p className="font-semibold text-gray-800">{emptyTitle || t("chat.empty.title")}</p>
         <p className="text-sm text-gray-500 max-w-xs">{emptyText}</p>
@@ -174,14 +174,14 @@ export default function ConversationList({
                     {c.participant.role === "ngo" && c.participant.isVerified && (
                       <BadgeCheck
                         size={14}
-                        className="text-emerald-600 shrink-0"
+                        className="text-emerald-700 shrink-0"
                         aria-label={t("chat.verified")}
                       />
                     )}
                   </span>
                   <span
                     className={`text-[11px] shrink-0 ${
-                      unread ? "text-emerald-700 font-semibold" : "text-gray-400"
+                      unread ? "text-emerald-700 font-semibold" : "text-gray-500"
                     }`}
                   >
                     {formatListTime(c.lastMessageAt || c.createdAt)}
@@ -202,7 +202,7 @@ export default function ConversationList({
                     <span className="truncate">{preview}</span>
                   </p>
                   {unread && (
-                    <span className="shrink-0 min-w-5 h-5 px-1.5 rounded-full bg-emerald-600 text-white text-[10px] font-semibold flex items-center justify-center">
+                    <span className="shrink-0 min-w-5 h-5 px-1.5 rounded-full bg-emerald-700 text-white text-[10px] font-semibold flex items-center justify-center">
                       {c.unreadCount > 99 ? "99+" : c.unreadCount}
                     </span>
                   )}
@@ -221,7 +221,7 @@ export default function ConversationList({
                 className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 ${
                   menuOpen
                     ? "bg-gray-200/80 text-gray-800"
-                    : "text-gray-400 hover:bg-gray-200/70 hover:text-gray-700"
+                    : "text-gray-500 hover:bg-gray-200/70 hover:text-gray-700"
                 }`}
               >
                 <MoreVertical size={16} />

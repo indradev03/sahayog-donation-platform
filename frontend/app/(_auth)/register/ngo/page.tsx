@@ -304,7 +304,7 @@ export default function NGORegister() {
           >
             <AlertCircle
               size={18}
-              className="mt-0.5 shrink-0 text-red-500"
+              className="mt-0.5 shrink-0 text-red-600"
             />
 
             <div>
@@ -373,8 +373,8 @@ export default function NGORegister() {
                         <span
                           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
                             done
-                              ? "border-green-600 bg-green-600 text-white"
-                              : "border-slate-200 bg-white text-slate-400"
+                              ? "border-green-600 bg-green-700 text-white"
+                              : "border-slate-200 bg-white text-slate-500"
                           }`}
                         >
                           {done ? (
@@ -421,7 +421,7 @@ export default function NGORegister() {
 
               <Link
                 href="/login"
-                className="font-bold text-green-600 hover:underline"
+                className="font-bold text-green-700 hover:underline"
               >
                 {t("ngo.login")}
               </Link>
@@ -511,7 +511,7 @@ export default function NGORegister() {
                   >
                     <Calendar
                       size={17}
-                      className="shrink-0 text-green-600"
+                      className="shrink-0 text-green-700"
                     />
 
                     <select
@@ -820,7 +820,7 @@ export default function NGORegister() {
                     {errors.impactDescription}
                   </FieldError>
 
-                  <span className="ml-auto text-xs text-slate-400">
+                  <span className="ml-auto text-xs text-slate-500">
                     {form.impactDescription.length}
                     {t(
                       "ngo.characterCount",
@@ -877,7 +877,7 @@ export default function NGORegister() {
                     href="/legal-support#terms-agreement"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-green-600 hover:underline"
+                    className="font-semibold text-green-700 hover:underline"
                   >
                     {t(
                       "ngo.termsOfService",
@@ -890,7 +890,7 @@ export default function NGORegister() {
                     href="/legal-support#privacy-collect"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-green-600 hover:underline"
+                    className="font-semibold text-green-700 hover:underline"
                   >
                     {t("ngo.privacyPolicy")}
                   </Link>
@@ -916,8 +916,8 @@ export default function NGORegister() {
                   }
                   className={`w-full rounded-xl px-8 py-3.5 text-sm font-bold tracking-wide shadow-lg shadow-green-600/10 transition-all duration-200 sm:w-auto ${
                     !agreedToTerms
-                      ? "cursor-not-allowed border-transparent bg-slate-200 text-slate-400 shadow-none hover:bg-slate-200"
-                      : "transform bg-green-600 text-white hover:bg-green-700 active:scale-[0.99]"
+                      ? "cursor-not-allowed border-transparent bg-slate-200 text-slate-500 shadow-none hover:bg-slate-200"
+                      : "transform bg-green-700 text-white hover:bg-green-800 active:scale-[0.99]"
                   }`}
                 >
                   {loading
@@ -1000,13 +1000,13 @@ function Label({
       {children}
 
       {required && (
-        <span className="text-green-600">
+        <span className="text-green-700">
           *
         </span>
       )}
 
       {optional && (
-        <span className="text-xs font-normal text-slate-400">
+        <span className="text-xs font-normal text-slate-500">
           optional
         </span>
       )}
@@ -1088,7 +1088,7 @@ function Field({
         }`}
       >
 
-        <span className="shrink-0 text-green-600">
+        <span className="shrink-0 text-green-700">
           {icon}
         </span>
 
@@ -1098,7 +1098,7 @@ function Field({
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
           {...props}
-          className="w-full bg-transparent py-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+          className="w-full bg-transparent py-3 text-sm text-slate-800 outline-none placeholder:text-slate-500"
         />
 
         {trailing}
@@ -1111,7 +1111,7 @@ function Field({
       ) : hint ? (
         <p
           id={`${name}-hint`}
-          className="text-xs text-slate-400"
+          className="text-xs text-slate-500"
         >
           {hint}
         </p>
@@ -1138,7 +1138,7 @@ function ToggleVisibility({
       type="button"
       onClick={onClick}
       aria-label={`${shown ? "Hide" : "Show"} ${label}`}
-      className="rounded p-1 text-slate-400 transition-colors hover:text-green-600 focus-visible:ring-2 focus-visible:ring-green-500"
+      className="rounded p-1 text-slate-500 transition-colors hover:text-green-600 focus-visible:ring-2 focus-visible:ring-green-500"
     >
       {shown ? (
         <EyeOff size={17} />
@@ -1194,8 +1194,8 @@ function UploadBox({
           <span
             className={`mb-2.5 flex h-10 w-10 items-center justify-center rounded-full ${
               file
-                ? "bg-green-100 text-green-700"
-                : "bg-slate-100 text-green-600"
+                ? "bg-green-100 text-green-800"
+                : "bg-slate-100 text-green-700"
             }`}
           >
             {file ? (
@@ -1215,7 +1215,7 @@ function UploadBox({
             className={`mt-1 max-w-60 truncate px-2 text-xs ${
               file
                 ? "font-medium text-green-700"
-                : "text-slate-400"
+                : "text-slate-500"
             }`}
           >
             {file

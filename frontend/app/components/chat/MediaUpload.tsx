@@ -124,14 +124,14 @@ export default function MediaUpload({
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-1.5">
               <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                preview.type === "image" ? "bg-emerald-100 text-emerald-600" : "bg-purple-100 text-purple-600"
+                preview.type === "image" ? "bg-emerald-100 text-emerald-700" : "bg-purple-100 text-purple-600"
               }`}>
                 {preview.type === "image" ? <ImageIconLucide size={12} /> : <Video size={12} />}
               </div>
               <span className="text-xs font-semibold text-gray-800">
                 {preview.type === "image" ? "Image" : "Video"}
               </span>
-              <span className="text-[10px] text-gray-400">
+              <span className="text-[10px] text-gray-500">
                 {formatFileSize(preview.file.size)}
               </span>
             </div>
@@ -139,7 +139,7 @@ export default function MediaUpload({
               type="button"
               onClick={handleClose}
               disabled={uploading}
-              className="p-1 hover:bg-gray-100 rounded-full text-gray-400 hover:text-gray-600 transition-colors disabled:opacity-50"
+              className="p-1 hover:bg-gray-100 rounded-full text-gray-500 hover:text-gray-600 transition-colors disabled:opacity-50"
               aria-label="Close"
             >
               <X size={14} />
@@ -198,7 +198,7 @@ export default function MediaUpload({
               type="button"
               onClick={handleUpload}
               disabled={uploading}
-              className="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 rounded-lg shadow-md shadow-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+              className="flex-1 px-3 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-emerald-700 to-green-700 hover:from-emerald-700 hover:to-green-700 rounded-lg shadow-md shadow-emerald-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
             >
               {uploading ? (
                 <>

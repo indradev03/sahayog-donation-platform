@@ -115,7 +115,7 @@ export default function ResetPasswordContent() {
                 className="object-contain"
               />
             </Link>
-            <p className="text-[11px] text-slate-400 font-medium">
+            <p className="text-[11px] text-slate-500 font-medium">
               Connecting kindness with necessity for a better world.
             </p>
           </div>
@@ -131,7 +131,7 @@ export default function ResetPasswordContent() {
           </div>
 
           {errors.root && (
-            <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-medium text-center animate-in fade-in duration-200">
+            <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium text-center animate-in fade-in duration-200">
               {errors.root}
             </div>
           )}
@@ -143,19 +143,19 @@ export default function ResetPasswordContent() {
                 New Password
               </label>
               <div className={inputWrapperClass("newPassword")}>
-                <Lock className="text-emerald-600 w-4 h-4 shrink-0" />
+                <Lock className="text-emerald-700 w-4 h-4 shrink-0" />
                 <input
                   type={showNewPassword ? "text" : "password"}
                   required
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Enter new password"
-                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 font-medium"
+                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-500 font-medium"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className="text-slate-400 hover:text-emerald-600 transition p-1"
+                  className="text-slate-500 hover:text-emerald-600 transition p-1"
                 >
                   {showNewPassword ? (
                     <Eye className="w-4 h-4" />
@@ -172,19 +172,19 @@ export default function ResetPasswordContent() {
                 Confirm Password
               </label>
               <div className={inputWrapperClass("confirmPassword")}>
-                <Lock className="text-emerald-600 w-4 h-4 shrink-0" />
+                <Lock className="text-emerald-700 w-4 h-4 shrink-0" />
                 <input
                   type={showConfirmPassword ? "text" : "password"}
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm new password"
-                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 font-medium"
+                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-500 font-medium"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="text-slate-400 hover:text-emerald-600 transition p-1"
+                  className="text-slate-500 hover:text-emerald-600 transition p-1"
                 >
                   {showConfirmPassword ? (
                     <Eye className="w-4 h-4" />

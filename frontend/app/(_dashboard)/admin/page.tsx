@@ -53,7 +53,7 @@ export default function AdminDashboardHome() {
       label: "Total Donors",
       value: stats?.totalDonors,
       icon: Users,
-      color: "text-emerald-600 bg-emerald-50 border-emerald-100",
+      color: "text-emerald-700 bg-emerald-50 border-emerald-100",
     },
     {
       label: "Total NGOs",
@@ -139,7 +139,7 @@ export default function AdminDashboardHome() {
           <h2 className="text-lg font-bold text-slate-900 tracking-tight">
             Platform Statistics
           </h2>
-          <p className="text-xs text-slate-400 font-medium">
+          <p className="text-xs text-slate-500 font-medium">
             Overview of platform metrics
           </p>
         </div>
@@ -152,8 +152,8 @@ export default function AdminDashboardHome() {
                 className="border border-slate-200 bg-white rounded-md px-5 py-4 md:px-6 md:py-5"
               >
                 <div className="flex items-center gap-2 mb-2">
-                  <IconComponent className="w-4 h-4 text-slate-400" />
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                  <IconComponent className="w-4 h-4 text-slate-500" />
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                     {item.label}
                   </p>
                 </div>
@@ -172,7 +172,7 @@ export default function AdminDashboardHome() {
           <h2 className="text-lg font-bold text-slate-900 tracking-tight">
             Analytics Overview
           </h2>
-          <p className="text-xs text-slate-400 font-medium">
+          <p className="text-xs text-slate-500 font-medium">
             Platform metrics and status breakdown
           </p>
         </div>
@@ -183,7 +183,7 @@ export default function AdminDashboardHome() {
               <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                 Donation Status
               </h3>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-slate-500 font-medium">
                 Overview of donation statuses
               </p>
             </div>
@@ -230,7 +230,7 @@ export default function AdminDashboardHome() {
                 </div>
               </div>
             ) : (
-              <div className="h-64 flex items-center justify-center text-slate-400 text-sm">
+              <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
                 No donation data available
               </div>
             )}
@@ -242,7 +242,7 @@ export default function AdminDashboardHome() {
               <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                 NGO Verification Status
               </h3>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-slate-500 font-medium">
                 Verified vs pending NGOs
               </p>
             </div>
@@ -289,7 +289,7 @@ export default function AdminDashboardHome() {
                 </div>
               </div>
             ) : (
-              <div className="h-64 flex items-center justify-center text-slate-400 text-sm">
+              <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
                 No NGO data available
               </div>
             )}
@@ -301,7 +301,7 @@ export default function AdminDashboardHome() {
               <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                 Reward Status
               </h3>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-slate-500 font-medium">
                 Active vs inactive rewards
               </p>
             </div>
@@ -348,7 +348,7 @@ export default function AdminDashboardHome() {
                 </div>
               </div>
             ) : (
-              <div className="h-64 flex items-center justify-center text-slate-400 text-sm">
+              <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
                 No reward data available
               </div>
             )}
@@ -360,7 +360,7 @@ export default function AdminDashboardHome() {
               <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                 Platform Overview
               </h3>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-slate-500 font-medium">
                 Total counts across platform
               </p>
             </div>
@@ -402,7 +402,7 @@ export default function AdminDashboardHome() {
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-64 flex items-center justify-center text-slate-400 text-sm">
+              <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
                 No overview data available
               </div>
             )}

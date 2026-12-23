@@ -12,7 +12,7 @@ const base =
 
 const variants = {
   green:
-    "bg-gradient-to-r from-emerald-600 to-green-600 text-white hover:shadow-lg hover:scale-[1.02]",
+    "bg-gradient-to-r from-emerald-700 to-green-700 text-white hover:shadow-lg hover:scale-[1.02]",
 
   orange:
     "bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:shadow-lg hover:scale-[1.02]",

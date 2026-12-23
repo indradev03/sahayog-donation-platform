@@ -83,7 +83,7 @@ export default function DonationDetailsModal({
       <div className="my-auto w-full max-w-4xl rounded-2xl bg-white shadow-xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h2 className="text-2xl font-semibold tracking-tight text-emerald-600 font-serif">
+          <h2 className="text-2xl font-semibold tracking-tight text-emerald-700 font-serif">
             {t("ngoDonations.modal.title")}
           </h2>
           <button
@@ -150,7 +150,7 @@ export default function DonationDetailsModal({
                 </div>
               ) : (
                 <div className="aspect-square rounded-2xl bg-gray-100 flex items-center justify-center">
-                  <Package className="w-16 h-16 text-gray-400" />
+                  <Package className="w-16 h-16 text-gray-500" />
                 </div>
               )}
 
@@ -162,7 +162,7 @@ export default function DonationDetailsModal({
                     claimingId === donation._id ||
                     donation.status !== "Available"
                   }
-                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2"
+                  className="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2"
                 >
                   {claimingId === donation._id ? (
                     <>
@@ -183,7 +183,7 @@ export default function DonationDetailsModal({
             <div className="space-y-6">
               {/* Donation Information */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                <h4 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
                   {t("ngoDonations.modal.information")}
                 </h4>
                 <div className="space-y-3">
@@ -207,13 +207,13 @@ export default function DonationDetailsModal({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Package size={16} className="text-gray-400" />
+                      <Package size={16} className="text-gray-500" />
                       <span>
                         {convertToNepaliNumerals(donation.quantity, language === "ne")} {donation.unit}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Calendar size={16} className="text-gray-400" />
+                      <Calendar size={16} className="text-gray-500" />
                       <span>
                         {new Date(donation.createdAt).toLocaleDateString()}
                       </span>
@@ -221,7 +221,7 @@ export default function DonationDetailsModal({
                   </div>
 
                   <div className="flex items-start gap-2 text-sm text-gray-600">
-                    <MapPin size={16} className="text-gray-400 mt-0.5" />
+                    <MapPin size={16} className="text-gray-500 mt-0.5" />
                     <span className="line-clamp-2">
                       {donation.pickupAddress}
                     </span>
@@ -242,7 +242,7 @@ export default function DonationDetailsModal({
 
               {/* Donor Information */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                <h4 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
                   {t("ngoDonations.modal.donorInfo")}
                 </h4>
                 <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl space-y-3">
@@ -255,7 +255,7 @@ export default function DonationDetailsModal({
                       />
                     ) : (
                       <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center">
-                        <User className="w-6 h-6 text-emerald-600" />
+                        <User className="w-6 h-6 text-emerald-700" />
                       </div>
                     )}
                     <div className="flex-1">
@@ -263,20 +263,20 @@ export default function DonationDetailsModal({
                         {donation.donorId?.fullName ?? "Deleted user"}
                       </p>
                       <div className="flex items-center gap-1 text-sm text-gray-500 mt-0.5">
-                        <Mail size={16} className="text-emerald-600" />
+                        <Mail size={16} className="text-emerald-700" />
                         <span>{donation.donorId?.email ?? "—"}</span>
                       </div>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-3 pt-2 border-t border-emerald-200">
                     <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Phone size={16} className="text-emerald-600" />
+                      <Phone size={16} className="text-emerald-700" />
                       <span>{donation.donorId?.phoneNumber ?? "—"}</span>
                     </div>
                     <div className="flex items-start gap-2 text-sm text-gray-600">
                       <MapPin
                         size={16}
-                        className="text-emerald-600 mt-0.5 shrink-0"
+                        className="text-emerald-700 mt-0.5 shrink-0"
                       />
                       <span className="line-clamp-2">
                         {donation.pickupAddress}

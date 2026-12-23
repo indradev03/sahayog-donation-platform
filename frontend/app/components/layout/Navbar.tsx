@@ -187,7 +187,7 @@ const Navbar = () => {
             className={`px-4 py-2 rounded-full font-medium transition
             ${
               pathname === "/login"
-                ? "bg-linear-to-r from-emerald-600 to-green-600 text-white"
+                ? "bg-linear-to-r from-emerald-700 to-green-700 text-white"
                 : "text-black hover:text-emerald-700"
             }`}
           >
@@ -199,7 +199,7 @@ const Navbar = () => {
             className={`px-4 py-2 rounded-full font-medium transition
             ${
               pathname.startsWith("/register")
-                ? "bg-linear-to-r from-emerald-500 to-green-600 text-white"
+                ? "bg-linear-to-r from-emerald-700 to-green-700 text-white"
                 : "text-black hover:text-emerald-700"
             }`}
           >

@@ -229,7 +229,7 @@ export default function MessagesView({ role }: { role: ChatRole }) {
     <Shell
       header={
         <>
-          <h1 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
+          <h1 className="text-3xl font-semibold tracking-tight text-emerald-700 font-serif">
             {t("chat.title")}
           </h1>
           <p className="text-gray-500 mt-2">
@@ -249,7 +249,7 @@ export default function MessagesView({ role }: { role: ChatRole }) {
           <div className="relative">
             <Search
               size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"
             />
             <label htmlFor="chat-search" className="sr-only">
               {t("chat.search.placeholder")}
@@ -264,14 +264,14 @@ export default function MessagesView({ role }: { role: ChatRole }) {
               }}
               placeholder={t("chat.search.placeholder")}
               autoComplete="off"
-              className="w-full rounded-xl border border-gray-200 bg-gray-50 pl-9 pr-9 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition [&::-webkit-search-cancel-button]:hidden"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 pl-9 pr-9 py-2 text-sm text-gray-800 placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label={t("chat.search.clear")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-200 hover:text-gray-700 transition-colors"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-gray-700 transition-colors"
               >
                 <X size={14} />
               </button>
@@ -324,7 +324,7 @@ export default function MessagesView({ role }: { role: ChatRole }) {
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-center gap-3 px-6 bg-gradient-to-b from-emerald-50/40 to-white">
             <div className="w-16 h-16 rounded-2xl bg-emerald-100/70 flex items-center justify-center">
-              <MessageCircle className="w-8 h-8 text-emerald-600" />
+              <MessageCircle className="w-8 h-8 text-emerald-700" />
             </div>
             <p className="font-semibold text-gray-800">{t("chat.select.title")}</p>
             <p className="text-sm text-gray-500 max-w-xs">{t("chat.select.desc")}</p>

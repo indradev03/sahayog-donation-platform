@@ -107,7 +107,7 @@ function VerifyCodeContent() {
                 className="object-contain"
               />
             </Link>
-            <p className="text-[11px] text-slate-400 font-medium">
+            <p className="text-[11px] text-slate-500 font-medium">
               Connecting kindness with necessity for a better world.
             </p>
           </div>
@@ -123,7 +123,7 @@ function VerifyCodeContent() {
           </div>
 
           {errors.root && (
-            <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-medium text-center animate-in fade-in duration-200">
+            <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium text-center animate-in fade-in duration-200">
               {errors.root}
             </div>
           )}
@@ -135,7 +135,7 @@ function VerifyCodeContent() {
                 Verification Code
               </label>
               <div className={inputWrapperClass("code")}>
-                <Shield className="text-emerald-600 w-4 h-4 shrink-0" />
+                <Shield className="text-emerald-700 w-4 h-4 shrink-0" />
                 <input
                   type="text"
                   required
@@ -143,7 +143,7 @@ function VerifyCodeContent() {
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                   placeholder="Enter 6-digit code"
-                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 font-medium tracking-widest text-center"
+                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-500 font-medium tracking-widest text-center"
                 />
               </div>
             </div>

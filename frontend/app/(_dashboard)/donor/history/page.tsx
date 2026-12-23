@@ -196,7 +196,7 @@ export default function DonationHistory() {
       <div className="flex-shrink-0 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-emerald-600  font-serif">
+            <h1 className="text-3xl font-semibold tracking-tight text-emerald-700  font-serif">
               {t("donationHistory.title")}
             </h1>
             <p className="text-gray-500  mt-2">
@@ -222,7 +222,7 @@ export default function DonationHistory() {
               onClick={() => setStatusFilter(filter.value)}
               className={`shrink-0 whitespace-nowrap px-4 sm:px-6 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 statusFilter === filter.value
-                  ? "bg-linear-to-r bg-green-600 text-white shadow-md"
+                  ? "bg-linear-to-r bg-green-700 text-white shadow-md"
                   : "bg-white  border border-slate-200  text-slate-600  hover:border-emerald-300  hover:bg-emerald-50 "
               }`}
             >

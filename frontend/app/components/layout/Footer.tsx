@@ -116,7 +116,7 @@ const Footer = () => {
 
           {/* Column 2: Explore Navigation (2/12) */}
           <div className="lg:col-span-2 space-y-4">
-            <h4 className="text-xs font-black uppercase tracking-widest text-gray-400">
+            <h4 className="text-xs font-black uppercase tracking-widest text-gray-500">
               {t("footer.explore")}
             </h4>
             <ul className="space-y-3">
@@ -129,7 +129,7 @@ const Footer = () => {
                       onClick={(e) => link.anchor && handleSmoothScroll(e, link.anchor)}
                       className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-emerald-600 transition-colors duration-200 group"
                     >
-                      <Icon className="w-4 h-4 text-gray-400 group-hover:text-emerald-500 transition-colors" />
+                      <Icon className="w-4 h-4 text-gray-500 group-hover:text-emerald-500 transition-colors" />
                       <span>{link.name}</span>
                     </a>
                   </li>
@@ -140,7 +140,7 @@ const Footer = () => {
 
           {/* Column 3: Legal & Support (3/12) */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-xs font-black uppercase tracking-widest text-gray-400">
+            <h4 className="text-xs font-black uppercase tracking-widest text-gray-500">
               {t("footer.legalSupport")}
             </h4>
             <ul className="space-y-3">
@@ -153,7 +153,7 @@ const Footer = () => {
                       onClick={(e) => handleLegalLinkClick(e, link.path)}
                       className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-emerald-600 transition-colors duration-200 group"
                     >
-                      <Icon className="w-4 h-4 text-gray-400 group-hover:text-emerald-500 transition-colors" />
+                      <Icon className="w-4 h-4 text-gray-500 group-hover:text-emerald-500 transition-colors" />
                       <span>{link.name}</span>
                     </a>
                   </li>
@@ -164,12 +164,12 @@ const Footer = () => {
 
           {/* Column 4: Get in Touch (3/12) */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-xs font-black uppercase tracking-widest text-gray-400">
+            <h4 className="text-xs font-black uppercase tracking-widest text-gray-500">
               {t("footer.getInTouch")}
             </h4>
             <ul className="space-y-3 text-sm font-semibold text-gray-600">
               <li className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-gray-400 shrink-0" />
+                <Mail className="w-4 h-4 text-gray-500 shrink-0" />
                 <a
                   href="mailto:support@sahayog.org"
                   className="hover:text-emerald-600 transition break-all"
@@ -178,7 +178,7 @@ const Footer = () => {
                 </a>
               </li>
               <li className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-gray-400 shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-gray-500 shrink-0 mt-0.5" />
                 <span className="leading-tight text-gray-500 font-medium">
                   {t("footer.location")}
                 </span>
@@ -189,7 +189,7 @@ const Footer = () => {
 
         {/* Bottom Metadata Bar */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-xs font-semibold text-gray-400 tracking-tight text-center sm:text-left">
+          <div className="text-xs font-semibold text-gray-500 tracking-tight text-center sm:text-left">
             {t("footer.copyright").replace("{year}", new Date().getFullYear().toString())}
           </div>
 

@@ -177,7 +177,7 @@ export default function DonorRewardsPage() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
+            <h1 className="text-3xl font-semibold tracking-tight text-emerald-700 font-serif">
               {t("rewards.title")}
             </h1>
             <p className="text-sm text-slate-500 mt-1">
@@ -206,7 +206,7 @@ export default function DonorRewardsPage() {
                 onClick={() => setFilter(item.value)}
                 className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition ${
                   isActive
-                    ? "bg-green-600 text-white"
+                    ? "bg-green-700 text-white"
                     : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
                 }`}
               >
@@ -227,7 +227,7 @@ export default function DonorRewardsPage() {
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
             <Gift size={48} className="mx-auto text-slate-300 mb-4" />
             <p className="font-medium text-slate-500">{t("rewards.noRewards")}</p>
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-slate-500 mt-1">
               {t("rewards.noRewardsDesc")}
             </p>
           </div>
@@ -298,7 +298,7 @@ export default function DonorRewardsPage() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-slate-500">{t("rewards.points")}</span>
-                      <span className="font-semibold text-emerald-600">
+                      <span className="font-semibold text-emerald-700">
                         {reward.requiredPoints} {t("rewards.pts")}
                       </span>
                     </div>
@@ -331,7 +331,7 @@ export default function DonorRewardsPage() {
                             handleClaim(reward._id, reward.requiredPoints)
                           }
                           disabled={claiming === reward._id}
-                          className="w-full bg-emerald-600 text-white px-4 py-4 rounded-xl text-xs font-semibold hover:bg-emerald-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-auto"
+                          className="w-full bg-emerald-700 text-white px-4 py-4 rounded-xl text-xs font-semibold hover:bg-emerald-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-auto"
                         >
                           {claiming === reward._id ? (
                             <>
@@ -348,7 +348,7 @@ export default function DonorRewardsPage() {
                       ) : (
                         <button
                           disabled
-                          className="w-full bg-slate-100 text-slate-400 px-4 py-2 rounded-xl text-xs font-semibold cursor-not-allowed flex items-center justify-center gap-2 mt-auto"
+                          className="w-full bg-slate-100 text-slate-600 px-4 py-2 rounded-xl text-xs font-semibold cursor-not-allowed flex items-center justify-center gap-2 mt-auto"
                         >
                           {!reward.isActive ? (
                             <>

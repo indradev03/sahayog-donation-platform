@@ -209,7 +209,7 @@ export default function EditDonation() {
       <div className="mb-10 pb-6 border-b-2 border-emerald-600">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-serif font-semibold text-emerald-600">
+            <h1 className="text-3xl font-serif font-semibold text-emerald-700">
               {t("editDonation.title")}
             </h1>
             <p className="text-sm text-gray-500 mt-2">
@@ -218,7 +218,7 @@ export default function EditDonation() {
           </div>
           <button
             onClick={() => router.back()}
-            className="group flex items-center gap-2 text-emerald-600 hover:text-emerald-700 transition-colors font-medium text-sm"
+            className="group flex items-center gap-2 text-emerald-700 hover:text-emerald-800 transition-colors font-medium text-sm"
           >
             <div className="p-2 bg-emerald-50 rounded-full group-hover:bg-emerald-100 transition-colors">
               <ArrowLeft size={18} />
@@ -233,7 +233,7 @@ export default function EditDonation() {
         {/* Section 1 — two-column layout: fields left, photos right */}
         <section>
           <div className="flex items-baseline gap-3 mb-6">
-            <span className="text-xs font-mono text-emerald-600">01</span>
+            <span className="text-xs font-mono text-emerald-700">01</span>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-800 border-b border-emerald-200 pb-2 flex-1">
               {t("createDonation.section.itemDetails")}
             </h2>
@@ -246,7 +246,7 @@ export default function EditDonation() {
                 {/* Category */}
                 <div className="sm:col-span-2">
                   <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                    {t("createDonation.label.category")} <span className="text-gray-400">{t("createDonation.hint.required")}</span>
+                    {t("createDonation.label.category")} <span className="text-gray-500">{t("createDonation.hint.required")}</span>
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     {(["Food", "Clothes", "Others"] as const).map((cat) => (
@@ -255,7 +255,7 @@ export default function EditDonation() {
                         className={`flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium cursor-pointer transition-all select-none rounded-lg border
                           ${
                             formData.category === cat
-                              ? "bg-emerald-600 text-white border-emerald-600"
+                              ? "bg-emerald-700 text-white border-emerald-600"
                               : "bg-white text-gray-600 border-gray-300 hover:bg-emerald-50"
                           }`}
                       >
@@ -280,10 +280,10 @@ export default function EditDonation() {
                 {/* Title */}
                 <div className="sm:col-span-2">
                   <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                    {t("createDonation.label.title")} <span className="text-gray-400">{t("createDonation.hint.required")}</span>
+                    {t("createDonation.label.title")} <span className="text-gray-500">{t("createDonation.hint.required")}</span>
                   </label>
                   <div className="relative flex items-center">
-                    <div className="absolute left-3 text-emerald-600">
+                    <div className="absolute left-3 text-emerald-700">
                       <Package size={16} />
                     </div>
                     <input
@@ -300,7 +300,7 @@ export default function EditDonation() {
                 {/* Quantity */}
                 <div>
                   <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                    {t("createDonation.label.quantity")} <span className="text-gray-400">{t("createDonation.hint.required")}</span>
+                    {t("createDonation.label.quantity")} <span className="text-gray-500">{t("createDonation.hint.required")}</span>
                   </label>
                   <input
                     type="number"
@@ -316,7 +316,7 @@ export default function EditDonation() {
                 {/* Unit */}
                 <div>
                   <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                    {t("createDonation.label.unit")} <span className="text-gray-400">{t("createDonation.hint.required")}</span>
+                    {t("createDonation.label.unit")} <span className="text-gray-500">{t("createDonation.hint.required")}</span>
                   </label>
                   <select
                     className="w-full bg-white border border-gray-300 text-gray-900 px-4 py-3 text-sm focus:outline-none transition rounded-lg"
@@ -334,7 +334,7 @@ export default function EditDonation() {
                 {/* Description */}
                 <div className="sm:col-span-2">
                   <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                    {t("createDonation.label.description")} <span className="text-gray-400">{t("createDonation.hint.requiredMinChars")}</span>
+                    {t("createDonation.label.description")} <span className="text-gray-500">{t("createDonation.hint.requiredMinChars")}</span>
                   </label>
                   <textarea
                     className="w-full bg-white border border-gray-300 text-gray-900 px-4 py-3 text-sm focus:outline-none transition resize-none rounded-lg"
@@ -346,7 +346,7 @@ export default function EditDonation() {
                     minLength={10}
                     maxLength={200}
                   />
-                  <p className="text-xs text-gray-400 mt-1 text-right font-mono">
+                  <p className="text-xs text-gray-500 mt-1 text-right font-mono">
                     {t("createDonation.charCount").replace("{current}", formData.description.length.toString())}
                   </p>
                 </div>
@@ -357,10 +357,10 @@ export default function EditDonation() {
             <div>
               <label className="text-xs font-semibold text-gray-600 mb-2 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <ImageIcon size={14} className="text-emerald-600" />
+                  <ImageIcon size={14} className="text-emerald-700" />
                   {t("createDonation.label.photographs")}
                 </span>
-                <span className="text-gray-400 font-normal">{t("createDonation.hint.optionalMaxPhotos")}</span>
+                <span className="text-gray-500 font-normal">{t("createDonation.hint.optionalMaxPhotos")}</span>
               </label>
 
               {/* Existing Photos */}
@@ -406,7 +406,7 @@ export default function EditDonation() {
                 >
                   <Upload size={20} className="text-emerald-400 mb-2" />
                   <span className="text-xs text-gray-600 font-medium text-center">{t("createDonation.hint.clickToUpload")}</span>
-                  <span className="text-xs text-gray-400 mt-1">{t("createDonation.hint.fileTypes")} ({t("editDonation.hint.maxMorePhotos").replace("{remaining}", (5 - existingPhotos.length - photos.length).toString())})</span>
+                  <span className="text-xs text-gray-500 mt-1">{t("createDonation.hint.fileTypes")} ({t("editDonation.hint.maxMorePhotos").replace("{remaining}", (5 - existingPhotos.length - photos.length).toString())})</span>
                 </label>
               </div>
 
@@ -438,14 +438,14 @@ export default function EditDonation() {
         {/* Section 2 */}
         <section>
           <div className="flex items-baseline gap-3 mb-6">
-            <span className="text-xs font-mono text-emerald-600">02</span>
+            <span className="text-xs font-mono text-emerald-700">02</span>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-800 border-b border-emerald-200 pb-2 flex-1">
               {t("createDonation.section.collectionAddress")}
             </h2>
           </div>
           <div className="lg:w-2/3">
             <div className="relative flex items-center">
-              <div className="absolute left-3 text-emerald-600">
+              <div className="absolute left-3 text-emerald-700">
                 <MapPin size={16} />
               </div>
               <input
@@ -486,7 +486,7 @@ export default function EditDonation() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 sm:flex-none shrink-0 px-6 py-3 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex-1 sm:flex-none shrink-0 px-6 py-3 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-700 to-green-700 text-white rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {saving ? (
                   <span className="flex items-center justify-center gap-3">
