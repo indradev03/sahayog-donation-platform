@@ -169,7 +169,7 @@ export default function LandingPage() {
             >
               <a
                 href="/register/role_selection"
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-600 to-green-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-700 to-green-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
               >
                 {t("hero.cta")}
                 <ArrowUpRight className="h-4 w-4" />
@@ -228,7 +228,7 @@ export default function LandingPage() {
             transition={{ duration: 0.6 }}
             className="flex items-center  gap-4"
           >
-            <span className="text-[15px] font-extrabold uppercase tracking-[0.28em] text-emerald-600">
+            <span className="text-[15px] font-extrabold uppercase tracking-[0.28em] text-emerald-700">
               {t("about.label")}
             </span>
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
@@ -246,9 +246,9 @@ export default function LandingPage() {
             >
               {/* Small number */}
               <div className="mb-7 flex items-center gap-3">
-                <span className="font-mono text-xs text-emerald-600">01</span>
+                <span className="font-mono text-xs text-emerald-700">01</span>
                 <span className="h-px w-8 bg-gray-300" />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-500">
                   {t("about.subtitle")}
                 </span>
               </div>
@@ -360,12 +360,12 @@ export default function LandingPage() {
                 className="border-b border-gray-200 py-10 md:border-b-0 md:border-r md:pr-10"
               >
                 <div className="mb-6 flex items-center justify-between">
-                  <span className="font-mono text-xs text-emerald-600">02</span>
+                  <span className="font-mono text-xs text-emerald-700">02</span>
 
                   <ArrowUpRight size={17} className="text-gray-300" />
                 </div>
 
-                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400">
+                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
                   {t("vision.label")}
                 </p>
 
@@ -387,12 +387,12 @@ export default function LandingPage() {
                 className="border-b border-gray-200 py-10 md:border-b-0 md:border-r md:px-10"
               >
                 <div className="mb-6 flex items-center justify-between">
-                  <span className="font-mono text-xs text-emerald-600">03</span>
+                  <span className="font-mono text-xs text-emerald-700">03</span>
 
                   <ArrowUpRight size={17} className="text-gray-300" />
                 </div>
 
-                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400">
+                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
                   {t("values.label")}
                 </p>
 
@@ -414,12 +414,12 @@ export default function LandingPage() {
                 transition={{ duration: 0.6, delay: 0.3 }}
               >
                 <div className="mb-6 flex items-center justify-between">
-                  <span className="font-mono text-xs text-emerald-600">04</span>
+                  <span className="font-mono text-xs text-emerald-700">04</span>
 
                   <ArrowUpRight size={17} className="text-gray-300" />
                 </div>
 
-                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400">
+                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
                   {t("impact.label")}
                 </p>
 
@@ -456,7 +456,7 @@ export default function LandingPage() {
               className="flex items-center  gap-3"
             >
               <span className="h-px w-10 bg-gradient-to-r from-transparent to-emerald-400" />
-              <span className="text-[20px] font-extrabold uppercase tracking-[0.28em] text-emerald-600">
+              <span className="text-[20px] font-extrabold uppercase tracking-[0.28em] text-emerald-700">
                 {t("mission.label")}
               </span>
               <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
@@ -479,15 +479,15 @@ export default function LandingPage() {
             <div className="mt-9 flex items-center gap-4">
               <div className="flex -space-x-2 shrink-0">
                 <div className="w-9 h-9 rounded-full bg-emerald-100 border-2 border-white flex items-center justify-center">
-                  <span className="text-emerald-600 text-xs"></span>
+                  <span className="text-emerald-700 text-xs"></span>
                 </div>
 
                 <div className="w-9 h-9 rounded-full bg-green-100 border-2 border-white flex items-center justify-center">
-                  <span className="text-green-600 text-xs"></span>
+                  <span className="text-green-700 text-xs"></span>
                 </div>
 
                 <div className="w-9 h-9 rounded-full bg-lime-100 border-2 border-white flex items-center justify-center">
-                  <span className="text-lime-600 text-xs"></span>
+                  <span className="text-lime-700 text-xs"></span>
                 </div>
               </div>
 
@@ -580,7 +580,7 @@ export default function LandingPage() {
                 {/* Glow */}
                 <div className="absolute inset-2 rounded-full bg-emerald-50 group-hover:bg-emerald-100 transition-colors duration-500" />
 
-                <span className="relative text-sm font-black tracking-widest text-emerald-600">
+                <span className="relative text-sm font-black tracking-widest text-emerald-700">
                   01
                 </span>
               </div>
@@ -641,7 +641,7 @@ export default function LandingPage() {
               >
                 <div className="absolute inset-2 rounded-full bg-emerald-50 group-hover:bg-emerald-100 transition-colors duration-500" />
 
-                <span className="relative text-sm font-black tracking-widest text-emerald-600">
+                <span className="relative text-sm font-black tracking-widest text-emerald-700">
                   02
                 </span>
               </div>
@@ -702,7 +702,7 @@ export default function LandingPage() {
               >
                 <div className="absolute inset-2 rounded-full bg-emerald-50 group-hover:bg-emerald-100 transition-colors duration-500" />
 
-                <span className="relative text-sm font-black tracking-widest text-emerald-600">
+                <span className="relative text-sm font-black tracking-widest text-emerald-700">
                   03
                 </span>
               </div>
@@ -758,7 +758,7 @@ export default function LandingPage() {
               className="flex items-center justify-center gap-3"
             >
               <span className="h-px w-10 bg-gradient-to-r from-transparent to-emerald-400" />
-              <span className="text-[15px] font-extrabold uppercase tracking-[0.28em] text-emerald-600">
+              <span className="text-[15px] font-extrabold uppercase tracking-[0.28em] text-emerald-700">
                 {t("howItWorks.label")}
               </span>
               <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
@@ -892,7 +892,7 @@ export default function LandingPage() {
             <div className="flex items-center justify-center gap-3">
               <span className="h-px w-10 bg-gradient-to-r from-transparent to-emerald-400" />
 
-              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-600">
+              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-700">
                 {t("whatToDonate.label")}
               </span>
               <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
@@ -920,7 +920,7 @@ export default function LandingPage() {
                 shortDesc: t("whatToDonate.foodDesc"),
                 longDesc: t("whatToDonate.foodLong"),
                 color: "from-orange-500 to-amber-400",
-                accent: "text-orange-600",
+                accent: "text-orange-700",
               },
               {
                 image: clothesonly,
@@ -929,7 +929,7 @@ export default function LandingPage() {
                 shortDesc: t("whatToDonate.clothingDesc"),
                 longDesc: t("whatToDonate.clothingLong"),
                 color: "from-emerald-500 to-green-400",
-                accent: "text-emerald-600",
+                accent: "text-emerald-700",
               },
               {
                 image: essentials,

@@ -182,7 +182,7 @@ export default function NGODashboard() {
             <Button
               variant="green"
               onClick={() => router.push("/ngo/donations")}
-              className="w-full sm:w-auto font-bold px-7 py-4 rounded-2xl shadow-lg shadow-emerald-500/20 bg-emerald-500 hover:bg-emerald-400 text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 text-sm"
+              className="w-full sm:w-auto font-bold px-7 py-4 rounded-2xl shadow-lg shadow-emerald-500/20 bg-emerald-700 hover:bg-emerald-400 text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 text-sm"
             >
               {t("ngoDashboard.hero.button")}
             </Button>
@@ -196,7 +196,7 @@ export default function NGODashboard() {
           <h2 className="text-lg font-bold text-slate-900 tracking-tight">
             {t("ngoDashboard.stats.title")}
           </h2>
-          <p className="text-xs text-slate-400 font-medium">
+          <p className="text-xs text-slate-500 font-medium">
             {t("ngoDashboard.stats.subtitle")}
           </p>
         </div>
@@ -204,8 +204,8 @@ export default function NGODashboard() {
 
           <div className="border border-slate-200 bg-white rounded-md px-5 py-4 md:px-6 md:py-5">
             <div className="flex items-center gap-2 mb-2">
-              <Package className="w-4 h-4 text-slate-400" />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              <Package className="w-4 h-4 text-slate-500" />
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                 {t("ngoDashboard.stats.availableToClaim")}
               </p>
             </div>
@@ -217,8 +217,8 @@ export default function NGODashboard() {
 
           <div className="border border-slate-200 bg-white rounded-md px-5 py-4 md:px-6 md:py-5">
             <div className="flex items-center gap-2 mb-2">
-              <Handshake className="w-4 h-4 text-slate-400" />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              <Handshake className="w-4 h-4 text-slate-500" />
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                 {t("ngoDashboard.stats.myClaimed")}
               </p>
             </div>
@@ -230,8 +230,8 @@ export default function NGODashboard() {
 
           <div className="border border-slate-200 bg-white rounded-md px-5 py-4 md:px-6 md:py-5">
             <div className="flex items-center gap-2 mb-2">
-              <Gift className="w-4 h-4 text-slate-400" />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              <Gift className="w-4 h-4 text-slate-500" />
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                 {t("ngoDashboard.stats.completedPickups")}
               </p>
             </div>
@@ -250,7 +250,7 @@ export default function NGODashboard() {
           <h2 className="text-lg font-bold text-slate-900 tracking-tight">
             {t("ngoDashboard.analytics.title")}
           </h2>
-          <p className="text-xs text-slate-400 font-medium">
+          <p className="text-xs text-slate-500 font-medium">
             {t("ngoDashboard.analytics.subtitle")}
           </p>
         </div>
@@ -261,7 +261,7 @@ export default function NGODashboard() {
             <h3 className="text-lg font-bold text-slate-900 tracking-tight">
               {t("ngoDashboard.analytics.claimStatus")}
             </h3>
-            <p className="text-xs text-slate-400 font-medium">
+            <p className="text-xs text-slate-500 font-medium">
               {t("ngoDashboard.analytics.claimStatusSubtitle")}
             </p>
           </div>
@@ -310,7 +310,7 @@ export default function NGODashboard() {
               </div>
             </div>
           ) : (
-            <div className="h-64 flex items-center justify-center text-slate-400 text-sm">
+            <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
               {t("ngoDashboard.analytics.noData")}
             </div>
           )}
@@ -322,7 +322,7 @@ export default function NGODashboard() {
             <h3 className="text-lg font-bold text-slate-900 tracking-tight">
               {t("ngoDashboard.analytics.monthlyActivity")}
             </h3>
-            <p className="text-xs text-slate-400 font-medium">
+            <p className="text-xs text-slate-500 font-medium">
               {t("ngoDashboard.analytics.monthlyActivitySubtitle")}
             </p>
           </div>
@@ -374,7 +374,7 @@ export default function NGODashboard() {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-64 flex items-center justify-center text-slate-400 text-sm">
+            <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
               {t("ngoDashboard.analytics.noActivity")}
             </div>
           )}
@@ -388,7 +388,7 @@ export default function NGODashboard() {
           <h2 className="text-lg font-bold text-slate-900 tracking-tight">
             {t("ngoDashboard.activity.title")}
           </h2>
-          <p className="text-xs text-slate-400 font-medium">
+          <p className="text-xs text-slate-500 font-medium">
             {t("ngoDashboard.activity.subtitle")}
           </p>
         </div>
@@ -400,13 +400,13 @@ export default function NGODashboard() {
               <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                 {t("ngoDashboard.activity.recentHistory")}
               </h3>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-slate-500 font-medium">
                 {t("ngoDashboard.activity.recentHistorySubtitle")}
               </p>
             </div>
             <button
               onClick={() => router.push("/ngo/my-claims")}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300 bg-emerald-50 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 px-3.5 py-2 rounded-xl transition-all duration-200"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 dark:hover:text-emerald-300 bg-emerald-50 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 px-3.5 py-2 rounded-xl transition-all duration-200"
             >
               {t("ngoDashboard.activity.allClaims")}
             </button>
@@ -435,12 +435,12 @@ export default function NGODashboard() {
                       <p className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />
                         {t("ngoDashboard.activity.donor")}{" "}
-                        <span className="text-green-600 font-bold hover:underline cursor-pointer transition">
+                        <span className="text-green-700 font-bold hover:underline cursor-pointer transition">
                           {req.donor}
                         </span>
                       </p>
 
-                      <span className="text-[11px] text-slate-400 block font-medium">
+                      <span className="text-[11px] text-slate-500 block font-medium">
                         {req.date}
                       </span>
                     </div>
@@ -460,7 +460,7 @@ export default function NGODashboard() {
                 <p className="text-sm text-slate-500 font-medium">
                   {t("ngoDashboard.activity.noClaims")}
                 </p>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   {t("ngoDashboard.activity.noClaimsDesc")}
                 </p>
               </div>
@@ -472,13 +472,13 @@ export default function NGODashboard() {
         <div className="lg:col-span-4 space-y-8">
           {/* Quick Informational System Guide Context */}
           <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm shadow-slate-100/40 space-y-4">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest">
               {t("ngoDashboard.guide.title")}
             </h3>
 
             <div className="space-y-4 pt-1">
               <div className="flex gap-3.5 items-start">
-                <div className="text-xs font-black text-emerald-600 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                <div className="text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   1
                 </div>
                 <p className="text-xs md:text-sm text-slate-500 font-medium leading-relaxed">
@@ -486,7 +486,7 @@ export default function NGODashboard() {
                 </p>
               </div>
               <div className="flex gap-3.5 items-start">
-                <div className="text-xs font-black text-emerald-600 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                <div className="text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   2
                 </div>
                 <p className="text-xs md:text-sm text-slate-500 font-medium leading-relaxed">
@@ -494,7 +494,7 @@ export default function NGODashboard() {
                 </p>
               </div>
               <div className="flex gap-3.5 items-start">
-                <div className="text-xs font-black text-emerald-600 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                <div className="text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   3
                 </div>
                 <p className="text-xs md:text-sm text-slate-500 font-medium leading-relaxed">
@@ -509,7 +509,7 @@ export default function NGODashboard() {
             <div className="absolute top-0 right-0 -mt-10 -mr-10 w-24 h-24 bg-emerald-500/5 rounded-full blur-xl pointer-events-none" />
 
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-white shrink-0 shadow-md shadow-emerald-500/10">
+              <div className="w-9 h-9 rounded-xl bg-emerald-700 flex items-center justify-center text-white shrink-0 shadow-md shadow-emerald-500/10">
                 <Gift className="w-4 h-4" />
               </div>
               <h4 className="text-xs font-bold text-emerald-950 uppercase tracking-widest">

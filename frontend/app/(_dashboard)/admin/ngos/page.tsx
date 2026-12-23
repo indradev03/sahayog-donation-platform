@@ -156,17 +156,17 @@ export default function AdminNGOsPage() {
 
         <form onSubmit={handleSearchSubmit} className="flex gap-3 w-full sm:w-auto">
           <div className="relative w-full sm:w-80">
-            <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <Search className="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email, reg. number…"
-              className="w-full pl-12 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200"
+              className="w-full pl-12 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200"
             />
           </div>
           <button
             type="submit"
-            className="px-6 py-3 rounded-2xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all duration-200 whitespace-nowrap"
+            className="px-6 py-3 rounded-2xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all duration-200 whitespace-nowrap"
           >
             Search
           </button>
@@ -179,19 +179,19 @@ export default function AdminNGOsPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-left">
-                <th className="px-6 py-4 font-bold text-slate-400 text-xs uppercase tracking-widest">
+                <th className="px-6 py-4 font-bold text-slate-500 text-xs uppercase tracking-widest">
                   Organization
                 </th>
-                <th className="px-6 py-4 font-bold text-slate-400 text-xs uppercase tracking-widest">
+                <th className="px-6 py-4 font-bold text-slate-500 text-xs uppercase tracking-widest">
                   Contact
                 </th>
-                <th className="px-6 py-4 font-bold text-slate-400 text-xs uppercase tracking-widest">
+                <th className="px-6 py-4 font-bold text-slate-500 text-xs uppercase tracking-widest">
                   Reg. No.
                 </th>
-                <th className="px-6 py-4 font-bold text-slate-400 text-xs uppercase tracking-widest">
+                <th className="px-6 py-4 font-bold text-slate-500 text-xs uppercase tracking-widest">
                   Status
                 </th>
-                <th className="px-6 py-4 font-bold text-slate-400 text-xs uppercase flex justify-center tracking-widest text-right">
+                <th className="px-6 py-4 font-bold text-slate-500 text-xs uppercase flex justify-center tracking-widest text-right">
                   Actions
                 </th>
               </tr>
@@ -206,7 +206,7 @@ export default function AdminNGOsPage() {
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-6 py-10 text-center text-slate-400 text-sm"
+                    className="px-6 py-10 text-center text-slate-500 text-sm"
                   >
                     No NGOs found.
                   </td>
@@ -227,7 +227,7 @@ export default function AdminNGOsPage() {
                           <p className="font-bold text-slate-900">
                             {ngo.organizationName}
                           </p>
-                          <p className="text-xs text-slate-400">{ngo.email}</p>
+                          <p className="text-xs text-slate-500">{ngo.email}</p>
                         </div>
                       </div>
                     </td>
@@ -254,7 +254,7 @@ export default function AdminNGOsPage() {
                           e.stopPropagation();
                           router.push(`/admin/ngos/${ngo._id}`);
                         }}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition-all duration-200"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition-all duration-200"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         View
@@ -267,8 +267,8 @@ export default function AdminNGOsPage() {
                         disabled={verifyingId === ngo._id}
                         className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl transition-all duration-200 disabled:opacity-60 ${
                           ngo.isVerified
-                            ? "text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200"
-                            : "text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100/80"
+                            ? "text-slate-600 hover:text-slate-700 bg-slate-100 hover:bg-slate-200"
+                            : "text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80"
                         }`}
                       >
                         {verifyingId === ngo._id
@@ -282,7 +282,7 @@ export default function AdminNGOsPage() {
                           e.stopPropagation();
                           setDeleteTarget(ngo);
                         }}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-red-500 hover:text-red-600 bg-red-50 hover:bg-red-100/80 px-3 py-2 rounded-xl transition-all duration-200"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 hover:text-red-700 bg-red-50 hover:bg-red-100/80 px-3 py-2 rounded-xl transition-all duration-200"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -303,7 +303,7 @@ export default function AdminNGOsPage() {
             >
               <ChevronLeft className="w-4 h-4" /> Prev
             </button>
-            <span className="text-xs text-slate-400 font-medium">
+            <span className="text-xs text-slate-500 font-medium">
               Page {page} of {totalPages}
             </span>
             <button

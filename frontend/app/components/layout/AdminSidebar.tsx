@@ -280,7 +280,7 @@ const AdminSidebar = () => {
                 />
               ) : (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <ShieldCheck size={16} className="text-emerald-600" />
+                  <ShieldCheck size={16} className="text-emerald-700" />
                 </div>
               )}
             </div>
@@ -446,7 +446,7 @@ const AdminSidebar = () => {
             >
               <LogOut
                 size={collapsed ? 18 : 16}
-                className="text-red-500 shrink-0 transition-colors duration-200"
+                className="text-red-600 shrink-0 transition-colors duration-200"
               />
 
               <span

@@ -77,7 +77,7 @@ export default function CreateRewardPage() {
 
       {/* Document header */}
       <div className="mb-10 pb-6 border-b-2 border-emerald-600">
-        <h1 className="text-3xl font-serif font-semibold text-emerald-600">
+        <h1 className="text-3xl font-serif font-semibold text-emerald-700">
           Create Reward
         </h1>
         <p className="text-sm text-gray-500 mt-2">
@@ -90,7 +90,7 @@ export default function CreateRewardPage() {
         {/* Section 1 — two-column layout: fields left, image right */}
         <section>
           <div className="flex items-baseline gap-3 mb-6">
-            <span className="text-xs font-mono text-emerald-600">01</span>
+            <span className="text-xs font-mono text-emerald-700">01</span>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-800 border-b border-emerald-200 pb-2 flex-1">
               Reward Details
             </h2>
@@ -103,10 +103,10 @@ export default function CreateRewardPage() {
                 {/* Title */}
                 <div className="sm:col-span-2">
                   <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                    Reward Title <span className="text-gray-400">(required)</span>
+                    Reward Title <span className="text-gray-500">(required)</span>
                   </label>
                   <div className="relative flex items-center">
-                    <div className="absolute left-3 text-emerald-600">
+                    <div className="absolute left-3 text-emerald-700">
                       <Gift size={16} />
                     </div>
                     <input
@@ -123,7 +123,7 @@ export default function CreateRewardPage() {
                 {/* Partner Name */}
                 <div className="sm:col-span-2">
                   <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                    Partner Name <span className="text-gray-400">(required)</span>
+                    Partner Name <span className="text-gray-500">(required)</span>
                   </label>
                   <input
                     type="text"
@@ -138,7 +138,7 @@ export default function CreateRewardPage() {
                 {/* Promo Code */}
                 <div>
                   <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                    Promo Code <span className="text-gray-400">(required)</span>
+                    Promo Code <span className="text-gray-500">(required)</span>
                   </label>
                   <input
                     type="text"
@@ -153,7 +153,7 @@ export default function CreateRewardPage() {
                 {/* Description */}
                 <div className="sm:col-span-2">
                   <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                    Description <span className="text-gray-400">(required, min 10 chars)</span>
+                    Description <span className="text-gray-500">(required, min 10 chars)</span>
                   </label>
                   <textarea
                     className="w-full bg-white border border-gray-300 text-gray-900 px-4 py-3 text-sm focus:outline-none transition resize-none rounded-lg"
@@ -165,7 +165,7 @@ export default function CreateRewardPage() {
                     minLength={10}
                     maxLength={200}
                   />
-                  <p className="text-xs text-gray-400 mt-1 text-right font-mono">
+                  <p className="text-xs text-gray-500 mt-1 text-right font-mono">
                     {formData.description.length}/200
                   </p>
                 </div>
@@ -176,10 +176,10 @@ export default function CreateRewardPage() {
             <div>
               <label className="text-xs font-semibold text-gray-600 mb-2 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <ImagePlus size={14} className="text-emerald-600" />
+                  <ImagePlus size={14} className="text-emerald-700" />
                   Reward Image
                 </span>
-                <span className="text-gray-400 font-normal">(optional)</span>
+                <span className="text-gray-500 font-normal">(optional)</span>
               </label>
 
               <div className="border border-dashed border-emerald-300 p-6 hover:border-emerald-500 transition rounded-lg">
@@ -193,7 +193,7 @@ export default function CreateRewardPage() {
                 <label htmlFor="reward-image-upload" className="flex flex-col items-center justify-center cursor-pointer">
                   <ImagePlus size={20} className="text-emerald-400 mb-2" />
                   <span className="text-xs text-gray-600 font-medium text-center">Click to upload image</span>
-                  <span className="text-xs text-gray-400 mt-1">PNG, JPG up to 5MB</span>
+                  <span className="text-xs text-gray-500 mt-1">PNG, JPG up to 5MB</span>
                 </label>
               </div>
 
@@ -220,7 +220,7 @@ export default function CreateRewardPage() {
         {/* Section 2 */}
         <section>
           <div className="flex items-baseline gap-3 mb-6">
-            <span className="text-xs font-mono text-emerald-600">02</span>
+            <span className="text-xs font-mono text-emerald-700">02</span>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-800 border-b border-emerald-200 pb-2 flex-1">
               Reward Configuration
             </h2>
@@ -230,7 +230,7 @@ export default function CreateRewardPage() {
             {/* Discount Type */}
             <div>
               <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                Discount Type <span className="text-gray-400">(required)</span>
+                Discount Type <span className="text-gray-500">(required)</span>
               </label>
               <select
                 value={formData.discountType}
@@ -251,7 +251,7 @@ export default function CreateRewardPage() {
             {/* Discount Value */}
             <div>
               <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                Discount Value <span className="text-gray-400">(required)</span>
+                Discount Value <span className="text-gray-500">(required)</span>
               </label>
               <input
                 type="number"
@@ -267,7 +267,7 @@ export default function CreateRewardPage() {
             {/* Required Points */}
             <div>
               <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                Required Points <span className="text-gray-400">(required)</span>
+                Required Points <span className="text-gray-500">(required)</span>
               </label>
               <input
                 type="number"
@@ -283,7 +283,7 @@ export default function CreateRewardPage() {
             {/* Expiry Date */}
             <div>
               <label className="text-xs font-semibold text-gray-600 mb-2 block">
-                Expiry Date <span className="text-gray-400">(required)</span>
+                Expiry Date <span className="text-gray-500">(required)</span>
               </label>
               <input
                 type="date"
@@ -298,7 +298,7 @@ export default function CreateRewardPage() {
           {/* Terms */}
           <div className="mt-6">
             <label className="text-xs font-semibold text-gray-600 mb-2 block">
-              Terms & Conditions <span className="text-gray-400">(optional)</span>
+              Terms & Conditions <span className="text-gray-500">(optional)</span>
             </label>
             <textarea
               className="w-full bg-white border border-gray-300 text-gray-900 px-4 py-3 text-sm focus:outline-none transition resize-none rounded-lg"
@@ -308,7 +308,7 @@ export default function CreateRewardPage() {
               placeholder="Enter terms and conditions for this reward"
               maxLength={500}
             />
-            <p className="text-xs text-gray-400 mt-1 text-right font-mono">
+            <p className="text-xs text-gray-500 mt-1 text-right font-mono">
               {formData.terms.length}/500
             </p>
           </div>
@@ -331,7 +331,7 @@ export default function CreateRewardPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 sm:flex-none shrink-0 px-6 py-3 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-green-600 text-white rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex-1 sm:flex-none shrink-0 px-6 py-3 text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-700 to-green-700 text-white rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <span className="flex items-center justify-center gap-2">

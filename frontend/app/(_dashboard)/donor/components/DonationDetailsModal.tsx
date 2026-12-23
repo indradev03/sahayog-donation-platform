@@ -66,7 +66,7 @@ export default function DonationDetailsModal({
       <div className="my-auto w-full max-w-4xl rounded-2xl bg-white shadow-xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h2 className="text-2xl font-semibold tracking-tight text-emerald-600 font-serif">
+          <h2 className="text-2xl font-semibold tracking-tight text-emerald-700 font-serif">
             {t("donationDetails.title")}
           </h2>
           <button
@@ -157,7 +157,7 @@ export default function DonationDetailsModal({
                 </div>
               ) : (
                 <div className="aspect-square rounded-2xl bg-gray-100 flex items-center justify-center">
-                  <Package className="w-16 h-16 text-gray-400" />
+                  <Package className="w-16 h-16 text-gray-500" />
                 </div>
               )}
             </div>
@@ -166,7 +166,7 @@ export default function DonationDetailsModal({
             <div className="space-y-6">
               {/* Donation Information */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                <h4 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
                   {t("donationDetails.information")}
                 </h4>
                 <div className="space-y-3">
@@ -177,7 +177,7 @@ export default function DonationDetailsModal({
                       </h2>
                       <div className="flex items-center gap-2 mt-2">
                         <StatusBadge status={donation.adminStatus} />
-                        <span className="text-xs text-gray-400 uppercase tracking-wider font-semibold">
+                        <span className="text-xs text-gray-500 uppercase tracking-wider font-semibold">
                           {donation.category === "Food" ? t("category.food") :
                            donation.category === "Clothes" ? t("category.clothes") :
                            t("category.others")}
@@ -192,13 +192,13 @@ export default function DonationDetailsModal({
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Package size={16} className="text-gray-400" />
+                      <Package size={16} className="text-gray-500" />
                       <span>
                         {donation.quantity} {donation.unit}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Calendar size={16} className="text-gray-400" />
+                      <Calendar size={16} className="text-gray-500" />
                       <span>
                         {new Date(donation.createdAt).toLocaleDateString()}
                       </span>
@@ -206,7 +206,7 @@ export default function DonationDetailsModal({
                   </div>
 
                   <div className="flex items-start gap-2 text-sm text-gray-600">
-                    <MapPin size={16} className="text-gray-400 mt-0.5" />
+                    <MapPin size={16} className="text-gray-500 mt-0.5" />
                     <span className="line-clamp-2">
                       {donation.pickupAddress}
                     </span>
@@ -228,7 +228,7 @@ export default function DonationDetailsModal({
               {/* NGO Claim Information */}
               {donation.claimedByNgoId && (
                 <div>
-                  <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                  <h4 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
                     {t("donationDetails.ngoClaimInfo")}
                   </h4>
                   <div className="p-4 bg-blue-50 border border-blue-100 rounded-2xl space-y-3">

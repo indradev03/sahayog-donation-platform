@@ -87,7 +87,7 @@ export default function LoginForm() {
     <div className="min-h-screen mt-10 w-full flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 text-slate-800">
       {/* Hero Section */}
       <div className="text-center mb-8 max-w-2xl">
-        <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.2em] text-emerald-600">
+        <p className="mb-4 text-xs font-extrabold uppercase tracking-[0.2em] text-emerald-700">
           {t("login.tagline")}
         </p>
         <p className="mt-4 text-base leading-7 text-gray-500  font-medium">
@@ -157,14 +157,14 @@ export default function LoginForm() {
                 className="object-contain"
               />
             </Link>
-            <p className="text-[11px] text-slate-400 font-medium">
+            <p className="text-[11px] text-slate-500 font-medium">
               {t("login.mobileDescription")}
             </p>
           </div>
 
           {/* Centered Welcome Header Component Area */}
           <div className="mb-6 text-center space-y-3">
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-emerald-600">
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-emerald-700">
               {t("login.welcomeBack")}
             </p>
 
@@ -174,7 +174,7 @@ export default function LoginForm() {
           </div>
 
           {errors.root && (
-            <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-medium text-center animate-in fade-in duration-200">
+            <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium text-center animate-in fade-in duration-200">
               {errors.root}
             </div>
           )}
@@ -186,14 +186,14 @@ export default function LoginForm() {
                 {t("login.emailLabel")}
               </label>
               <div className={inputWrapperClass("email")}>
-                <Mail className="text-emerald-600 w-4 h-4 shrink-0" />
+                <Mail className="text-emerald-700 w-4 h-4 shrink-0" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t("login.emailPlaceholder")}
-                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 font-medium"
+                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-500 font-medium"
                 />
               </div>
             </div>
@@ -206,26 +206,26 @@ export default function LoginForm() {
                 </label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs text-emerald-600 font-bold hover:underline transition"
+                  className="text-xs text-emerald-700 font-bold hover:underline transition"
                 >
                   {t("login.forgotPassword")}
                 </Link>
               </div>
 
               <div className={inputWrapperClass("password")}>
-                <Lock className="text-emerald-600 w-4 h-4 shrink-0" />
+                <Lock className="text-emerald-700 w-4 h-4 shrink-0" />
                 <input
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t("login.passwordPlaceholder")}
-                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 font-medium"
+                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-500 font-medium"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="text-slate-400 hover:text-emerald-600 transition p-1"
+                  className="text-slate-500 hover:text-emerald-600 transition p-1"
                 >
                   {showPassword ? (
                     <Eye className="w-4 h-4" />
@@ -263,7 +263,7 @@ export default function LoginForm() {
             <TextLink
               href="/register/role_selection"
               variant="solid-green"
-              className="font-extrabold text-emerald-600 hover:underline ml-0.5"
+              className="font-extrabold text-emerald-700 hover:underline ml-0.5"
             >
               {t("login.signUpFree")}
             </TextLink>

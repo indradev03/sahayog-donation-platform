@@ -107,7 +107,7 @@ function ForgotPasswordContent() {
                 className="object-contain"
               />
             </Link>
-            <p className="text-[11px] text-slate-400 font-medium">
+            <p className="text-[11px] text-slate-500 font-medium">
               Connecting kindness with necessity for a better world.
             </p>
           </div>
@@ -123,7 +123,7 @@ function ForgotPasswordContent() {
           </div>
 
           {errors.root && (
-            <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-medium text-center animate-in fade-in duration-200">
+            <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium text-center animate-in fade-in duration-200">
               {errors.root}
             </div>
           )}
@@ -168,14 +168,14 @@ function ForgotPasswordContent() {
                 Email Address
               </label>
               <div className={inputWrapperClass("email")}>
-                <Mail className="text-emerald-600 w-4 h-4 shrink-0" />
+                <Mail className="text-emerald-700 w-4 h-4 shrink-0" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter Your Email"
-                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 font-medium"
+                  className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-500 font-medium"
                 />
               </div>
             </div>

@@ -73,7 +73,7 @@ const NgoNavbar = () => {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-white">
-        <div className="flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-12 py-3">
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-6 lg:pl-4 lg:pr-12 py-3">
           <div className="flex items-center gap-1 sm:gap-2 min-w-0">
             {/* Sidebar menu (the sidebar is a drawer below lg) */}
             <button
@@ -201,7 +201,7 @@ const NgoNavbar = () => {
                     }}
                     className="flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors w-full"
                   >
-                    <LogOut size={16} className="text-red-500" />
+                    <LogOut size={16} className="text-red-600" />
                     {t("navbar.logout")}
                   </button>
                 </div>

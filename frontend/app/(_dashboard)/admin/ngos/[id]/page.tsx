@@ -133,7 +133,7 @@ export default function AdminNGODetailPage() {
         <h2 className="text-xl font-bold text-slate-800">NGO not found</h2>
         <button
           onClick={() => router.push("/admin/ngos")}
-          className="mt-4 text-emerald-600 underline"
+          className="mt-4 text-emerald-700 underline"
         >
           Return to list
         </button>
@@ -156,7 +156,7 @@ export default function AdminNGODetailPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <button
             onClick={() => router.push("/admin/ngos")}
-            className="inline-flex items-center gap-2 text-emerald-600 hover:text-emerald-700 transition-colors font-medium text-sm group"
+            className="inline-flex items-center gap-2 text-emerald-700 hover:text-emerald-800 transition-colors font-medium text-sm group"
           >
             <div className="p-2 rounded-lg bg-emerald-50 group-hover:bg-emerald-100 transition-colors">
               <ArrowLeft className="w-4 h-4" />
@@ -215,11 +215,11 @@ export default function AdminNGODetailPage() {
                   <p className="text-emerald-500 font-semibold mt-1">{ngo.email}</p>
                   <div className="flex items-center gap-4 mt-2 text-sm text-slate-500 flex-wrap">
                     <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-slate-400" />
+                      <MapPin className="w-4 h-4 text-slate-500" />
                       {ngo.address || "Location not specified"}
                     </div>
                     <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-slate-400" />
+                      <Calendar className="w-4 h-4 text-slate-500" />
                       Member since{" "}
                       {ngo.createdAt
                         ? new Date(ngo.createdAt).toLocaleDateString(
@@ -255,7 +255,7 @@ export default function AdminNGODetailPage() {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 hover:shadow-md transition-shadow">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center">
-                <Package className="w-5 h-5 text-emerald-600" />
+                <Package className="w-5 h-5 text-emerald-700" />
               </div>
               <span className="text-sm font-semibold text-slate-600">Total Claimed</span>
             </div>
@@ -265,11 +265,11 @@ export default function AdminNGODetailPage() {
             <div className="flex items-center gap-4 mt-3">
               <div className="flex-1 p-3 rounded-lg">
                 <p className="text-xs text-slate-500 mb-1">Completed</p>
-                <p className="text-lg font-bold text-emerald-600">{statistics?.completedPickups || 0}</p>
+                <p className="text-lg font-bold text-emerald-700">{statistics?.completedPickups || 0}</p>
               </div>
               <div className="flex-1 p-3 rounded-lg">
                 <p className="text-xs text-slate-500 mb-1">In Progress</p>
-                <p className="text-lg font-bold text-amber-600">{statistics?.inProgress || 0}</p>
+                <p className="text-lg font-bold text-amber-700">{statistics?.inProgress || 0}</p>
               </div>
             </div>
           </div>
@@ -315,7 +315,7 @@ export default function AdminNGODetailPage() {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
             <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-emerald-600" />
+              <Building2 className="w-5 h-5 text-emerald-700" />
               NGO Information
             </h3>
           </div>
@@ -324,10 +324,10 @@ export default function AdminNGODetailPage() {
               {/* Organization Name */}
               <div className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
                 <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                  <Building2 className="w-5 h-5 text-emerald-600" />
+                  <Building2 className="w-5 h-5 text-emerald-700" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Organization Name</p>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Organization Name</p>
                   <p className="text-sm font-semibold text-slate-800">{ngo.organizationName}</p>
                 </div>
               </div>
@@ -335,10 +335,10 @@ export default function AdminNGODetailPage() {
               {/* Email */}
               <div className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
                 <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                  <Mail className="w-5 h-5 text-emerald-600" />
+                  <Mail className="w-5 h-5 text-emerald-700" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Email Address</p>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Email Address</p>
                   <p className="text-sm font-semibold text-slate-800">{ngo.email}</p>
                 </div>
               </div>
@@ -346,10 +346,10 @@ export default function AdminNGODetailPage() {
               {/* Contact Person */}
               <div className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
                 <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                  <UserIcon className="w-5 h-5 text-emerald-600" />
+                  <UserIcon className="w-5 h-5 text-emerald-700" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Contact Person</p>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Contact Person</p>
                   <p className="text-sm font-semibold text-slate-800">{ngo.contactPerson}</p>
                 </div>
               </div>
@@ -357,10 +357,10 @@ export default function AdminNGODetailPage() {
               {/* Registration Number */}
               <div className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
                 <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                  <Hash className="w-5 h-5 text-emerald-600" />
+                  <Hash className="w-5 h-5 text-emerald-700" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Registration Number</p>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Registration Number</p>
                   <p className="text-sm font-semibold text-slate-800">{ngo.registrationNumber}</p>
                 </div>
               </div>
@@ -368,10 +368,10 @@ export default function AdminNGODetailPage() {
               {/* Location */}
               <div className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
                 <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                  <MapPin className="w-5 h-5 text-emerald-600" />
+                  <MapPin className="w-5 h-5 text-emerald-700" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Office Address</p>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Office Address</p>
                   <p className="text-sm font-semibold text-slate-800">{ngo.address || "—"}</p>
                 </div>
               </div>
@@ -379,10 +379,10 @@ export default function AdminNGODetailPage() {
               {/* Registration Date */}
               <div className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
                 <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                  <Calendar className="w-5 h-5 text-emerald-600" />
+                  <Calendar className="w-5 h-5 text-emerald-700" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Registration Date</p>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Registration Date</p>
                   <p className="text-sm font-semibold text-slate-800">
                     {ngo.createdAt
                       ? new Date(ngo.createdAt).toLocaleDateString(
@@ -402,7 +402,7 @@ export default function AdminNGODetailPage() {
             {/* Verification Documents */}
             {(ngo.registrationDocPath || ngo.panCardPath) && (
               <div className="mt-6 pt-6 border-t border-slate-200">
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">
+                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4">
                   Verification Documents
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -427,7 +427,7 @@ export default function AdminNGODetailPage() {
             <h3 className="text-lg font-bold text-slate-900">Recent Donations</h3>
             <div className="flex items-center gap-4">
               <span className="text-sm text-slate-500">{recentDonations.length} Total Items</span>
-              <button className="text-sm font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
+              <button className="text-sm font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1">
                 View All ({recentDonations.length})
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -437,9 +437,9 @@ export default function AdminNGODetailPage() {
             {recentDonations.length === 0 ? (
               <div className="text-center py-12">
                 <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-4">
-                  <Package className="w-8 h-8 text-slate-400" />
+                  <Package className="w-8 h-8 text-slate-500" />
                 </div>
-                <p className="text-slate-400 font-medium">No donations claimed yet</p>
+                <p className="text-slate-500 font-medium">No donations claimed yet</p>
                 <p className="text-slate-300 text-sm mt-1">This NGO hasn't claimed any donations</p>
               </div>
             ) : (
@@ -462,7 +462,7 @@ export default function AdminNGODetailPage() {
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center bg-emerald-100">
-                            <Package className="w-8 h-8 text-emerald-600" />
+                            <Package className="w-8 h-8 text-emerald-700" />
                           </div>
                         )}
                       </div>
@@ -471,7 +471,7 @@ export default function AdminNGODetailPage() {
                         <p className="text-sm text-slate-500 mt-1">
                           {donation.category} • {donation.quantity} {donation.unit}
                         </p>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <p className="text-xs text-slate-500 mt-1">
                           Donor: {typeof donation.donorId === 'object' && donation.donorId ? donation.donorId.fullName : 'Deleted user'}
                         </p>
                       </div>
@@ -490,7 +490,7 @@ export default function AdminNGODetailPage() {
                       >
                         {donation.status}
                       </span>
-                      <p className="text-xs text-slate-400 mt-1">
+                      <p className="text-xs text-slate-500 mt-1">
                         {new Date(donation.createdAt).toLocaleDateString(undefined, {
                           month: 'short',
                           day: 'numeric',
@@ -535,7 +535,7 @@ function DocumentCard({ title, path }: { title: string; path: string }) {
     <div className="bg-white rounded-xl border border-slate-200 overflow-hidden hover:border-emerald-300 transition-all duration-200">
       {/* Header */}
       <div className="p-4 border-b border-slate-100 flex items-center gap-3">
-        <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
+        <div className="p-2 rounded-lg bg-emerald-50 text-emerald-700">
           <FileText size={18} />
         </div>
         <h3 className="text-sm font-semibold text-slate-800">{title}</h3>

@@ -35,7 +35,7 @@ function LegalAccordion({ items }: { items: LegalItem[] }) {
               </span>
               <ChevronDown
                 size={18}
-                className={`shrink-0 text-gray-400 transition-transform duration-300 ${
+                className={`shrink-0 text-gray-500 transition-transform duration-300 ${
                   isOpen ? "rotate-180" : ""
                 }`}
               />
@@ -128,7 +128,7 @@ export default function NgoAboutPage() {
             transition={{ duration: 0.6 }}
             className="flex items-center gap-4"
           >
-            <span className="text-[15px] font-extrabold uppercase tracking-[0.28em] text-emerald-600">
+            <span className="text-[15px] font-extrabold uppercase tracking-[0.28em] text-emerald-700">
               {t("about.label")}
             </span>
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
@@ -146,9 +146,9 @@ export default function NgoAboutPage() {
             >
               {/* Small number */}
               <div className="mb-7 flex items-center gap-3">
-                <span className="font-mono text-xs text-emerald-600">01</span>
+                <span className="font-mono text-xs text-emerald-700">01</span>
                 <span className="h-px w-8 bg-gray-300" />
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-500">
                   {t("about.subtitle")}
                 </span>
               </div>
@@ -256,11 +256,11 @@ export default function NgoAboutPage() {
                 className="border-b border-gray-200 py-10 md:border-b-0 md:border-r md:pr-10"
               >
                 <div className="mb-6 flex items-center justify-between">
-                  <span className="font-mono text-xs text-emerald-600">02</span>
+                  <span className="font-mono text-xs text-emerald-700">02</span>
                   <ArrowUpRight size={17} className="text-gray-300" />
                 </div>
 
-                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400">
+                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
                   {t("vision.label")}
                 </p>
 
@@ -282,11 +282,11 @@ export default function NgoAboutPage() {
                 className="border-b border-gray-200 py-10 md:border-b-0 md:border-r md:px-10"
               >
                 <div className="mb-6 flex items-center justify-between">
-                  <span className="font-mono text-xs text-emerald-600">03</span>
+                  <span className="font-mono text-xs text-emerald-700">03</span>
                   <ArrowUpRight size={17} className="text-gray-300" />
                 </div>
 
-                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400">
+                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
                   {t("values.label")}
                 </p>
 
@@ -308,11 +308,11 @@ export default function NgoAboutPage() {
                 transition={{ duration: 0.6, delay: 0.3 }}
               >
                 <div className="mb-6 flex items-center justify-between">
-                  <span className="font-mono text-xs text-emerald-600">04</span>
+                  <span className="font-mono text-xs text-emerald-700">04</span>
                   <ArrowUpRight size={17} className="text-gray-300" />
                 </div>
 
-                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400">
+                <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
                   {t("impact.label")}
                 </p>
 
@@ -342,7 +342,7 @@ export default function NgoAboutPage() {
           >
             <div className="flex items-center justify-center gap-3">
               <span className="h-px w-10 bg-gradient-to-r from-transparent to-emerald-400" />
-              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-600">
+              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-700">
                 {t("whatToDonate.label")}
               </span>
               <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
@@ -370,7 +370,7 @@ export default function NgoAboutPage() {
                 shortDesc: t("whatToDonate.foodDesc"),
                 longDesc: t("whatToDonate.foodLong"),
                 color: "from-orange-500 to-amber-400",
-                accent: "text-orange-600",
+                accent: "text-orange-700",
               },
               {
                 image: clothesonly,
@@ -379,7 +379,7 @@ export default function NgoAboutPage() {
                 shortDesc: t("whatToDonate.clothingDesc"),
                 longDesc: t("whatToDonate.clothingLong"),
                 color: "from-emerald-500 to-green-400",
-                accent: "text-emerald-600",
+                accent: "text-emerald-700",
               },
               {
                 image: essentials,
@@ -466,7 +466,7 @@ export default function NgoAboutPage() {
           >
             <div className="flex items-center justify-center gap-3">
               <span className="h-px w-10 bg-gradient-to-r from-transparent to-emerald-400" />
-              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-600">
+              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.25em] text-emerald-700">
                 {t("about.policiesSupport.label")}
               </span>
               <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
@@ -489,7 +489,7 @@ export default function NgoAboutPage() {
             transition={{ duration: 0.6 }}
             className="mb-12"
           >
-            <div className="flex items-center gap-2 text-emerald-600 mb-4">
+            <div className="flex items-center gap-2 text-emerald-700 mb-4">
 
               <span className="text-base font-extrabold uppercase tracking-wider">{t("about.privacy.label")}</span>
             </div>
@@ -518,7 +518,7 @@ export default function NgoAboutPage() {
             transition={{ duration: 0.6 }}
             className="mb-12"
           >
-            <div className="flex items-center gap-2 text-emerald-600 mb-4">
+            <div className="flex items-center gap-2 text-emerald-700 mb-4">
 
               <span className="text-base font-extrabold uppercase tracking-wider">{t("about.terms.label")}</span>
             </div>
@@ -547,7 +547,7 @@ export default function NgoAboutPage() {
             transition={{ duration: 0.6 }}
             className="mb-12"
           >
-            <div className="flex items-center gap-2 text-emerald-600 mb-4">
+            <div className="flex items-center gap-2 text-emerald-700 mb-4">
 
               <span className="text-base font-extrabold uppercase tracking-wider">{t("about.support.label")}</span>
             </div>
@@ -602,13 +602,13 @@ export default function NgoAboutPage() {
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-emerald-700 shadow-lg shadow-emerald-500/20"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-emerald-800 shadow-lg shadow-emerald-500/20"
               >
                 <Send size={16} />
                 {sent ? t("about.support.formSent") : t("about.support.formSubmit")}
               </button>
               {sent && (
-                <p className="text-sm text-emerald-600 font-medium">
+                <p className="text-sm text-emerald-700 font-medium">
                   {t("about.support.formSuccess", { email: form.email })}
                 </p>
               )}
@@ -623,22 +623,22 @@ export default function NgoAboutPage() {
             >
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0">
-                  <Mail size={20} className="text-emerald-600" />
+                  <Mail size={20} className="text-emerald-700" />
                 </div>
                 <div>
                   <p className="text-base font-semibold text-gray-950">{t("about.support.contactEmail")}</p>
                   <p className="text-sm text-gray-600 mt-1">{t("about.support.emailValue")}</p>
-                  <p className="text-xs text-gray-400 mt-1">{t("about.support.emailResponse")}</p>
+                  <p className="text-xs text-gray-500 mt-1">{t("about.support.emailResponse")}</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
                 <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center shrink-0">
-                  <Phone size={20} className="text-green-600" />
+                  <Phone size={20} className="text-green-700" />
                 </div>
                 <div>
                   <p className="text-base font-semibold text-gray-950">{t("about.support.contactPhone")}</p>
                   <p className="text-sm text-gray-600 mt-1">{t("about.support.phoneValue")}</p>
-                  <p className="text-xs text-gray-400 mt-1">{t("about.support.phoneUrgent")}</p>
+                  <p className="text-xs text-gray-500 mt-1">{t("about.support.phoneUrgent")}</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">

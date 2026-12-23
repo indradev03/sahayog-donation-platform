@@ -95,7 +95,7 @@ const DonorNavbar = () => {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-white">
-        <div className="flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-12 py-3">
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-6 lg:pl-4 lg:pr-12 py-3">
           <div className="flex items-center gap-1 sm:gap-2 min-w-0">
             {/* Sidebar menu (the sidebar is a drawer below lg) */}
             <button
@@ -128,7 +128,7 @@ const DonorNavbar = () => {
             >
               <Bell size={20} className="text-gray-600" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 w-5 h-5 bg-red-500 rounded-full text-white text-xs font-bold flex items-center justify-center">
+                <span className="absolute top-1 right-1 w-5 h-5 bg-red-600 rounded-full text-white text-xs font-bold flex items-center justify-center">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
@@ -236,7 +236,7 @@ const DonorNavbar = () => {
                     }}
                     className="flex items-center gap-3 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors w-full"
                   >
-                    <LogOut size={16} className="text-red-500" />
+                    <LogOut size={16} className="text-red-600" />
                     {t("navbar.logout")}
                   </button>
                 </div>

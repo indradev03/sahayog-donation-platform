@@ -175,7 +175,7 @@ export default function MapPicker({
         <button
           onClick={handleGetCurrentLocation}
           disabled={isLoadingLocation}
-          className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-2 text-xs font-medium shadow-lg"
+          className="px-4 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-2 text-xs font-medium shadow-lg"
         >
           {isLoadingLocation ? (
             <>

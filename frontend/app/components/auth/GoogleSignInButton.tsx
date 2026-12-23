@@ -115,7 +115,7 @@ export default function GoogleSignInButton({
   const dividerRow = (
     <div className="flex items-center gap-3 mb-4" aria-hidden="true">
       <span className="h-px flex-1 bg-slate-200" />
-      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{divider}</span>
+      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{divider}</span>
       <span className="h-px flex-1 bg-slate-200" />
     </div>
   );
@@ -134,7 +134,7 @@ export default function GoogleSignInButton({
           <GoogleLogo />
           {t("login.continueWithGoogle")}
         </button>
-        <p id="google-signin-unavailable" className="mt-2 text-center text-[11px] text-slate-400">
+        <p id="google-signin-unavailable" className="mt-2 text-center text-[11px] text-slate-500">
           {t("login.googleUnavailable")}
           {process.env.NODE_ENV !== "production" && (
             <>
@@ -168,7 +168,7 @@ export default function GoogleSignInButton({
         )}
       </div>
 
-      <p className="mt-2 text-center text-[11px] text-slate-400">{hint}</p>
+      <p className="mt-2 text-center text-[11px] text-slate-500">{hint}</p>
 
       {pendingSignup && (
         <CompleteGoogleSignup

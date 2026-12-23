@@ -140,17 +140,17 @@ export default function AdminDonorsPage() {
 
         <form onSubmit={handleSearchSubmit} className="flex gap-3 w-full sm:w-auto">
           <div className="relative w-full sm:w-80">
-            <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <Search className="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email, phone…"
-              className="w-full pl-12 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200"
+              className="w-full pl-12 pr-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-sm text-slate-700 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 focus:bg-white transition-all duration-200"
             />
           </div>
           <button
             type="submit"
-            className="px-6 py-3 rounded-2xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all duration-200 whitespace-nowrap"
+            className="px-6 py-3 rounded-2xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all duration-200 whitespace-nowrap"
           >
             Search
           </button>
@@ -163,19 +163,19 @@ export default function AdminDonorsPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-left">
-                <th className="px-6 py-4 font-bold text-slate-400 text-xs uppercase tracking-widest">
+                <th className="px-6 py-4 font-bold text-slate-500 text-xs uppercase tracking-widest">
                   Name
                 </th>
-                <th className="px-6 py-4 font-bold text-slate-400 text-xs uppercase tracking-widest">
+                <th className="px-6 py-4 font-bold text-slate-500 text-xs uppercase tracking-widest">
                   Email
                 </th>
-                <th className="px-6 py-4 font-bold text-slate-400 text-xs uppercase tracking-widest">
+                <th className="px-6 py-4 font-bold text-slate-500 text-xs uppercase tracking-widest">
                   Phone
                 </th>
-                <th className="px-6 py-4 font-bold text-slate-400 text-xs uppercase tracking-widest">
+                <th className="px-6 py-4 font-bold text-slate-500 text-xs uppercase tracking-widest">
                   Joined
                 </th>
-                <th className="px-6 py-4 font-bold flex justify-center  text-slate-400 text-xs uppercase tracking-widest text-right">
+                <th className="px-6 py-4 font-bold flex justify-center  text-slate-500 text-xs uppercase tracking-widest text-right">
                   Action
                 </th>
               </tr>
@@ -190,7 +190,7 @@ export default function AdminDonorsPage() {
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-6 py-10 text-center text-slate-400 text-sm"
+                    className="px-6 py-10 text-center text-slate-500 text-sm"
                   >
                     No donors found.
                   </td>
@@ -211,7 +211,7 @@ export default function AdminDonorsPage() {
                           <p className="font-bold text-slate-900">
                             {donor.fullName}
                           </p>
-                          <p className="text-xs text-slate-400">
+                          <p className="text-xs text-slate-500">
                             @{donor.username}
                           </p>
                         </div>
@@ -232,7 +232,7 @@ export default function AdminDonorsPage() {
                           e.stopPropagation();
                           router.push(`/admin/donors/${donor._id}`);
                         }}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition-all duration-200"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition-all duration-200"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         View
@@ -242,7 +242,7 @@ export default function AdminDonorsPage() {
                           e.stopPropagation();
                           setDeleteTarget(donor);
                         }}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-red-500 hover:text-red-600 bg-red-50 hover:bg-red-100/80 px-3 py-2 rounded-xl transition-all duration-200"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 hover:text-red-700 bg-red-50 hover:bg-red-100/80 px-3 py-2 rounded-xl transition-all duration-200"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         Delete
@@ -264,7 +264,7 @@ export default function AdminDonorsPage() {
             >
               <ChevronLeft className="w-4 h-4" /> Prev
             </button>
-            <span className="text-xs text-slate-400 font-medium">
+            <span className="text-xs text-slate-500 font-medium">
               Page {page} of {totalPages}
             </span>
             <button

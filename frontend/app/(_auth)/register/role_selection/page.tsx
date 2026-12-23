@@ -17,7 +17,7 @@ export default function RoleSelection() {
       <section className="px-5 pb-16 pt-32 sm:px-8 sm:pb-20 sm:pt-36 lg:px-12">
         <div className="mx-auto max-w-[1240px]">
           <div className="max-w-3xl">
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600">
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">
               {t("role.tagline")}
             </p>
 
@@ -96,7 +96,7 @@ export default function RoleSelection() {
                 <FeatureOrange text={t("role.donorFeature3")} />
               </div>
 
-              <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-orange-600">
+              <div className="mt-5 flex items-center gap-2 text-sm font-semibold text-orange-700">
                 {t("role.continueDonor")}
                 <ArrowUpRight className="h-4 w-4" />
               </div>
@@ -170,7 +170,7 @@ export default function RoleSelection() {
       <section className="px-5 pb-20 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-[1000px]">
           <div className="mb-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-700">
               {t("role.gettingStarted")}
             </p>
 
@@ -212,7 +212,7 @@ export default function RoleSelection() {
 
           <Link
             href="/login"
-            className="text-sm font-semibold text-orange-600 transition-colors hover:text-orange-700"
+            className="text-sm font-semibold text-orange-700 transition-colors hover:text-orange-800"
           >
             {t("role.signIn")}
           </Link>
@@ -229,7 +229,7 @@ export default function RoleSelection() {
 function FeatureOrange({ text }: { text: string }) {
   return (
     <div className="flex items-center gap-3 text-sm text-gray-600">
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-50 text-orange-600">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-50 text-orange-700">
         <Check className="h-3 w-3" strokeWidth={2.5} />
       </span>
       <span>{text}</span>
@@ -267,7 +267,7 @@ function Step({
 }) {
   return (
     <div className="relative">
-      <p className="text-sm font-semibold tracking-[0.15em] text-emerald-600">
+      <p className="text-sm font-semibold tracking-[0.15em] text-emerald-700">
         {number}
       </p>
 

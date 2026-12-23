@@ -14,7 +14,7 @@ export default function Button({
 
   const variants = {
     green:
-      "bg-gradient-to-r from-emerald-600 to-green-600 text-white hover:scale-[1.02]",
+      "bg-gradient-to-r from-emerald-700 to-green-700 text-white hover:scale-[1.02]",
 
     orange:
       "bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:scale-[1.02]",
@@ -23,7 +23,7 @@ export default function Button({
 
     secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
 
-    secondary_outline: "bg-white border-2 border-emerald-500 text-emerald-600 hover:bg-emerald-50",
+    secondary_outline: "bg-white border-2 border-emerald-500 text-emerald-700 hover:bg-emerald-50",
 
 
     violet:

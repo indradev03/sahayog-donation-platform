@@ -21,10 +21,10 @@ export default function TextLink({
   const styles = {
     default: "text-black hover:text-emerald-600",
     "hover-green": "text-black hover:text-green-600",
-    "solid-green": "text-green-600",
+    "solid-green": "text-green-700",
   };
 
-  const activeStyle = active ? "font-bold text-green-600" : "";
+  const activeStyle = active ? "font-bold text-green-700" : "";
 
   return (
     <Link

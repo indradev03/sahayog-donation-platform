@@ -80,7 +80,7 @@ export default function CompleteGoogleSignup({
           onClick={onCancel}
           disabled={saving}
           aria-label={t("login.completeCancel")}
-          className="absolute right-4 top-4 w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          className="absolute right-4 top-4 w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-600"
         >
           <X size={18} />
         </button>
@@ -96,7 +96,7 @@ export default function CompleteGoogleSignup({
               className="w-16 h-16 rounded-full object-cover ring-4 ring-emerald-500/15"
             />
           ) : (
-            <div className="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-semibold text-white bg-gradient-to-br from-emerald-500 to-green-600">
+            <div className="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-semibold text-white bg-gradient-to-br from-emerald-700 to-green-700">
               {(fullName || profile.email).trim().charAt(0).toUpperCase()}
             </div>
           )}
@@ -107,7 +107,7 @@ export default function CompleteGoogleSignup({
         </div>
 
         {errors.root && (
-          <div className="mt-5 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-medium text-center">
+          <div className="mt-5 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium text-center">
             {errors.root}
           </div>
         )}
@@ -118,7 +118,7 @@ export default function CompleteGoogleSignup({
               {t("login.completeName")}
             </label>
             <div className={field(!!errors.fullName)}>
-              <User className="text-emerald-600 w-4 h-4 shrink-0" />
+              <User className="text-emerald-700 w-4 h-4 shrink-0" />
               <input
                 id="google-signup-name"
                 value={fullName}
@@ -136,7 +136,7 @@ export default function CompleteGoogleSignup({
               {t("login.completeEmail")}
             </label>
             <div className={`${field(false)} bg-slate-100/70`}>
-              <Mail className="text-slate-400 w-4 h-4 shrink-0" />
+              <Mail className="text-slate-500 w-4 h-4 shrink-0" />
               <input
                 id="google-signup-email"
                 value={profile.email}
@@ -151,7 +151,7 @@ export default function CompleteGoogleSignup({
               {t("login.completePhone")}
             </label>
             <div className={field(!!errors.phoneNumber)}>
-              <Phone className="text-emerald-600 w-4 h-4 shrink-0" />
+              <Phone className="text-emerald-700 w-4 h-4 shrink-0" />
               <input
                 id="google-signup-phone"
                 ref={phoneRef}
@@ -162,27 +162,27 @@ export default function CompleteGoogleSignup({
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 placeholder={t("login.completePhonePlaceholder")}
                 maxLength={20}
-                className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400 font-medium"
+                className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-500 font-medium"
               />
             </div>
             {errors.phoneNumber ? (
               <p className="text-xs text-red-600 pl-0.5">{errors.phoneNumber}</p>
             ) : (
-              <p className="text-[11px] text-slate-400 pl-0.5">{t("login.completePhoneHint")}</p>
+              <p className="text-[11px] text-slate-500 pl-0.5">{t("login.completePhoneHint")}</p>
             )}
           </div>
 
           <button
             type="submit"
             disabled={saving}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 py-3 text-sm font-bold text-white shadow-md hover:from-emerald-700 hover:to-green-700 disabled:opacity-70"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-green-700 py-3 text-sm font-bold text-white shadow-md hover:from-emerald-700 hover:to-green-700 disabled:opacity-70"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             {saving ? t("login.completeCreating") : t("login.completeSubmit")}
           </button>
 
-          <p className="text-center text-[11px] text-slate-400">{t("login.completeNext")}</p>
-          <p className="text-center text-[11px] text-slate-400">{t("login.completeTerms")}</p>
+          <p className="text-center text-[11px] text-slate-500">{t("login.completeNext")}</p>
+          <p className="text-center text-[11px] text-slate-500">{t("login.completeTerms")}</p>
         </form>
       </div>
     </div>,

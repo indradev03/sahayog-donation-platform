@@ -50,7 +50,7 @@ const AdminNavbar = () => {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 bg-white">
-        <div className="flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-12 py-3">
+        <div className="flex items-center justify-between gap-2 px-3 sm:px-6 lg:pl-4 lg:pr-12 py-3">
           <div className="flex items-center gap-1 sm:gap-2 min-w-0">
             {/* Sidebar menu (the sidebar is a drawer below lg) */}
             <button
@@ -107,7 +107,7 @@ const AdminNavbar = () => {
                   />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <ShieldCheck size={20} className="text-emerald-600" />
+                    <ShieldCheck size={20} className="text-emerald-700" />
                   </div>
                 )}
               </div>

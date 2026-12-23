@@ -202,7 +202,7 @@ export default function DonorDashboardHome() {
             <Button
               variant="green"
               onClick={() => router.push("/donor/create-donation")}
-              className="w-full sm:w-auto font-bold px-7 py-4 rounded-2xl shadow-lg shadow-emerald-500/20 bg-emerald-500 hover:bg-emerald-400 text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 text-sm"
+              className="w-full sm:w-auto font-bold px-7 py-4 rounded-2xl shadow-lg shadow-emerald-500/20 bg-emerald-700 hover:bg-emerald-400 text-white flex items-center justify-center transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 text-sm"
             >
               {t("donorDashboard.hero.button")}
             </Button>
@@ -216,7 +216,7 @@ export default function DonorDashboardHome() {
           <h2 className="text-lg font-bold text-slate-900 tracking-tight">
             {t("donorDashboard.stats.title")}
           </h2>
-          <p className="text-xs text-slate-400 font-medium">
+          <p className="text-xs text-slate-500 font-medium">
             {t("donorDashboard.stats.subtitle")}
           </p>
         </div>
@@ -224,8 +224,8 @@ export default function DonorDashboardHome() {
 
           <div className="border border-slate-200 bg-white rounded-md px-5 py-4 md:px-6 md:py-5">
             <div className="flex items-center gap-2 mb-2">
-              <Package className="w-4 h-4 text-slate-400" />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              <Package className="w-4 h-4 text-slate-500" />
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                 {t("donorDashboard.stats.totalDonations")}
               </p>
             </div>
@@ -237,8 +237,8 @@ export default function DonorDashboardHome() {
 
           <div className="border border-slate-200 bg-white rounded-md px-5 py-4 md:px-6 md:py-5">
             <div className="flex items-center gap-2 mb-2">
-              <Handshake className="w-4 h-4 text-slate-400" />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              <Handshake className="w-4 h-4 text-slate-500" />
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                 {t("donorDashboard.stats.acceptedDonations")}
               </p>
             </div>
@@ -250,8 +250,8 @@ export default function DonorDashboardHome() {
 
           <div className="border border-slate-200 bg-white rounded-md px-5 py-4 md:px-6 md:py-5">
             <div className="flex items-center gap-2 mb-2">
-              <Gift className="w-4 h-4 text-slate-400" />
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              <Gift className="w-4 h-4 text-slate-500" />
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                 {t("donorDashboard.stats.rewardPoints")}
               </p>
             </div>
@@ -270,7 +270,7 @@ export default function DonorDashboardHome() {
           <h2 className="text-lg font-bold text-slate-900 tracking-tight">
             {t("donorDashboard.analytics.title")}
           </h2>
-          <p className="text-xs text-slate-400 font-medium">
+          <p className="text-xs text-slate-500 font-medium">
             {t("donorDashboard.analytics.subtitle")}
           </p>
         </div>
@@ -281,7 +281,7 @@ export default function DonorDashboardHome() {
             <h3 className="text-lg font-bold text-slate-900 tracking-tight">
               {t("donorDashboard.analytics.donationStatus")}
             </h3>
-            <p className="text-xs text-slate-400 font-medium">
+            <p className="text-xs text-slate-500 font-medium">
               {t("donorDashboard.analytics.donationStatusSubtitle")}
             </p>
           </div>
@@ -330,7 +330,7 @@ export default function DonorDashboardHome() {
               </div>
             </div>
           ) : (
-            <div className="h-64 flex items-center justify-center text-slate-400 text-sm">
+            <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
               {t("donorDashboard.analytics.noData")}
             </div>
           )}
@@ -342,7 +342,7 @@ export default function DonorDashboardHome() {
             <h3 className="text-lg font-bold text-slate-900 tracking-tight">
               {t("donorDashboard.analytics.monthlyActivity")}
             </h3>
-            <p className="text-xs text-slate-400 font-medium">
+            <p className="text-xs text-slate-500 font-medium">
               {t("donorDashboard.analytics.monthlyActivitySubtitle")}
             </p>
           </div>
@@ -394,7 +394,7 @@ export default function DonorDashboardHome() {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-64 flex items-center justify-center text-slate-400 text-sm">
+            <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
               {t("donorDashboard.analytics.noActivity")}
             </div>
           )}
@@ -408,7 +408,7 @@ export default function DonorDashboardHome() {
           <h2 className="text-lg font-bold text-slate-900 tracking-tight">
             {t("donorDashboard.activity.title")}
           </h2>
-          <p className="text-xs text-slate-400 font-medium">
+          <p className="text-xs text-slate-500 font-medium">
             {t("donorDashboard.activity.subtitle")}
           </p>
         </div>
@@ -420,13 +420,13 @@ export default function DonorDashboardHome() {
               <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                 {t("donorDashboard.activity.recentHistory")}
               </h3>
-              <p className="text-xs text-slate-400 font-medium">
+              <p className="text-xs text-slate-500 font-medium">
                 {t("donorDashboard.activity.recentHistorySubtitle")}
               </p>
             </div>
             <button
               onClick={() => router.push("/donor/history")}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300 bg-emerald-50 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 px-3.5 py-2 rounded-xl transition-all duration-200"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 dark:hover:text-emerald-300 bg-emerald-50 hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50 px-3.5 py-2 rounded-xl transition-all duration-200"
             >
               {t("donorDashboard.activity.allSubmissions")}
             </button>
@@ -461,12 +461,12 @@ export default function DonorDashboardHome() {
                           </span>
                         </p>
                       ) : (
-                        <p className="text-xs text-slate-400 font-medium">
+                        <p className="text-xs text-slate-500 font-medium">
                           {req.statusDesc}
                         </p>
                       )}
 
-                      <span className="text-[11px] text-slate-400 block font-medium">
+                      <span className="text-[11px] text-slate-500 block font-medium">
                         {req.date}
                       </span>
                     </div>
@@ -486,7 +486,7 @@ export default function DonorDashboardHome() {
                 <p className="text-sm text-slate-500 font-medium">
                   {t("donorDashboard.activity.noDonations")}
                 </p>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   {t("donorDashboard.activity.noDonationsDesc")}
                 </p>
               </div>
@@ -498,13 +498,13 @@ export default function DonorDashboardHome() {
         <div className="lg:col-span-4 space-y-8">
           {/* Quick Informational System Guide Context */}
           <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm shadow-slate-100/40 space-y-4">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+            <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest">
               {t("donorDashboard.guide.title")}
             </h3>
 
             <div className="space-y-4 pt-1">
               <div className="flex gap-3.5 items-start">
-                <div className="text-xs font-black text-emerald-600 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                <div className="text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   1
                 </div>
                 <p className="text-xs md:text-sm text-slate-500 font-medium leading-relaxed">
@@ -512,7 +512,7 @@ export default function DonorDashboardHome() {
                 </p>
               </div>
               <div className="flex gap-3.5 items-start">
-                <div className="text-xs font-black text-emerald-600 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                <div className="text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   2
                 </div>
                 <p className="text-xs md:text-sm text-slate-500 font-medium leading-relaxed">
@@ -520,7 +520,7 @@ export default function DonorDashboardHome() {
                 </p>
               </div>
               <div className="flex gap-3.5 items-start">
-                <div className="text-xs font-black text-emerald-600 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                <div className="text-xs font-black text-emerald-700 bg-emerald-50 border border-emerald-100 w-6 h-6 rounded-xl flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   3
                 </div>
                 <p className="text-xs md:text-sm text-slate-500 font-medium leading-relaxed">

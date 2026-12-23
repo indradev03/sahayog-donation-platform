@@ -512,7 +512,7 @@ const NgoSidebar = () => {
                       ${
                         active
                           ? "bg-white text-emerald-700"
-                          : "bg-emerald-600 text-white"
+                          : "bg-emerald-700 text-white"
                       }
                     `}
                   >
@@ -595,12 +595,12 @@ const NgoSidebar = () => {
                   {supportOpen ? (
                     <ChevronUp
                       size={14}
-                      className="text-gray-400 transition-colors duration-200"
+                      className="text-gray-500 transition-colors duration-200"
                     />
                   ) : (
                     <ChevronDown
                       size={14}
-                      className="text-gray-400 transition-colors duration-200"
+                      className="text-gray-500 transition-colors duration-200"
                     />
                   )}
                 </span>
@@ -743,12 +743,12 @@ const NgoSidebar = () => {
                   {settingsOpen ? (
                     <ChevronUp
                       size={14}
-                      className="text-gray-400 transition-colors duration-200"
+                      className="text-gray-500 transition-colors duration-200"
                     />
                   ) : (
                     <ChevronDown
                       size={14}
-                      className="text-gray-400 transition-colors duration-200"
+                      className="text-gray-500 transition-colors duration-200"
                     />
                   )}
                 </span>
@@ -852,7 +852,7 @@ const NgoSidebar = () => {
             >
               <LogOut
                 size={collapsed ? 18 : 16}
-                className="text-red-500 shrink-0 transition-colors duration-200"
+                className="text-red-600 shrink-0 transition-colors duration-200"
               />
 
               <span

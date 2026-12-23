@@ -208,7 +208,7 @@ export default function NGODonationsPage() {
     return (
       <div className="w-full py-12 flex items-center justify-center">
         <div className="text-center space-y-4 bg-red-50 border border-red-200 rounded-2xl p-8 max-w-md">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto" />
+          <AlertCircle className="w-12 h-12 text-red-600 mx-auto" />
           <p className="text-sm text-red-700">{error}</p>
           <Button onClick={fetchDonations} className="w-full">
             {t("ngoDonations.error.tryAgain")}
@@ -225,7 +225,7 @@ export default function NGODonationsPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
-            <h1 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
+            <h1 className="text-3xl font-semibold tracking-tight text-emerald-700 font-serif">
               {t("ngoDonations.title")}
             </h1>
             <p className="text-gray-500 mt-2 text-xs">
@@ -237,18 +237,18 @@ export default function NGODonationsPage() {
               <div className="relative group">
                 <div className="relative flex items-center h-10 bg-white border border-slate-200 rounded-xl overflow-hidden focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all duration-300">
                   <div className="pl-4 pr-3">
-                    <Search className="w-4 h-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors duration-300" />
+                    <Search className="w-4 h-4 text-slate-500 group-focus-within:text-emerald-500 transition-colors duration-300" />
                   </div>
                   <input
                     type="text"
                     placeholder={t("ngoDonations.search.placeholder")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="flex-1 min-w-0 px-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none bg-transparent"
+                    className="flex-1 min-w-0 px-2 text-sm text-slate-700 placeholder:text-slate-500 focus:outline-none bg-transparent"
                   />
                   <Button
                     type="submit"
-                    className="m-1.5 h-8 w-auto! py-0! shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white px-4 rounded-lg text-sm font-medium flex items-center justify-center transition-all duration-300"
+                    className="m-1.5 h-8 w-auto! py-0! shrink-0 bg-emerald-700 hover:bg-emerald-600 text-white px-4 rounded-lg text-sm font-medium flex items-center justify-center transition-all duration-300"
                   >
                     {t("ngoDonations.search.button")}
                   </Button>
@@ -261,7 +261,7 @@ export default function NGODonationsPage() {
                 variant="secondary"
                 className={`relative px-5 py-3 rounded-2xl border text-sm font-medium transition-all duration-300 ${
                   showFilterPanel
-                    ? "bg-linear-to-br from-emerald-500 to-green-500 border-emerald-500 text-white"
+                    ? "bg-linear-to-br from-emerald-700 to-green-700 border-emerald-500 text-white"
                     : "bg-white border-slate-200 text-slate-600 hover:border-emerald-300 hover:bg-emerald-50"
                 }`}
               >
@@ -368,7 +368,7 @@ export default function NGODonationsPage() {
           <div className="flex gap-3 mt-4">
             <Button
               onClick={handleSearch}
-              className="bg-green-500 hover:bg-green-600 text-white"
+              className="bg-green-700 hover:bg-green-600 text-white"
             >
               {t("ngoDonations.filter.apply")}
             </Button>
@@ -388,7 +388,7 @@ export default function NGODonationsPage() {
           <div className="bg-white rounded-2xl border border-slate-200 p-3">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 flex items-center justify-center">
-                <Package className="w-4 h-4 text-emerald-600" />
+                <Package className="w-4 h-4 text-emerald-700" />
               </div>
               <div>
                 <p className="text-xl font-bold text-slate-900">
@@ -401,7 +401,7 @@ export default function NGODonationsPage() {
           <div className="bg-white rounded-2xl border border-slate-200 p-3">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 flex items-center justify-center">
-                <CheckCircle2 className="w-4 h-4 text-green-600" />
+                <CheckCircle2 className="w-4 h-4 text-green-700" />
               </div>
               <div>
                 <p className="text-xl font-bold text-slate-900">{convertToNepaliNumerals(0, language === "ne")}</p>
@@ -412,7 +412,7 @@ export default function NGODonationsPage() {
           <div className="bg-white rounded-2xl border border-slate-200 p-3">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 flex items-center justify-center">
-                <Calendar className="w-4 h-4 text-amber-600" />
+                <Calendar className="w-4 h-4 text-amber-700" />
               </div>
               <div>
                 <p className="text-lg font-bold text-slate-900">{t("ngoDonations.stats.today")}</p>
@@ -513,7 +513,7 @@ export default function NGODonationsPage() {
                     handleClaimClick(donation);
                   }}
                   disabled={claimingId === donation._id}
-                  className="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2"
+                  className="w-full bg-emerald-700 hover:bg-emerald-600 text-white py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2"
                 >
                   {claimingId === donation._id ? (
                     <>
@@ -538,7 +538,7 @@ export default function NGODonationsPage() {
       {showConfirmDialog && selectedDonation && (
         <div className="fixed inset-0 bg-slate-900/50 flex items-start justify-center z-50 p-4 overflow-y-auto">
           <div className="my-auto bg-white rounded-3xl p-6 max-w-md w-full space-y-4">
-            <div className="flex items-center gap-3 text-green-600">
+            <div className="flex items-center gap-3 text-green-700">
               <CheckCircle2 className="w-8 h-8" />
               <h3 className="text-lg font-bold">{t("ngoDonations.confirm.title")}</h3>
             </div>
@@ -562,7 +562,7 @@ export default function NGODonationsPage() {
               <Button
                 onClick={handleConfirmClaim}
                 disabled={claimingId === selectedDonation._id}
-                className="flex-1 bg-green-500 hover:bg-green-400 text-white"
+                className="flex-1 bg-green-700 hover:bg-green-400 text-white"
               >
                 {claimingId === selectedDonation._id
                   ? t("ngoDonations.confirm.claiming")

@@ -244,7 +244,7 @@ export default function NGOMyClaimsPage() {
     return (
       <div className="w-full py-12 flex items-center justify-center">
         <div className="text-center space-y-4 bg-red-50 border border-red-200 rounded-2xl p-8 max-w-md">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto" />
+          <AlertCircle className="w-12 h-12 text-red-600 mx-auto" />
           <p className="text-sm text-red-700">{error}</p>
           <Button onClick={fetchDonations} className="w-full">
             {t("ngoMyClaims.error.tryAgain")}
@@ -261,7 +261,7 @@ export default function NGOMyClaimsPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
-            <h1 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
+            <h1 className="text-3xl font-semibold tracking-tight text-emerald-700 font-serif">
               {t("ngoMyClaims.title")}
             </h1>
             <p className="text-gray-500 mt-2">
@@ -278,7 +278,7 @@ export default function NGOMyClaimsPage() {
               onClick={() => setStatusFilter(status)}
               className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition ${
                 statusFilter === status
-                  ? "bg-green-600 text-white"
+                  ? "bg-green-700 text-white"
                   : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -364,7 +364,7 @@ export default function NGOMyClaimsPage() {
 
                 <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                       {t("ngoMyClaims.card.quantity")}
                     </p>
                     <p className="text-xs font-medium text-slate-700">
@@ -372,7 +372,7 @@ export default function NGOMyClaimsPage() {
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                       {t("ngoMyClaims.card.donor")}
                     </p>
                     <p className="text-xs font-medium text-slate-700 line-clamp-1">
@@ -380,7 +380,7 @@ export default function NGOMyClaimsPage() {
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                       {t("ngoMyClaims.card.pickupAddress")}
                     </p>
                     <p className="text-xs font-medium text-slate-700 line-clamp-1">
@@ -388,7 +388,7 @@ export default function NGOMyClaimsPage() {
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                       {t("ngoMyClaims.card.claimDate")}
                     </p>
                     <p className="text-xs font-medium text-slate-700">
@@ -493,7 +493,7 @@ export default function NGOMyClaimsPage() {
                     }}
                     title={t("chat.messageDonor")}
                     aria-label={t("chat.messageDonor")}
-                    className="shrink-0 w-9 flex items-center justify-center rounded-xl border-2 border-emerald-500 text-emerald-600 bg-white hover:bg-emerald-50 transition"
+                    className="shrink-0 w-9 flex items-center justify-center rounded-xl border-2 border-emerald-500 text-emerald-700 bg-white hover:bg-emerald-50 transition"
                   >
                     <MessageCircle className="w-4 h-4" />
                   </button>
@@ -523,7 +523,7 @@ export default function NGOMyClaimsPage() {
           <div className="my-auto w-full max-w-4xl rounded-2xl bg-white shadow-xl overflow-hidden">
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <h2 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
+              <h2 className="text-3xl font-semibold tracking-tight text-emerald-700 font-serif">
                 {t("ngoMyClaims.modal.title")}
               </h2>
               <button
@@ -593,7 +593,7 @@ export default function NGOMyClaimsPage() {
                     </div>
                   ) : (
                     <div className="aspect-square rounded-2xl bg-gray-100 flex items-center justify-center">
-                      <Package className="w-16 h-16 text-gray-400" />
+                      <Package className="w-16 h-16 text-gray-500" />
                     </div>
                   )}
 
@@ -606,7 +606,7 @@ export default function NGOMyClaimsPage() {
                           setShowDetailsModal(false);
                         }}
                         disabled={actionLoading === selectedDonation._id}
-                        className="flex-1 bg-amber-500 hover:bg-amber-400 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2"
+                        className="flex-1 bg-amber-700 hover:bg-amber-400 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2"
                       >
                         {actionLoading === selectedDonation._id ? (
                           t("ngoMyClaims.actions.updating")
@@ -641,7 +641,7 @@ export default function NGOMyClaimsPage() {
                         setShowDetailsModal(false);
                       }}
                       disabled={actionLoading === selectedDonation._id}
-                      className="w-full bg-green-500 hover:bg-green-400 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 mt-4"
+                      className="w-full bg-green-700 hover:bg-green-400 text-white py-3 rounded-xl text-sm font-medium flex items-center justify-center gap-2 mt-4"
                     >
                       {actionLoading === selectedDonation._id ? (
                         t("ngoMyClaims.actions.updating")
@@ -682,7 +682,7 @@ export default function NGOMyClaimsPage() {
                 <div className="space-y-6">
                   {/* Donation Information */}
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                    <h4 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
                       {t("ngoMyClaims.modal.information")}
                     </h4>
                     <div className="space-y-3">
@@ -706,13 +706,13 @@ export default function NGOMyClaimsPage() {
 
                       <div className="grid grid-cols-2 gap-3">
                         <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Package size={16} className="text-gray-400" />
+                          <Package size={16} className="text-gray-500" />
                           <span>
                             {convertToNepaliNumerals(selectedDonation.quantity, language === "ne")} {selectedDonation.unit}
                           </span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Calendar size={16} className="text-gray-400" />
+                          <Calendar size={16} className="text-gray-500" />
                           <span>
                             {new Date(selectedDonation.createdAt).toLocaleDateString()}
                           </span>
@@ -720,7 +720,7 @@ export default function NGOMyClaimsPage() {
                       </div>
 
                       <div className="flex items-start gap-2 text-sm text-gray-600">
-                        <MapPin size={16} className="text-gray-400 mt-0.5" />
+                        <MapPin size={16} className="text-gray-500 mt-0.5" />
                         <span className="line-clamp-2">
                           {selectedDonation.pickupAddress}
                         </span>
@@ -728,7 +728,7 @@ export default function NGOMyClaimsPage() {
 
                       {selectedDonation.claimedAt && (
                         <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Calendar size={16} className="text-gray-400" />
+                          <Calendar size={16} className="text-gray-500" />
                           <span>
                             Claimed on {new Date(selectedDonation.claimedAt).toLocaleDateString()}
                           </span>
@@ -739,7 +739,7 @@ export default function NGOMyClaimsPage() {
 
                   {/* Donor Information */}
                   <div>
-                    <h4 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                    <h4 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">
                       {t("ngoMyClaims.modal.donorInfo")}
                     </h4>
                     <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl space-y-3">
@@ -752,7 +752,7 @@ export default function NGOMyClaimsPage() {
                           />
                         ) : (
                           <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center">
-                            <User className="w-6 h-6 text-emerald-600" />
+                            <User className="w-6 h-6 text-emerald-700" />
                           </div>
                         )}
                         <div className="flex-1">
@@ -760,20 +760,20 @@ export default function NGOMyClaimsPage() {
                             {selectedDonation.donorId?.fullName ?? "Deleted user"}
                           </p>
                           <div className="flex items-center gap-1 text-sm text-gray-500 mt-0.5">
-                            <Mail size={16} className="text-emerald-600" />
+                            <Mail size={16} className="text-emerald-700" />
                             <span>{selectedDonation.donorId?.email ?? "—"}</span>
                           </div>
                         </div>
                       </div>
                       <div className="grid grid-cols-1 gap-3 pt-2 border-t border-emerald-200">
                         <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Phone size={16} className="text-emerald-600" />
+                          <Phone size={16} className="text-emerald-700" />
                           <span>{selectedDonation.donorId?.phoneNumber ?? "—"}</span>
                         </div>
                         <div className="flex items-start gap-2 text-sm text-gray-600">
                           <MapPin
                             size={16}
-                            className="text-emerald-600 mt-0.5 shrink-0"
+                            className="text-emerald-700 mt-0.5 shrink-0"
                           />
                           <span className="line-clamp-2">
                             {selectedDonation.pickupAddress}

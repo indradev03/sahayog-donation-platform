@@ -51,7 +51,7 @@ function InfoBox({
 }) {
   return (
     <div className="bg-emerald-50/50 p-3.5 rounded-xl border border-emerald-100">
-      <div className="flex items-center text-emerald-600 mb-1.5 gap-1.5">
+      <div className="flex items-center text-emerald-700 mb-1.5 gap-1.5">
         {icon}
         <p className="text-[10px] font-bold uppercase tracking-wider">
           {label}
@@ -101,7 +101,7 @@ export default function RewardViewModal({
             <span
               className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm ${
                 reward.isActive
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-emerald-700 text-white"
                   : "bg-slate-400 text-white"
               }`}
             >
@@ -164,7 +164,7 @@ export default function RewardViewModal({
 
             {reward.terms && (
               <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 mt-4">
-                <p className="text-xs font-bold text-emerald-600 uppercase mb-2 tracking-wider">
+                <p className="text-xs font-bold text-emerald-700 uppercase mb-2 tracking-wider">
                   Terms & Conditions
                 </p>
                 <p className="text-sm text-slate-600 leading-relaxed">

@@ -34,7 +34,7 @@ export default function ChatAvatar({
   return (
     <div
       aria-hidden="true"
-      className={`${dims} rounded-full shrink-0 flex items-center justify-center font-semibold text-white bg-gradient-to-br from-emerald-500 to-green-600`}
+      className={`${dims} rounded-full shrink-0 flex items-center justify-center font-semibold text-white bg-gradient-to-br from-emerald-700 to-green-700`}
     >
       {name.trim().charAt(0).toUpperCase() || "?"}
     </div>

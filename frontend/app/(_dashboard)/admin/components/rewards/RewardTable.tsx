@@ -60,28 +60,28 @@ export default function RewardTable({
           {/* HEADER */}
           <thead>
             <tr className="border-b border-slate-100">
-              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-400">
+              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">
                 Reward
               </th>
-              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-400">
+              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">
                 Partner
               </th>
-              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-400">
+              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">
                 Promo Code
               </th>
-              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-400">
+              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">
                 Points
               </th>
-              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-400">
+              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">
                 Discount
               </th>
-              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-400">
+              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">
                 Expiry
               </th>
-              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-400">
+              <th className="px-6 py-4 text-left text-xs font-bold uppercase text-slate-500">
                 Active
               </th>
-              <th className="px-6 py-4 text-right text-xs  flex justify-center font-bold uppercase text-slate-400">
+              <th className="px-6 py-4 text-right text-xs  flex justify-center font-bold uppercase text-slate-500">
                 Actions
               </th>
             </tr>
@@ -96,7 +96,7 @@ export default function RewardTable({
               />
             ) : !rewards?.length ? (
               <tr>
-                <td colSpan={8} className="py-12 text-center text-slate-400">
+                <td colSpan={8} className="py-12 text-center text-slate-500">
                   <p className="font-medium text-slate-500">No rewards found</p>
                   <p className="text-xs mt-1 text-slate-300">
                     Create your first reward to get started.
@@ -122,7 +122,7 @@ export default function RewardTable({
                               unoptimized
                             />
                           ) : (
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-slate-500">
                               No Img
                             </span>
                           )}
@@ -132,7 +132,7 @@ export default function RewardTable({
                           <p className="font-semibold text-slate-800">
                             {reward.title}
                           </p>
-                          <p className="text-xs text-slate-400 line-clamp-1">
+                          <p className="text-xs text-slate-500 line-clamp-1">
                             {reward.description}
                           </p>
                         </div>
@@ -157,7 +157,7 @@ export default function RewardTable({
                         onClick={() => onToggle(reward._id)}
                         className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
                           reward.isActive
-                            ? "bg-green-100 text-green-700"
+                            ? "bg-green-100 text-green-800"
                             : "bg-slate-200 text-slate-600"
                         }`}
                       >
@@ -184,7 +184,7 @@ export default function RewardTable({
 
                         <button
                           onClick={() => onDelete(reward)}
-                          className="inline-flex items-center gap-1 rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-100"
+                          className="inline-flex items-center gap-1 rounded-xl bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100"
                         >
                           <Trash2 size={14} />
                         </button>

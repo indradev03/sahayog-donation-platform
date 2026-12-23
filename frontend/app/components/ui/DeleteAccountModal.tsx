@@ -79,11 +79,11 @@ export default function DeleteAccountModal({
           </div>
 
           <div className="flex flex-col">
-            <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2">
+            <label className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-2">
               {t("profile.deleteModal.prompt")}
             </label>
             <div className="relative flex items-center">
-              <div className="absolute left-4 text-red-500 flex items-center justify-center">
+              <div className="absolute left-4 text-red-600 flex items-center justify-center">
                 <Lock size={18} />
               </div>
               <input
@@ -102,20 +102,20 @@ export default function DeleteAccountModal({
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 text-gray-400 hover:text-red-600 transition"
+                className="absolute right-4 text-gray-500 hover:text-red-600 transition"
               >
                 {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
               </button>
             </div>
             {errors.password && (
-              <span className="text-xs text-red-500 font-medium mt-1.5">
+              <span className="text-xs text-red-600 font-medium mt-1.5">
                 {errors.password}
               </span>
             )}
           </div>
 
           {errors.root && (
-            <p className="text-xs text-red-500 font-medium -mt-1">
+            <p className="text-xs text-red-600 font-medium -mt-1">
               {errors.root}
             </p>
           )}

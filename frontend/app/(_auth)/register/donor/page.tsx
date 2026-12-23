@@ -130,7 +130,7 @@ export default function DonorRegister() {
             role="alert"
             className="mb-8 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
           >
-            <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-500" />
+            <AlertCircle size={18} className="mt-0.5 shrink-0 text-red-600" />
             <p>{errors.root}</p>
           </div>
         )}
@@ -164,8 +164,8 @@ export default function DonorRegister() {
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
                         section.done
-                          ? "border-emerald-600 bg-emerald-600 text-white"
-                          : "border-slate-200 bg-white text-slate-400"
+                          ? "border-emerald-600 bg-emerald-700 text-white"
+                          : "border-slate-200 bg-white text-slate-500"
                       }`}
                     >
                       {section.done ? (
@@ -192,7 +192,7 @@ export default function DonorRegister() {
               {t("donor.hasAccount")}{" "}
               <Link
                 href="/login"
-                className="font-bold text-emerald-600 hover:underline"
+                className="font-bold text-emerald-700 hover:underline"
               >
                 {t("donor.login")}
               </Link>
@@ -378,7 +378,7 @@ export default function DonorRegister() {
                 <span
                   className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500/40 ${
                     form.terms
-                      ? "border-emerald-600 bg-emerald-600 text-white"
+                      ? "border-emerald-600 bg-emerald-700 text-white"
                       : "border-slate-300 bg-white group-hover:border-emerald-500"
                   }`}
                 >
@@ -390,7 +390,7 @@ export default function DonorRegister() {
                     href="/legal-support#terms-agreement"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-emerald-600 hover:underline"
+                    className="font-semibold text-emerald-700 hover:underline"
                   >
                     {t("donor.termsOfService")}
                   </Link>{" "}
@@ -399,7 +399,7 @@ export default function DonorRegister() {
                     href="/legal-support#privacy-collect"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-emerald-600 hover:underline"
+                    className="font-semibold text-emerald-700 hover:underline"
                   >
                     {t("donor.privacyPolicy")}
                   </Link>
@@ -489,7 +489,7 @@ function Field({
         className="mb-2 block text-sm font-medium text-slate-700"
       >
         {label}
-        {props.required && <span className="ml-1 text-emerald-600">*</span>}
+        {props.required && <span className="ml-1 text-emerald-700">*</span>}
       </label>
       <div
         className={`flex w-full items-center gap-3 rounded-xl border bg-slate-50/60 px-4 transition-colors focus-within:bg-white focus-within:ring-2 ${
@@ -498,14 +498,14 @@ function Field({
             : "border-slate-200 focus-within:border-emerald-500 focus-within:ring-emerald-500/20"
         }`}
       >
-        <span className="shrink-0 text-emerald-600">{icon}</span>
+        <span className="shrink-0 text-emerald-700">{icon}</span>
         <input
           id={name}
           name={name}
           aria-invalid={isInvalid}
           aria-describedby={error ? `${name}-error` : undefined}
           {...props}
-          className="w-full bg-transparent py-3.5 text-base text-slate-800 outline-none placeholder:text-sm placeholder:text-slate-400"
+          className="w-full bg-transparent py-3.5 text-base text-slate-800 outline-none placeholder:text-sm placeholder:text-slate-500"
         />
         {trailing}
       </div>
@@ -539,7 +539,7 @@ function VisibilityToggle({
       type="button"
       onClick={onClick}
       aria-label={shown ? "Hide password" : "Show password"}
-      className="rounded p-1 text-slate-400 transition-colors hover:text-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500"
+      className="rounded p-1 text-slate-500 transition-colors hover:text-emerald-600 focus-visible:ring-2 focus-visible:ring-emerald-500"
     >
       {shown ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
     </button>

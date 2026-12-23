@@ -196,7 +196,7 @@ function NGOProfilePageContent() {
       <div className="max-w-8xl mx-auto">
         {/* HEADER */}
         <div className="mb-10">
-          <h1 className="text-3xl font-semibold tracking-tight text-emerald-600 font-serif">
+          <h1 className="text-3xl font-semibold tracking-tight text-emerald-700 font-serif">
             {t("profile.title")}
           </h1>
                   <p className="text-sm text-gray-500 mt-2">
@@ -209,7 +209,7 @@ function NGOProfilePageContent() {
           {/* LEFT PROFILE CARD */}
           <div className="space-y-6">
             <div className="bg-white border border-gray-100 rounded-2xl p-8 shadow-[0_8px_32px_0_rgba(0,0,0,0.04)] flex flex-col items-center text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 mb-6">
+              <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-6">
                 {t("profile.ngoProfile")}
               </p>
 
@@ -224,7 +224,7 @@ function NGOProfilePageContent() {
                 </div>
 
                 {isEditing && (
-                  <label className="absolute bottom-1 right-1 bg-white border border-gray-100 text-green-600 p-3 rounded-full cursor-pointer shadow-xl hover:scale-105 active:scale-95 transition duration-200 flex items-center justify-center">
+                  <label className="absolute bottom-1 right-1 bg-white border border-gray-100 text-green-700 p-3 rounded-full cursor-pointer shadow-xl hover:scale-105 active:scale-95 transition duration-200 flex items-center justify-center">
                     <Camera size={18} />
                     <input
                       type="file"
@@ -288,7 +288,7 @@ function NGOProfilePageContent() {
                   onClick={() => setShowDeleteModal(true)}
                   disabled={isSaving}
                   variant="secondary"
-                  className="rounded-2xl! flex items-center justify-center gap-2 bg-red-50! text-red-600! border-2 border-red-200 hover:bg-red-100!"
+                  className="rounded-2xl! flex items-center justify-center gap-2 bg-red-50! text-red-700! border-2 border-red-200 hover:bg-red-100!"
                 >
                   <Trash2 size={16} />
                   {t("profile.deleteAccount")}
@@ -312,7 +312,7 @@ function NGOProfilePageContent() {
             <div className="bg-white border border-gray-100 rounded-[2.5rem] p-8 md:p-10 shadow-[0_8px_32px_0_rgba(0,0,0,0.03)] min-h-112 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-100">
-                  <h3 className="text-xl font-semibold text-green-600 font-serif">
+                  <h3 className="text-xl font-semibold text-green-700 font-serif">
                     {t("profile.organizationInfo")}
                   </h3>
                 </div>
@@ -323,11 +323,11 @@ function NGOProfilePageContent() {
                     <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
                       {/* ORGANIZATION NAME */}
                       <div className="flex items-start gap-4 p-2 rounded-xl hover:bg-gray-50/50 transition">
-                        <div className="bg-green-50 text-green-600 p-2.5 rounded-xl mt-0.5">
+                        <div className="bg-green-50 text-green-700 p-2.5 rounded-xl mt-0.5">
                           <Building2 size={18} />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 block mb-0.5">
                             {t("profile.organizationName")}
                           </span>
                           <span className="text-base font-medium text-gray-900">
@@ -338,11 +338,11 @@ function NGOProfilePageContent() {
 
                       {/* CONTACT PERSON */}
                       <div className="flex items-start gap-4 p-2 rounded-xl hover:bg-gray-50/50 transition">
-                        <div className="bg-green-50 text-green-600 p-2.5 rounded-xl mt-0.5">
+                        <div className="bg-green-50 text-green-700 p-2.5 rounded-xl mt-0.5">
                           <Building2 size={18} />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 block mb-0.5">
                             {t("profile.contactPerson")}
                           </span>
                           <span className="text-base font-medium text-gray-900">
@@ -353,11 +353,11 @@ function NGOProfilePageContent() {
 
                       {/* REGISTRATION NUMBER */}
                       <div className="flex items-start gap-4 p-2 rounded-xl hover:bg-gray-50/50 transition">
-                        <div className="bg-green-50 text-green-600 p-2.5 rounded-xl mt-0.5">
+                        <div className="bg-green-50 text-green-700 p-2.5 rounded-xl mt-0.5">
                           <FileText size={18} />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 block mb-0.5">
                             {t("profile.registrationNumber")}
                           </span>
                           <span className="text-base font-medium text-gray-800 tracking-wide">
@@ -368,11 +368,11 @@ function NGOProfilePageContent() {
 
                       {/* YEAR ESTABLISHED */}
                       <div className="flex items-start gap-4 p-2 rounded-xl hover:bg-gray-50/50 transition">
-                        <div className="bg-green-50 text-green-600 p-2.5 rounded-xl mt-0.5">
+                        <div className="bg-green-50 text-green-700 p-2.5 rounded-xl mt-0.5">
                           <Calendar size={18} />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 block mb-0.5">
                             {t("profile.yearEstablished")}
                           </span>
                           <span className="text-base font-medium text-gray-800">
@@ -383,11 +383,11 @@ function NGOProfilePageContent() {
 
                       {/* ADDRESS */}
                       <div className="flex items-start gap-4 p-2 rounded-xl hover:bg-gray-50/50 transition">
-                        <div className="bg-green-50 text-green-600 p-2.5 rounded-xl mt-0.5">
+                        <div className="bg-green-50 text-green-700 p-2.5 rounded-xl mt-0.5">
                           <MapPin size={18} />
                         </div>
                         <div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 block mb-0.5">
                             {t("profile.address")}
                           </span>
                           <span className="text-base font-medium text-gray-800">
@@ -404,7 +404,7 @@ function NGOProfilePageContent() {
                           <div className="bg-white border border-gray-200/60 text-gray-500 p-3 rounded-xl shadow-sm">
                             <FileText size={18} />
                           </div>
-                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                             {t("profile.impactDescription")}
                           </span>
                         </div>
@@ -422,7 +422,7 @@ function NGOProfilePageContent() {
                             <Mail size={18} />
                           </div>
                           <div>
-                            <span className="text-xs font-semibold uppercase tracking-wider text-gray-400 block mb-0.5">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 block mb-0.5">
                               {t("profile.emailAddress")}
                             </span>
                             <span className="text-sm md:text-base font-medium text-gray-900">
@@ -439,7 +439,7 @@ function NGOProfilePageContent() {
                         <div className="bg-white border border-gray-200/60 text-gray-500 p-3 rounded-xl shadow-sm">
                           <FileText size={18} />
                         </div>
-                        <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                           {t("profile.documents")}
                         </span>
                       </div>
@@ -447,15 +447,15 @@ function NGOProfilePageContent() {
                         {/* Registration Document Card */}
                         <div className="bg-white border border-gray-200 rounded-2xl p-5 hover:border-green-300 hover:shadow-md transition-all duration-300 group">
                           <div className="flex items-start justify-between mb-3">
-                            <div className="bg-linear-to-br from-green-50 to-emerald-50 text-green-600 p-3 rounded-xl">
+                            <div className="bg-linear-to-br from-green-50 to-emerald-50 text-green-700 p-3 rounded-xl">
                               <FileText size={20} />
                             </div>
                             {user?.registrationDocPath ? (
-                              <span className="text-xs bg-green-100 text-green-700 px-2.5 py-1 rounded-full font-medium">
+                              <span className="text-xs bg-green-100 text-green-800 px-2.5 py-1 rounded-full font-medium">
                                 {t("profile.uploaded")}
                               </span>
                             ) : (
-                              <span className="text-xs bg-gray-100 text-gray-500 px-2.5 py-1 rounded-full font-medium">
+                              <span className="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full font-medium">
                                 {t("profile.pending")}
                               </span>
                             )}
@@ -472,7 +472,7 @@ function NGOProfilePageContent() {
                                 href={resolveUploadUrl("documents", user.registrationDocPath)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex-1 text-center text-sm bg-green-500 hover:bg-green-600 text-white py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
+                                className="flex-1 text-center text-sm bg-green-700 hover:bg-green-600 text-white py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
                               >
                                 <Eye size={14} />
                                 {t("profile.view")}
@@ -480,7 +480,7 @@ function NGOProfilePageContent() {
                             </div>
                           ) : (
                             <div className="text-center py-2.5 bg-gray-50 rounded-xl">
-                              <span className="text-xs text-gray-400">
+                              <span className="text-xs text-gray-500">
                                 {t("profile.documentNotUploaded")}
                               </span>
                             </div>
@@ -494,11 +494,11 @@ function NGOProfilePageContent() {
                               <FileText size={20} />
                             </div>
                             {user?.panCardPath ? (
-                              <span className="text-xs bg-green-100 text-green-700 px-2.5 py-1 rounded-full font-medium">
+                              <span className="text-xs bg-green-100 text-green-800 px-2.5 py-1 rounded-full font-medium">
                                 {t("profile.uploaded")}
                               </span>
                             ) : (
-                              <span className="text-xs bg-gray-100 text-gray-500 px-2.5 py-1 rounded-full font-medium">
+                              <span className="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full font-medium">
                                 {t("profile.pending")}
                               </span>
                             )}
@@ -515,7 +515,7 @@ function NGOProfilePageContent() {
                                 href={resolveUploadUrl("documents", user.panCardPath)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="flex-1 text-center text-sm bg-green-500 hover:bg-green-600 text-white py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
+                                className="flex-1 text-center text-sm bg-green-700 hover:bg-green-600 text-white py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
                               >
                                 <Eye size={14} />
                                 {t("profile.view")}
@@ -523,7 +523,7 @@ function NGOProfilePageContent() {
                             </div>
                           ) : (
                             <div className="text-center py-2.5 bg-gray-50 rounded-xl">
-                              <span className="text-xs text-gray-400">
+                              <span className="text-xs text-gray-500">
                                 {t("profile.documentNotUploaded")}
                               </span>
                             </div>
@@ -541,11 +541,11 @@ function NGOProfilePageContent() {
                   >
                     {/* ORGANIZATION NAME */}
                     <div>
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
+                      <label className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-2 block">
                         {t("profile.organizationName")}
                       </label>
                       <div className="relative flex items-center">
-                        <div className="absolute left-4 text-gray-400 flex items-center justify-center">
+                        <div className="absolute left-4 text-gray-500 flex items-center justify-center">
                           <Building2 size={16} />
                         </div>
                         <input
@@ -560,11 +560,11 @@ function NGOProfilePageContent() {
 
                     {/* CONTACT PERSON */}
                     <div>
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
+                      <label className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-2 block">
                         {t("profile.contactPerson")}
                       </label>
                       <div className="relative flex items-center">
-                        <div className="absolute left-4 text-gray-400 flex items-center justify-center">
+                        <div className="absolute left-4 text-gray-500 flex items-center justify-center">
                           <Building2 size={16} />
                         </div>
                         <input
@@ -579,11 +579,11 @@ function NGOProfilePageContent() {
 
                     {/* REGISTRATION NUMBER (LOCKED) */}
                     <div>
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
+                      <label className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-2 block">
                         {t("profile.registrationNumberLocked")}
                       </label>
                       <div className="relative flex items-center">
-                        <div className="absolute left-4 text-gray-400 flex items-center justify-center">
+                        <div className="absolute left-4 text-gray-500 flex items-center justify-center">
                           <Lock size={16} />
                         </div>
                         <input
@@ -597,11 +597,11 @@ function NGOProfilePageContent() {
 
                     {/* YEAR ESTABLISHED (LOCKED) */}
                     <div>
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
+                      <label className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-2 block">
                         {t("profile.yearEstablished")} ({t("profile.locked")})
                       </label>
                       <div className="relative flex items-center">
-                        <div className="absolute left-4 text-gray-400 flex items-center justify-center">
+                        <div className="absolute left-4 text-gray-500 flex items-center justify-center">
                           <Lock size={16} />
                         </div>
                         <input
@@ -615,11 +615,11 @@ function NGOProfilePageContent() {
 
                     {/* ADDRESS */}
                     <div className="sm:col-span-2">
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
+                      <label className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-2 block">
                         {t("profile.address")}
                       </label>
                       <div className="relative flex items-center">
-                        <div className="absolute left-4 text-gray-400 flex items-center justify-center">
+                        <div className="absolute left-4 text-gray-500 flex items-center justify-center">
                           <MapPin size={16} />
                         </div>
                         <input
@@ -634,11 +634,11 @@ function NGOProfilePageContent() {
 
                     {/* EMAIL ADDRESS (LOCKED) */}
                     <div className="sm:col-span-2">
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
+                      <label className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-2 block">
                         {t("profile.emailLocked")}
                       </label>
                       <div className="relative flex items-center">
-                        <div className="absolute left-4 text-gray-400 flex items-center justify-center">
+                        <div className="absolute left-4 text-gray-500 flex items-center justify-center">
                           <Lock size={16} />
                         </div>
                         <input
@@ -652,7 +652,7 @@ function NGOProfilePageContent() {
 
                     {/* IMPACT DESCRIPTION */}
                     <div className="sm:col-span-2">
-                      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2 block">
+                      <label className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-2 block">
                         {t("profile.impactDescription")}
                       </label>
                       <textarea
@@ -669,7 +669,7 @@ function NGOProfilePageContent() {
               {/* ACTION LOWER BAR */}
               <div className="mt-10 border-t border-gray-100 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5 text-xs md:text-sm text-green-800 font-medium bg-green-50/60 border border-green-100/50 px-4 py-2.5 rounded-xl">
-                  <CheckCircle2 size={16} className="text-green-600 shrink-0" />
+                  <CheckCircle2 size={16} className="text-green-700 shrink-0" />
                   {t("profile.availableForClaims")}
                 </div>
 
@@ -699,7 +699,7 @@ function NGOProfilePageContent() {
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b border-gray-100">
               
-              <h2 className="text-2xl font-semibold tracking-tight text-emerald-600 font-serif">
+              <h2 className="text-2xl font-semibold tracking-tight text-emerald-700 font-serif">
                 {t("profile.passwordModal.title")}
               </h2>
               <button
@@ -743,7 +743,7 @@ function NGOProfilePageContent() {
               />
 
               {passwordErrors.root && (
-                <p className="text-xs text-red-500 font-medium -mt-1">
+                <p className="text-xs text-red-600 font-medium -mt-1">
                   {passwordErrors.root}
                 </p>
               )}
@@ -815,7 +815,7 @@ function PasswordField({
 }) {
   return (
     <div className="flex flex-col">
-      <label className="text-xs uppercase tracking-wider text-gray-400 font-semibold mb-2">
+      <label className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-2">
         {label}
       </label>
       <div className="relative flex items-center">
@@ -836,13 +836,13 @@ function PasswordField({
         <button
           type="button"
           onClick={() => setShow(!show)}
-          className="absolute right-4 text-gray-400 hover:text-gray-600 transition"
+          className="absolute right-4 text-gray-500 hover:text-gray-600 transition"
         >
           {show ? <Eye size={18} /> : <EyeOff size={18} />}
         </button>
       </div>
       {error && (
-        <span className="text-xs text-red-500 font-medium mt-1.5">{error}</span>
+        <span className="text-xs text-red-600 font-medium mt-1.5">{error}</span>
       )}
     </div>
   );

@@ -110,13 +110,13 @@ const NotificationPanel = ({ isOpen, onClose }: NotificationPanelProps) => {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case "Approved":
-        return <CheckCircle className="w-5 h-5 text-emerald-600" />;
+        return <CheckCircle className="w-5 h-5 text-emerald-700" />;
       case "Rejected":
         return <XCircle className="w-5 h-5 text-red-600" />;
       case "Claimed":
         return <Gift className="w-5 h-5 text-blue-600" />;
       case "PickedUp":
-        return <Truck className="w-5 h-5 text-orange-600" />;
+        return <Truck className="w-5 h-5 text-orange-700" />;
       case "Completed":
         return <Award className="w-5 h-5 text-purple-600" />;
       default:
@@ -179,7 +179,7 @@ const NotificationPanel = ({ isOpen, onClose }: NotificationPanelProps) => {
           <div className="flex items-center gap-3">
             <h3 className="text-lg font-bold text-gray-900">{t("notifications.title")}</h3>
             {unreadCount > 0 && (
-              <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">
+              <span className="bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full">
                 {unreadCount}
               </span>
             )}
@@ -188,7 +188,7 @@ const NotificationPanel = ({ isOpen, onClose }: NotificationPanelProps) => {
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllAsRead}
-                className="text-xs font-medium text-emerald-600 hover:text-emerald-700 transition-colors"
+                className="text-xs font-medium text-emerald-700 hover:text-emerald-800 transition-colors"
               >
                 {t("notifications.markAllRead")}
               </button>
@@ -224,7 +224,7 @@ const NotificationPanel = ({ isOpen, onClose }: NotificationPanelProps) => {
             <div className="flex flex-col items-center justify-center h-48 text-center px-4">
               <Bell size={48} className="text-gray-300 mb-3" />
               <p className="text-sm text-gray-500">{t("notifications.noNotifications")}</p>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-gray-500 mt-1">
                 {t("notifications.noNotificationsDesc")}
               </p>
             </div>
@@ -255,7 +255,7 @@ const NotificationPanel = ({ isOpen, onClose }: NotificationPanelProps) => {
                             className="flex-shrink-0 p-1 rounded-full hover:bg-emerald-100 transition-colors"
                             title={t("notifications.action.markAsRead")}
                           >
-                            <Check size={14} className="text-emerald-600" />
+                            <Check size={14} className="text-emerald-700" />
                           </button>
                         )}
                       </div>
@@ -265,7 +265,7 @@ const NotificationPanel = ({ isOpen, onClose }: NotificationPanelProps) => {
                           {formatTime(notification.createdAt)}
                         </span>
                         {notification.rewardPoints && notification.rewardPoints > 0 && (
-                          <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                          <span className="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
                             +{notification.rewardPoints} {t("notifications.points")}
                           </span>
                         )}
@@ -287,7 +287,7 @@ const NotificationPanel = ({ isOpen, onClose }: NotificationPanelProps) => {
                       className="flex-shrink-0 p-1 rounded-full hover:bg-red-50 transition-colors self-start"
                       title={t("notifications.action.delete")}
                     >
-                      <Trash2 size={14} className="text-gray-400 hover:text-red-600" />
+                      <Trash2 size={14} className="text-gray-500 hover:text-red-600" />
                     </button>
                   </div>
                 </div>

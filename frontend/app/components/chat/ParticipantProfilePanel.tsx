@@ -58,9 +58,9 @@ function DetailRow({
   if (!value) return null;
   return (
     <div className="flex items-start gap-3 py-2">
-      <Icon size={16} className="text-emerald-600 mt-0.5 shrink-0" />
+      <Icon size={16} className="text-emerald-700 mt-0.5 shrink-0" />
       <div className="min-w-0">
-        <p className="text-[11px] uppercase tracking-wide text-gray-400">{label}</p>
+        <p className="text-[11px] uppercase tracking-wide text-gray-500">{label}</p>
         {href ? (
           <a href={href} className="text-sm text-gray-800 break-words hover:text-emerald-700">
             {value}
@@ -98,7 +98,7 @@ function DonationCard({ donation }: { donation: SharedDonation }) {
             className="w-full h-full object-cover"
           />
         ) : (
-          <Package className="w-6 h-6 text-gray-400" />
+          <Package className="w-6 h-6 text-gray-500" />
         )}
       </div>
       <div className="flex-1 min-w-0">
@@ -114,13 +114,13 @@ function DonationCard({ donation }: { donation: SharedDonation }) {
             : donation.category} · {donation.quantity} {donation.unit}
         </p>
         {donation.claimedAt && (
-          <p className="text-[11px] text-gray-400 mt-1 flex items-center gap-1">
+          <p className="text-[11px] text-gray-500 mt-1 flex items-center gap-1">
             <CalendarDays size={11} />
             {t("chat.profile.claimedOn", { date: formatDate(donation.claimedAt) })}
           </p>
         )}
         {donation.pickupAddress && (
-          <p className="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1 min-w-0">
+          <p className="text-[11px] text-gray-500 mt-0.5 flex items-center gap-1 min-w-0">
             <MapPin size={11} className="shrink-0" />
             <span className="truncate">{donation.pickupAddress}</span>
           </p>
@@ -255,7 +255,7 @@ export default function ParticipantProfilePanel({
             <ProfileSkeleton />
           ) : error && !profile ? (
             <div className="h-full flex flex-col items-center justify-center gap-3 text-center p-6">
-              <AlertCircle className="w-8 h-8 text-red-500" />
+              <AlertCircle className="w-8 h-8 text-red-600" />
               <p className="text-sm text-red-600">{error.message || t("chat.profile.error")}</p>
               <button
                 type="button"
@@ -276,7 +276,7 @@ export default function ParticipantProfilePanel({
                 <div className="mt-3 flex items-center gap-1.5 justify-center">
                   <p className="text-lg font-semibold text-gray-900">{person.name}</p>
                   {isNgo && person.isVerified && (
-                    <BadgeCheck size={18} className="text-emerald-600" aria-label={t("chat.verified")} />
+                    <BadgeCheck size={18} className="text-emerald-700" aria-label={t("chat.verified")} />
                   )}
                 </div>
                 <p className="text-xs text-gray-500 mt-0.5 flex items-center gap-1">
@@ -284,7 +284,7 @@ export default function ParticipantProfilePanel({
                   {t(isNgo ? "chat.profile.role.ngo" : "chat.profile.role.donor")}
                 </p>
                 {profile?.participant.memberSince && (
-                  <p className="text-xs text-gray-400 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-gray-500 mt-1 flex items-center gap-1">
                     <CalendarDays size={12} />
                     {t("chat.profile.joinedOn", { date: formatDate(profile.participant.memberSince) })}
                   </p>
@@ -352,7 +352,7 @@ export default function ParticipantProfilePanel({
                           href={profile?.participant.phoneNumber ? `tel:${profile.participant.phoneNumber}` : undefined}
                         />
                         <DetailRow icon={MapPin} label={t("chat.profile.address")} value={profile?.participant.address} />
-                        {!hasContact && <p className="py-2 text-xs text-gray-400">{t("chat.profile.contactHidden")}</p>}
+                        {!hasContact && <p className="py-2 text-xs text-gray-500">{t("chat.profile.contactHidden")}</p>}
                       </InfoSection>
                     </>
                   )}
@@ -391,7 +391,7 @@ export default function ParticipantProfilePanel({
                       {filter === "all"
                         ? t("chat.profile.allDonations")
                         : stats.find((st) => st.key === filter)!.label}{" "}
-                      <span className="text-gray-400 font-normal">({visible.length})</span>
+                      <span className="text-gray-500 font-normal">({visible.length})</span>
                     </h3>
                     {filter !== "all" && (
                       <button
@@ -407,7 +407,7 @@ export default function ParticipantProfilePanel({
                   {visible.length === 0 ? (
                     <div className="flex flex-col items-center text-center gap-2 py-8">
                       <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center">
-                        <Package className="w-6 h-6 text-gray-400" />
+                        <Package className="w-6 h-6 text-gray-500" />
                       </div>
                       <p className="text-sm text-gray-500">
                         {t(donations.length === 0 ? "chat.profile.empty" : "chat.profile.emptyFilter")}
