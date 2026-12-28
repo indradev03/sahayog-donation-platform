@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const commonTranslations = {
   en: {
     // Navbar
@@ -164,3 +166,5 @@ export const commonTranslations = {
     "category.others": "अन्य",
   },
 };
+
+registerTranslations(commonTranslations);

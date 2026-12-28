@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 // Profile photo with an initial-letter fallback
 export default function ChatAvatar({
@@ -23,7 +23,9 @@ export default function ChatAvatar({
   if (image && !broken) {
     return (
       <img
-        src={resolveUploadUrl("profile", image)}
+        loading="lazy"
+        decoding="async"
+        src={resolveUploadUrl("profile", image, IMAGE_WIDTH.avatar)}
         alt={name}
         onError={() => setBroken(true)}
         className={`${dims} rounded-full object-cover shrink-0 ring-2 ring-emerald-500/15`}

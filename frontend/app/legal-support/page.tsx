@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/legalSupport";
 import Button from "@/app/components/ui/button";
 
 export default function LegalSupportPage() {

@@ -25,7 +25,9 @@ import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donatio
 import DonationDetailsModal from "@/app/(_dashboard)/donor/components/DonationDetailsModal";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/app/contexts/LanguageContext";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import "@/app/contexts/translations/createDonation";
+import "@/app/contexts/translations/common";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import { SkeletonCardGrid, SkeletonRegion } from "@/app/components/ui/Skeleton";
 
 export default function DonationHistory() {
@@ -264,7 +266,9 @@ export default function DonationHistory() {
                 {d.photos && d.photos.length > 0 ? (
                   <div className="relative h-32 bg-slate-100">
                     <img
-                      src={resolveUploadUrl("donations", d.photos[0])}
+                      loading="lazy"
+                      decoding="async"
+                      src={resolveUploadUrl("donations", d.photos[0], IMAGE_WIDTH.card)}
                       alt={d.title}
                       className="w-full h-full object-cover"
                     />
@@ -315,7 +319,9 @@ export default function DonationHistory() {
                       <div className="flex items-center gap-2">
                         {d.claimedByNgoId.profileImage ? (
                           <img
-                            src={resolveUploadUrl("profile", d.claimedByNgoId.profileImage)}
+                            loading="lazy"
+                            decoding="async"
+                            src={resolveUploadUrl("profile", d.claimedByNgoId.profileImage, IMAGE_WIDTH.avatar)}
                             alt={d.claimedByNgoId.organizationName}
                             className="w-6 h-6 rounded-full object-cover"
                           />

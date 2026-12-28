@@ -28,7 +28,8 @@ import { getDonorProfileApi } from "@/app/lib/api/donor.api";
 import { useAuth } from "@/app/lib/context/AuthContext";
 import { useChat } from "@/app/lib/context/ChatContext";
 import { useLanguage } from "@/app/contexts/LanguageContext";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import "@/app/contexts/translations/common";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 type UserProfile = {
   fullName?: string;
@@ -56,7 +57,6 @@ const DonorSidebar = () => {
   const [supportOpen, setSupportOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [anyDropdownOpen, setAnyDropdownOpen] = useState(false);
-  const [imageTimestamp, setImageTimestamp] = useState(Date.now());
 
   const fetchUser = useCallback(async () => {
     try {
@@ -86,7 +86,6 @@ const DonorSidebar = () => {
 
     const handleProfileUpdate = () => {
       fetchUser();
-      setImageTimestamp(Date.now());
     };
 
     window.addEventListener("profile-updated", handleProfileUpdate);
@@ -230,7 +229,7 @@ const DonorSidebar = () => {
   };
 
   const image = user?.profileImage
-    ? `${resolveUploadUrl("profile", user.profileImage)}?t=${imageTimestamp}`
+    ? resolveUploadUrl("profile", user.profileImage, IMAGE_WIDTH.avatar)
     : "/default.png";
 
   return (

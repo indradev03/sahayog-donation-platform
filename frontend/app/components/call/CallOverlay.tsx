@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/chat";
 import { isTerminal, useCall, type ActiveCall } from "@/app/lib/context/CallContext";
 import ChatAvatar from "@/app/components/chat/ChatAvatar";
 

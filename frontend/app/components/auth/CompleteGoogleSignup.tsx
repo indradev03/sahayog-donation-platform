@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, Mail, Phone, User, X } from "lucide-react";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/login";
 import { googleSignupAction } from "@/app/lib/actions/auth.actions";
 import type { GoogleNeedsProfile } from "@/app/lib/api/auth";
 

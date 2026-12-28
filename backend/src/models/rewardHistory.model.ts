@@ -37,4 +37,7 @@ const RewardHistorySchema = new Schema<IRewardHistory>(
   { timestamps: true },
 );
 
+RewardHistorySchema.index({ donorId: 1, createdAt: -1 });
+RewardHistorySchema.index({ donationId: 1 });
+
 export default mongoose.model<IRewardHistory>("RewardHistory", RewardHistorySchema);

@@ -96,4 +96,16 @@ const DonationSchema = new Schema<IDonation>(
   { timestamps: true },
 );
 
+// Donor history and statistics
+DonationSchema.index({ donorId: 1, createdAt: -1 });
+
+// NGO claims and statistics
+DonationSchema.index({ claimedByNgoId: 1, createdAt: -1 });
+
+// Admin review queue and the available-donations board
+DonationSchema.index({ adminStatus: 1, createdAt: -1 });
+
+// Admin list of all donations
+DonationSchema.index({ createdAt: -1 });
+
 export default mongoose.model<IDonation>("Donation", DonationSchema);

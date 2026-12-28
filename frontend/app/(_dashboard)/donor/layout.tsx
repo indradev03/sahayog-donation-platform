@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { preconnect } from "react-dom";
+import { API_URL } from "@/app/lib/api/axios-instance";
 import "../../globals.css";
 import { ChatProvider } from "@/app/lib/context/ChatContext";
 import { CallProvider } from "@/app/lib/context/CallContext";
@@ -12,6 +14,9 @@ export default function DonorLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Every dashboard page starts with API calls, so connect while JS loads
+  preconnect(API_URL, { crossOrigin: "anonymous" });
+
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {

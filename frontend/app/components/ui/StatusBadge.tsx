@@ -2,6 +2,7 @@
 
 import { Clock, Check, X, Package, Truck } from "lucide-react";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/common";
 
 interface StatusBadgeProps {
   status: "Pending" | "Approved" | "Rejected" | "Collected" | "Available" | "Claimed" | "PickedUp" | "Completed";

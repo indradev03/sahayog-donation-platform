@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { X, Calendar, Ticket, Award, Store, Info, Clock } from "lucide-react";
 import { Reward } from "@/app/lib/api/rewards.api";
-import { getImageUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, getImageUrl } from "@/app/lib/utils/getImageUrl";
 
 interface RewardViewModalProps {
   reward: Reward | null;
@@ -74,7 +74,7 @@ export default function RewardViewModal({
 }: RewardViewModalProps) {
   if (!reward) return null;
 
-  const imageUrl = getImageUrl("rewards", reward.image);
+  const imageUrl = getImageUrl("rewards", reward.image, IMAGE_WIDTH.full);
 
   return (
     <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-start justify-center z-50 p-4 overflow-y-auto">

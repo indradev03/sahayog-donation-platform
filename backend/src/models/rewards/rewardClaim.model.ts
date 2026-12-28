@@ -43,4 +43,6 @@ const RewardClaimSchema = new Schema<IRewardClaim>(
   { timestamps: true },
 );
 
+RewardClaimSchema.index({ donorId: 1, createdAt: -1 });
+
 export default mongoose.model<IRewardClaim>("RewardClaim", RewardClaimSchema);

@@ -26,7 +26,7 @@ import {
 
 import { getDonorByIdApi, AdminDonorRow, getDonorStatisticsByIdApi, getDonorDonationsByIdApi } from "@/app/lib/api/admin.api";
 import { deleteDonorAction } from "@/app/lib/actions/admin.actions";
-import { getImageUrl, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, getImageUrl, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donation/DeleteConfirmationModal";
 import { DonorStatistics, Donation } from "@/app/lib/api/donor.api";
 import AdminProfileSkeleton from "../../components/AdminProfileSkeleton";
@@ -98,7 +98,7 @@ export default function AdminDonorDetailPage() {
   };
 
   const image = donor?.profileImage
-    ? `${getImageUrl("profile", donor.profileImage)}?t=${Date.now()}`
+    ? getImageUrl("profile", donor.profileImage, IMAGE_WIDTH.thumb)
     : null;
 
   if (loading) {
@@ -489,7 +489,7 @@ export default function AdminDonorDetailPage() {
                       <div className="w-16 h-16 rounded-lg overflow-hidden bg-slate-200 flex-shrink-0">
                         {donation.photos && donation.photos.length > 0 ? (
                           <Image
-                            src={resolveUploadUrl("donations", donation.photos[0])}
+                            src={resolveUploadUrl("donations", donation.photos[0], IMAGE_WIDTH.thumb)}
                             alt={donation.title}
                             width={64}
                             height={64}

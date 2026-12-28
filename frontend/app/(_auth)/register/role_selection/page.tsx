@@ -6,6 +6,7 @@ import donorImage from "@/app/assets/donor-role-selection.png";
 import ngoimage from "@/app/assets/ngo-role-selection.png";
 import { ArrowUpRight, Check } from "lucide-react";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/roleSelection";
 
 export default function RoleSelection() {
   const { t } = useLanguage();
@@ -49,6 +50,7 @@ export default function RoleSelection() {
             <div className="relative h-[280px] overflow-hidden sm:h-[320px]">
               <Image
                 src={donorImage}
+                sizes="(min-width: 1024px) 610px, 100vw"
                 alt="Donor sharing useful items with the community"
                 fill
                 priority
@@ -111,6 +113,7 @@ export default function RoleSelection() {
             <div className="relative h-[280px] overflow-hidden sm:h-[320px]">
               <Image
                 src={ngoimage}
+                sizes="(min-width: 1024px) 610px, 100vw"
                 alt="NGO volunteers supporting the community"
                 fill
                 priority

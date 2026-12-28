@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const ngoDonationsTranslations = {
   en: {
     // Page Header
@@ -119,3 +121,5 @@ export const ngoDonationsTranslations = {
   "ngoDonations.error.tryAgain": "फेरि प्रयास गर्नुहोस्",
 },
 };
+
+registerTranslations(ngoDonationsTranslations);

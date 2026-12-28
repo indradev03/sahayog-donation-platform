@@ -1,6 +1,7 @@
 import axios from "axios";
 import type { CallLog, ChatMessage, Conversation } from "@/app/lib/api/chat.api";
 import type { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/chat";
 
 type Translate = ReturnType<typeof useLanguage>["t"];
 

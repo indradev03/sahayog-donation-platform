@@ -13,6 +13,7 @@ import { loginNGOAction } from "@/app/lib/actions/ngo.actions";
 import donorImage from "@/app/assets/ngo-role-selection.png";
 import { useAuth } from "@/app/lib/context/AuthContext";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/login";
 import GoogleSignInButton from "@/app/components/auth/GoogleSignInButton";
 
 export default function LoginForm() {
@@ -106,6 +107,7 @@ export default function LoginForm() {
           <div className="absolute inset-0 z-0 opacity-70 mix-blend-luminosity">
             <Image
               src={donorImage}
+              sizes="(min-width: 768px) 42vw, 1px"
               alt="Sahayog Ecosystem Interface"
               fill
               className="object-cover"

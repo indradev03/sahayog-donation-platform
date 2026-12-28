@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const ngoDashboardTranslations = {
   en: {
     // Hero Banner
@@ -117,3 +119,5 @@ export const ngoDashboardTranslations = {
     "ngoDashboard.incentives.button": "सम्पन्न दाबीहरू हेर्नुहोस्",
   },
 };
+
+registerTranslations(ngoDashboardTranslations);

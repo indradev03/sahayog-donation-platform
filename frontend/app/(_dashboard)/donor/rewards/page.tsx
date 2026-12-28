@@ -7,9 +7,10 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 import { getDonorRewards, Reward } from "@/app/lib/api/rewards.api";
-import { getImageUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, getImageUrl } from "@/app/lib/utils/getImageUrl";
 import axiosInstance from "@/app/lib/api/axios-instance";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/rewards";
 import {
   Skeleton,
   SkeletonCardGrid,
@@ -234,7 +235,7 @@ export default function DonorRewardsPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-4">
             {getFilteredRewards().map((reward) => {
-              const imageUrl = getImageUrl("rewards", reward.image);
+              const imageUrl = getImageUrl("rewards", reward.image, IMAGE_WIDTH.card);
               const isClaimable = canClaim(reward);
               const isClaimedByCurrentUser = claimedRewardIds.has(reward._id);
 

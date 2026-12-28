@@ -1,24 +1,17 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
-import { commonTranslations } from "./translations/common";
-import { landingTranslations } from "./translations/landing";
-import { roleSelectionTranslations } from "./translations/roleSelection";
-import { loginTranslations } from "./translations/login";
-import { donorRegistrationTranslations } from "./translations/donorRegistration";
-import { ngoRegistrationTranslations } from "./translations/ngoRegistration";
-import { legalSupportTranslations } from "./translations/legalSupport";
-import { notificationTranslations } from "./translations/notifications";
-import { createDonationTranslations } from "./translations/createDonation";
-import { rewardsTranslations } from "./translations/rewards";
-import { profileTranslations } from "./translations/profile";
-import { donorDashboardTranslations } from "./translations/donorDashboard";
-import { ngoDashboardTranslations } from "./translations/ngoDashboard";
-import { ngoDonationsTranslations } from "./translations/ngoDonations";
-import { ngoMyClaimsTranslations } from "./translations/ngoMyClaims";
-import { chatTranslations } from "./translations/chat";
-
-type Language = "en" | "ne";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  ReactNode,
+} from "react";
+import { lookupTranslation, type Language } from "./translations/registry";
+import type { loginTranslations } from "./translations/login";
+import type { chatTranslations } from "./translations/chat";
 
 // Define translation keys as a type for type safety
 type TranslationKey =
@@ -878,69 +871,35 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const setLanguage = (lang: Language) => {
+  const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);
     localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
-  };
+  }, []);
 
-  // Translation function that merges all translation files
-  const t = (key: TranslationKey, params?: Record<string, string | number>): string => {
-    const translations = {
-      en: {
-        ...commonTranslations.en,
-        ...landingTranslations.en,
-        ...roleSelectionTranslations.en,
-        ...loginTranslations.en,
-        ...donorRegistrationTranslations.en,
-        ...ngoRegistrationTranslations.en,
-        ...legalSupportTranslations.en,
-        ...notificationTranslations.en,
-        ...createDonationTranslations.en,
-        ...rewardsTranslations.en,
-        ...profileTranslations.en,
-        ...donorDashboardTranslations.en,
-        ...ngoDashboardTranslations.en,
-        ...ngoDonationsTranslations.en,
-        ...ngoMyClaimsTranslations.en,
-        ...chatTranslations.en,
-      },
-      ne: {
-        ...commonTranslations.ne,
-        ...landingTranslations.ne,
-        ...roleSelectionTranslations.ne,
-        ...loginTranslations.ne,
-        ...donorRegistrationTranslations.ne,
-        ...ngoRegistrationTranslations.ne,
-        ...legalSupportTranslations.ne,
-        ...notificationTranslations.ne,
-        ...createDonationTranslations.ne,
-        ...rewardsTranslations.ne,
-        ...profileTranslations.ne,
-        ...donorDashboardTranslations.ne,
-        ...ngoDashboardTranslations.ne,
-        ...ngoDonationsTranslations.ne,
-        ...ngoMyClaimsTranslations.ne,
-        ...chatTranslations.ne,
-      },
-    };
+  const t = useCallback(
+    (key: TranslationKey, params?: Record<string, string | number>): string => {
+      let translation = lookupTranslation(language, key);
 
-    let translation = translations[language][key] as string || key;
+      // Replace parameters in the translation string
+      if (params) {
+        Object.keys(params).forEach((param) => {
+          // Replace every occurrence, not just the first
+          translation = translation.split(`{${param}}`).join(String(params[param]));
+        });
+      }
 
-    // Replace parameters in the translation string
-    if (params) {
-      Object.keys(params).forEach(param => {
-        // Replace every occurrence, not just the first
-        translation = translation.split(`{${param}}`).join(String(params[param]));
-      });
-    }
+      return translation;
+    },
+    [language],
+  );
 
-    return translation;
-  };
+  const value = useMemo(
+    () => ({ language, setLanguage, t }),
+    [language, setLanguage, t],
+  );
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
-      {children}
-    </LanguageContext.Provider>
+    <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
   );
 }
 

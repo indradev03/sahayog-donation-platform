@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const loginTranslations = {
   en: {
     // Login Page
@@ -183,3 +185,5 @@ export const loginTranslations = {
     "login.completeTerms": "खाता बनाउँदा तपाईं हाम्रा सेवा सर्तहरू र गोपनीयता नीतिमा सहमत हुनुहुन्छ।",
   },
 };
+
+registerTranslations(loginTranslations);

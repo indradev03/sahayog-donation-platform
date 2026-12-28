@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { MessageCircle, Search, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/chat";
 import { useChat } from "@/app/lib/context/ChatContext";
 import { Skeleton, SkeletonRegion } from "@/app/components/ui/Skeleton";
 import {

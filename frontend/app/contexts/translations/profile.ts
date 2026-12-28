@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const profileTranslations = {
   en: {
     // Page header
@@ -199,3 +201,5 @@ export const profileTranslations = {
     "profile.error.passwordFailed": "पासवर्ड परिवर्तन गर्न सकिएन।",
   },
 };
+
+registerTranslations(profileTranslations);

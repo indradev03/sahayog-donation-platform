@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const chatTranslations = {
   en: {
     "chat.title": "Chats",
@@ -266,3 +268,5 @@ export const chatTranslations = {
     "call.log.callBack": "फेरि कल गर्नुहोस्",
   },
 };
+
+registerTranslations(chatTranslations);

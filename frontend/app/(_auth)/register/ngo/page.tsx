@@ -27,6 +27,7 @@ import {
   type NGORegisterInput,
 } from "@/app/lib/actions/ngo.actions";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/ngoRegistration";
 
 type FormState = NGORegisterInput;
 

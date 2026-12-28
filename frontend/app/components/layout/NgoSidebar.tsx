@@ -27,7 +27,8 @@ import { getNgoProfileApi } from "@/app/lib/api/ngo.api";
 import { useAuth } from "@/app/lib/context/AuthContext";
 import { useChat } from "@/app/lib/context/ChatContext";
 import { useLanguage } from "@/app/contexts/LanguageContext";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import "@/app/contexts/translations/common";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 type UserProfile = {
   organizationName?: string;
@@ -55,7 +56,6 @@ const NgoSidebar = () => {
   const [supportOpen, setSupportOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [anyDropdownOpen, setAnyDropdownOpen] = useState(false);
-  const [imageTimestamp, setImageTimestamp] = useState(Date.now());
 
   const fetchUser = useCallback(async () => {
     try {
@@ -85,7 +85,6 @@ const NgoSidebar = () => {
 
     const handleProfileUpdate = () => {
       fetchUser();
-      setImageTimestamp(Date.now());
     };
 
     window.addEventListener("profile-updated", handleProfileUpdate);
@@ -224,7 +223,7 @@ const NgoSidebar = () => {
   };
 
   const image = user?.profileImage
-    ? `${resolveUploadUrl("profile", user.profileImage)}?t=${imageTimestamp}`
+    ? resolveUploadUrl("profile", user.profileImage, IMAGE_WIDTH.avatar)
     : "/default.png";
 
   return (

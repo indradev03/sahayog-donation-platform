@@ -33,8 +33,11 @@ import Button from "@/app/components/ui/button";
 import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donation/DeleteConfirmationModal";
 import StatusBadge from "@/app/components/ui/StatusBadge";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/common";
+import "@/app/contexts/translations/ngoMyClaims";
+import "@/app/contexts/translations/chat";
 import { convertToNepaliNumerals } from "@/app/lib/utils/numberConverter";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import {
   Skeleton,
   SkeletonCardGrid,
@@ -325,7 +328,9 @@ export default function NGOMyClaimsPage() {
               {donation.photos && donation.photos.length > 0 ? (
                 <div className="w-full h-36 bg-slate-100 overflow-hidden">
                   <img
-                    src={resolveUploadUrl("donations", donation.photos[0])}
+                    loading="lazy"
+                    decoding="async"
+                    src={resolveUploadUrl("donations", donation.photos[0], IMAGE_WIDTH.card)}
                     alt={donation.title}
                     className="w-full h-full object-cover"
                   />
@@ -545,7 +550,9 @@ export default function NGOMyClaimsPage() {
                     <div className="relative">
                       <div className="aspect-square rounded-2xl overflow-hidden bg-gray-100">
                         <img
-                          src={resolveUploadUrl("donations", selectedDonation.photos[currentImageIndex])}
+                          loading="lazy"
+                          decoding="async"
+                          src={resolveUploadUrl("donations", selectedDonation.photos[currentImageIndex], IMAGE_WIDTH.full)}
                           alt={`Donation photo ${currentImageIndex + 1}`}
                           className="w-full h-full object-cover"
                         />
@@ -582,7 +589,9 @@ export default function NGOMyClaimsPage() {
                               }`}
                             >
                               <img
-                                src={resolveUploadUrl("donations", photo)}
+                                loading="lazy"
+                                decoding="async"
+                                src={resolveUploadUrl("donations", photo, IMAGE_WIDTH.thumb)}
                                 alt={`Thumbnail ${index + 1}`}
                                 className="w-full h-full object-cover"
                               />
@@ -746,7 +755,9 @@ export default function NGOMyClaimsPage() {
                       <div className="flex items-center gap-4">
                         {selectedDonation.donorId?.profileImage ? (
                           <img
-                            src={resolveUploadUrl("profile", selectedDonation.donorId.profileImage)}
+                            loading="lazy"
+                            decoding="async"
+                            src={resolveUploadUrl("profile", selectedDonation.donorId.profileImage, IMAGE_WIDTH.avatar)}
                             alt={selectedDonation.donorId?.fullName ?? "Deleted user"}
                             className="w-12 h-12 rounded-full object-cover"
                           />

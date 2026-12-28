@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X, ZoomIn, Play } from "lucide-react";
+import { IMAGE_WIDTH, optimizeImageUrl } from "@/app/lib/utils/getImageUrl";
 import type { MediaAttachment } from "@/app/lib/api/chat.api";
 
 interface MediaMessageProps {
@@ -35,8 +36,9 @@ export default function MediaMessage({
       <>
         <div className={`relative group ${className}`}>
           <img
-            src={attachment.url}
+            src={optimizeImageUrl(attachment.url, IMAGE_WIDTH.card)}
             alt={caption || "Shared image"}
+            decoding="async"
             className="max-w-full max-h-80 rounded-lg cursor-pointer object-contain"
             onClick={() => setIsFullscreen(true)}
           />

@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const landingTranslations = {
   en: {
     // Hero Section
@@ -543,3 +545,5 @@ export const landingTranslations = {
       "वास्तविक परिवर्तन ल्याऔँ",
   },
 };
+
+registerTranslations(landingTranslations);

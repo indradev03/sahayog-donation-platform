@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const donorRegistrationTranslations = {
   en: {
     // Donor Registration Page
@@ -123,3 +125,5 @@ export const donorRegistrationTranslations = {
       "तपाईंको खाता सफलतापूर्वक सिर्जना भयो",
   },
 };
+
+registerTranslations(donorRegistrationTranslations);

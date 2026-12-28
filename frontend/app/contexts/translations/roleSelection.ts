@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const roleSelectionTranslations = {
   en: {
     // Role Selection Page
@@ -187,3 +189,5 @@ export const roleSelectionTranslations = {
       "साइन इन गर्नुहोस्",
   },
 };
+
+registerTranslations(roleSelectionTranslations);

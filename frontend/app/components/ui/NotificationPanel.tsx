@@ -11,6 +11,7 @@ import {
   type Notification 
 } from "@/app/lib/api/notification.api";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/notifications";
 import { Skeleton, SkeletonCircle, SkeletonRegion } from "./Skeleton";
 
 type NotificationPanelProps = {

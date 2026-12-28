@@ -117,27 +117,25 @@ export const DonationRepository = {
     rejectedDonations: number;
     totalRewardPoints: number;
   }> {
-    const totalDonations = await Donation.countDocuments({ donorId });
-    const acceptedDonations = await Donation.countDocuments({
-      donorId,
-      adminStatus: "Approved",
-    });
-    const completedDonations = await Donation.countDocuments({
-      donorId,
-      status: "Completed",
-    });
-    const pendingDonations = await Donation.countDocuments({
-      donorId,
-      adminStatus: "Pending",
-    });
-    const rejectedDonations = await Donation.countDocuments({
-      donorId,
-      adminStatus: "Rejected",
-    });
-
-    // Fetch donor's actual reward points from donor profile
     const Donor = require("../models/donor.model").default;
-    const donor = await Donor.findById(donorId).select("rewardPoints");
+
+    // Independent queries, so run them together rather than one by one
+    const [
+      totalDonations,
+      acceptedDonations,
+      completedDonations,
+      pendingDonations,
+      rejectedDonations,
+      donor,
+    ] = await Promise.all([
+      Donation.countDocuments({ donorId }),
+      Donation.countDocuments({ donorId, adminStatus: "Approved" }),
+      Donation.countDocuments({ donorId, status: "Completed" }),
+      Donation.countDocuments({ donorId, adminStatus: "Pending" }),
+      Donation.countDocuments({ donorId, adminStatus: "Rejected" }),
+      // Actual reward points come from the donor profile
+      Donor.findById(donorId).select("rewardPoints"),
+    ]);
     const totalRewardPoints = donor?.rewardPoints || 0;
 
     return {
@@ -157,21 +155,19 @@ export const DonationRepository = {
     inProgress: number;
     availableDonations: number;
   }> {
-    const totalClaimed = await Donation.countDocuments({
-      claimedByNgoId: ngoId,
-    });
-    const completedPickups = await Donation.countDocuments({
-      claimedByNgoId: ngoId,
-      status: "Completed",
-    });
-    const inProgress = await Donation.countDocuments({
-      claimedByNgoId: ngoId,
-      status: { $in: ["Claimed", "PickedUp"] },
-    });
-    const availableDonations = await Donation.countDocuments({
-      adminStatus: "Approved",
-      $or: [{ status: "Available" }, { status: { $exists: false } }],
-    });
+    const [totalClaimed, completedPickups, inProgress, availableDonations] =
+      await Promise.all([
+        Donation.countDocuments({ claimedByNgoId: ngoId }),
+        Donation.countDocuments({ claimedByNgoId: ngoId, status: "Completed" }),
+        Donation.countDocuments({
+          claimedByNgoId: ngoId,
+          status: { $in: ["Claimed", "PickedUp"] },
+        }),
+        Donation.countDocuments({
+          adminStatus: "Approved",
+          $or: [{ status: "Available" }, { status: { $exists: false } }],
+        }),
+      ]);
 
     return {
       totalClaimed,

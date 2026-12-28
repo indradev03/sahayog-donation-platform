@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { Package, Handshake, Gift } from "lucide-react";
 import Button from "@/app/components/ui/button";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/donorDashboard";
+import "@/app/contexts/translations/common";
 import { convertToNepaliNumerals } from "@/app/lib/utils/numberConverter";
 import {
   getDonorProfileApi,
@@ -14,18 +16,10 @@ import {
   type Donation,
 } from "@/app/lib/api/donor.api";
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-} from "recharts";
+  MonthlyBarChart,
+  StatusDonutChart,
+  preloadCharts,
+} from "@/app/components/charts/lazy";
 import {
   Skeleton,
   SkeletonBarChart,
@@ -42,6 +36,7 @@ export default function DonorDashboardHome() {
   const [recentDonations, setRecentDonations] = useState<Donation[]>([]);
 
   useEffect(() => {
+    preloadCharts();
     fetchDashboardData();
   }, []);
 
@@ -290,30 +285,7 @@ export default function DonorDashboardHome() {
           ) : statusData.length > 0 ? (
             <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
               <div className="w-full sm:w-3/5">
-              <ResponsiveContainer width="100%" height={250}>
-                <PieChart>
-                  <Pie
-                    data={statusData}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ name, percent }) =>
-                      percent === undefined
-                        ? name
-                        : `${name} ${convertToNepaliNumerals(Math.round(percent * 100), language === "ne")}%`
-                    }
-                    outerRadius={80}
-                    innerRadius={50}
-                    fill="#8884d8"
-                    dataKey="value"
-                  >
-                    {statusData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
+              <StatusDonutChart data={statusData} nepali={language === "ne"} />
               </div>
               <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:block sm:space-y-3">
                 {displayStatusData.map((entry) => (
@@ -349,50 +321,13 @@ export default function DonorDashboardHome() {
           {loading ? (
             <SkeletonBarChart bars={6} />
           ) : monthlyData.length > 0 ? (
-            <ResponsiveContainer width="100%" height={250}>
-              <BarChart data={monthlyData}>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  vertical={false}
-                  stroke="#e2e8f0"
-                />
-                <XAxis
-                  dataKey="month"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "#64748b", fontSize: 11 }}
-                  label={{ value: t("donorDashboard.analytics.month"), position: 'insideBottom', offset: -5, style: { fontSize: 12, fill: '#64748b' } }}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "#64748b", fontSize: 11 }}
-                  allowDecimals={false}
-                  tickFormatter={(value) => convertToNepaliNumerals(value, language === "ne")}
-                  label={{ value: t("donorDashboard.analytics.donationCount"), angle: -90, position: 'insideLeft', style: { fontSize: 12, fill: '#64748b' } }}
-                />
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: "12px",
-                    border: "1px solid #e2e8f0",
-                    boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                  }}
-                  formatter={(value) => [
-                    typeof value === "string" || typeof value === "number"
-                      ? convertToNepaliNumerals(value, language === "ne")
-                      : "",
-                    t("donorDashboard.analytics.donationCount"),
-                  ]}
-                />
-                <Bar dataKey="count" fill="#10b981" radius={[6, 6, 0, 0]} name="Donations" />
-                <Legend 
-                  verticalAlign="top" 
-                  height={36}
-                  iconType="circle"
-                  wrapperStyle={{ fontSize: 12 }}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            <MonthlyBarChart
+              data={monthlyData}
+              barName="Donations"
+              monthLabel={t("donorDashboard.analytics.month")}
+              countLabel={t("donorDashboard.analytics.donationCount")}
+              nepali={language === "ne"}
+            />
           ) : (
             <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
               {t("donorDashboard.analytics.noActivity")}

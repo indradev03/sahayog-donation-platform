@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   images: {
+    formats: ["image/avif", "image/webp"],
+    // Static imports are content-hashed and uploads get unique names, so an
+    // optimized image never goes stale
+    minimumCacheTTL: 2678400, // 31 days
     remotePatterns: [
       {
         protocol: "http",
@@ -33,6 +37,21 @@ const nextConfig: NextConfig = {
         pathname: "/leaflet@1.9.4/dist/images/**",
       },
     ],
+  },
+
+  async headers() {
+    return [
+      {
+        // Unhashed public images; without this browsers revalidate every view
+        source: "/:file(smalllogo.png|sahayog4.png|profileback.webp)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+    ];
   },
 
   async rewrites() {

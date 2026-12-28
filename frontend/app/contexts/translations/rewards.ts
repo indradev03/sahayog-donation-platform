@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const rewardsTranslations = {
   en: {
     // Page header
@@ -83,3 +85,5 @@ export const rewardsTranslations = {
     "rewards.error.claimFailed": "पुरस्कार प्राप्त गर्न सकिएन",
   },
 };
+
+registerTranslations(rewardsTranslations);

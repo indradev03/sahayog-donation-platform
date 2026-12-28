@@ -17,10 +17,12 @@ import {
   X,
 } from "lucide-react";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/common";
+import "@/app/contexts/translations/chat";
 import { useChat } from "@/app/lib/context/ChatContext";
 import StatusBadge from "@/app/components/ui/StatusBadge";
 import { Skeleton } from "@/app/components/ui/Skeleton";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import {
   getConversationProfileApi,
   type ChatParticipant,
@@ -92,7 +94,9 @@ function DonationCard({ donation }: { donation: SharedDonation }) {
       <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 shrink-0 flex items-center justify-center">
         {donation.photo && !broken ? (
           <img
-            src={resolveUploadUrl("donations", donation.photo)}
+            loading="lazy"
+            decoding="async"
+            src={resolveUploadUrl("donations", donation.photo, IMAGE_WIDTH.thumb)}
             alt={donation.title}
             onError={() => setBroken(true)}
             className="w-full h-full object-cover"

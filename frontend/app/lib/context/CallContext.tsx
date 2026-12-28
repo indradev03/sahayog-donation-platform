@@ -12,6 +12,7 @@ import {
 import { toast } from "react-toastify";
 import { useChat } from "@/app/lib/context/ChatContext";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/chat";
 import { playTone } from "@/app/lib/call/tones";
 import type { ChatParticipant, Conversation, SocketAck } from "@/app/lib/api/chat.api";
 import type {

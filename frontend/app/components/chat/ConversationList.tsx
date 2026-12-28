@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { Conversation } from "@/app/lib/api/chat.api";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/chat";
 import { Skeleton, SkeletonCircle } from "@/app/components/ui/Skeleton";
 import ChatAvatar from "./ChatAvatar";
 import { describeCall, formatListTime } from "./chatUtils";
