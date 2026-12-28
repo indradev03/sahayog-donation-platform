@@ -9,6 +9,8 @@ import Button from "@/app/components/ui/button";
 import { generateDonationItemApi } from "@/app/lib/api/ai.api";
 import dynamic from "next/dynamic";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/createDonation";
+import "@/app/contexts/translations/common";
 
 const MapPicker = dynamic(
   () => import("@/app/components/MapPicker"),

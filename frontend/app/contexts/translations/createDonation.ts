@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const createDonationTranslations = {
   en: {
     // Page header
@@ -243,3 +245,5 @@ export const createDonationTranslations = {
   "editDonation.hint.maxMorePhotos": "अझै बढीमा {remaining} वटा",
 },
 };
+
+registerTranslations(createDonationTranslations);

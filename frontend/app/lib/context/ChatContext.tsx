@@ -9,11 +9,12 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { io, Socket } from "socket.io-client";
+import type { Socket } from "socket.io-client";
 import { toast } from "react-toastify";
 import { getCookie } from "@/app/lib/cookies";
 import { useAuth } from "@/app/lib/context/AuthContext";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/chat";
 import {
   getChatUnreadCountApi,
   type ChatErrorEvent,
@@ -72,44 +73,57 @@ export const ChatProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (!getCookie("token")) return;
 
-    const client = io(SOCKET_URL, {
-      // Read the cookie on every (re)connect so a fresh login is picked up;
-      // the token travels in the handshake body, never in the URL
-      auth: (cb) => cb({ token: getCookie("token") }),
-      transports: ["websocket", "polling"],
-      reconnectionDelayMax: 10_000,
-    });
+    let client: Socket | null = null;
+    let cancelled = false;
 
-    const endSession = () => {
-      client.disconnect();
-      toast.error(tRef.current("chat.error.sessionExpired"));
-      logoutRef.current();
+    const connect = async () => {
+      // Loaded on demand so the dashboard renders without waiting for it
+      const { io } = await import("socket.io-client");
+      if (cancelled) return;
+
+      const socketClient = io(SOCKET_URL, {
+        // Read the cookie on every (re)connect so a fresh login is picked up;
+        // the token travels in the handshake body, never in the URL
+        auth: (cb) => cb({ token: getCookie("token") }),
+        transports: ["websocket", "polling"],
+        reconnectionDelayMax: 10_000,
+      });
+
+      const endSession = () => {
+        socketClient.disconnect();
+        toast.error(tRef.current("chat.error.sessionExpired"));
+        logoutRef.current();
+      };
+
+      socketClient.on("connect", () => {
+        setConnected(true);
+        // Catch up on anything missed while offline
+        refreshUnread();
+      });
+      socketClient.on("disconnect", () => setConnected(false));
+      socketClient.on("connect_error", (err) => {
+        setConnected(false);
+        // socketClient.active is false when the server refused the handshake
+        if (!socketClient.active && AUTH_FAILURE.test(err.message)) endSession();
+      });
+      socketClient.on("unread:count", (event: UnreadCountEvent) =>
+        setUnreadTotal(event.total),
+      );
+      socketClient.on("chat:error", (event: ChatErrorEvent) => {
+        if (event.code === "TOKEN_EXPIRED") endSession();
+      });
+
+      client = socketClient;
+      setSocket(socketClient);
     };
 
-    client.on("connect", () => {
-      setConnected(true);
-      // Catch up on anything missed while offline
-      refreshUnread();
-    });
-    client.on("disconnect", () => setConnected(false));
-    client.on("connect_error", (err) => {
-      setConnected(false);
-      // client.active is false when the server refused the handshake
-      if (!client.active && AUTH_FAILURE.test(err.message)) endSession();
-    });
-    client.on("unread:count", (event: UnreadCountEvent) =>
-      setUnreadTotal(event.total),
-    );
-    client.on("chat:error", (event: ChatErrorEvent) => {
-      if (event.code === "TOKEN_EXPIRED") endSession();
-    });
-
-    setSocket(client);
+    connect().catch((err) => console.error("Failed to start chat", err));
     refreshUnread();
 
     return () => {
-      client.removeAllListeners();
-      client.disconnect();
+      cancelled = true;
+      client?.removeAllListeners();
+      client?.disconnect();
       setSocket(null);
       setConnected(false);
     };

@@ -11,20 +11,10 @@ import {
 } from "lucide-react";
 import { getAdminDashboardApi, DashboardStats } from "@/app/lib/api/admin.api";
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Legend,
-  LineChart,
-  Line,
-} from "recharts";
+  OverviewBarChart,
+  StatusDonutChart,
+  preloadCharts,
+} from "@/app/components/charts/lazy";
 import {
   Skeleton,
   SkeletonBarChart,
@@ -36,6 +26,7 @@ export default function AdminDashboardHome() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    preloadCharts();
     (async () => {
       try {
         const res = await getAdminDashboardApi();
@@ -192,28 +183,7 @@ export default function AdminDashboardHome() {
             ) : donationStatusData.length > 0 ? (
               <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
                 <div className="w-full sm:w-3/5">
-                <ResponsiveContainer width="100%" height={250}>
-                  <PieChart>
-                    <Pie
-                      data={donationStatusData}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) =>
-                        `${name} ${percent ? (percent * 100).toFixed(0) : 0}%`
-                      }
-                      outerRadius={80}
-                      innerRadius={50}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      {donationStatusData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+                <StatusDonutChart data={donationStatusData} />
                 </div>
                 <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:block sm:space-y-3">
                   {donationStatusData.map((entry) => (
@@ -251,28 +221,7 @@ export default function AdminDashboardHome() {
             ) : ngoStatusData.length > 0 ? (
               <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
                 <div className="w-full sm:w-3/5">
-                <ResponsiveContainer width="100%" height={250}>
-                  <PieChart>
-                    <Pie
-                      data={ngoStatusData}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) =>
-                        `${name} ${percent ? (percent * 100).toFixed(0) : 0}%`
-                      }
-                      outerRadius={80}
-                      innerRadius={50}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      {ngoStatusData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+                <StatusDonutChart data={ngoStatusData} />
                 </div>
                 <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:block sm:space-y-3">
                   {ngoStatusData.map((entry) => (
@@ -310,28 +259,7 @@ export default function AdminDashboardHome() {
             ) : rewardStatusData.length > 0 ? (
               <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
                 <div className="w-full sm:w-3/5">
-                <ResponsiveContainer width="100%" height={250}>
-                  <PieChart>
-                    <Pie
-                      data={rewardStatusData}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) =>
-                        `${name} ${percent ? (percent * 100).toFixed(0) : 0}%`
-                      }
-                      outerRadius={80}
-                      innerRadius={50}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      {rewardStatusData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
+                <StatusDonutChart data={rewardStatusData} />
                 </div>
                 <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:block sm:space-y-3">
                   {rewardStatusData.map((entry) => (
@@ -367,40 +295,7 @@ export default function AdminDashboardHome() {
             {loading ? (
               <SkeletonBarChart bars={4} />
             ) : overviewData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={overviewData}>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="#e2e8f0"
-                  />
-                  <XAxis
-                    dataKey="name"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b", fontSize: 11 }}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fill: "#64748b", fontSize: 11 }}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: "12px",
-                      border: "1px solid #e2e8f0",
-                      boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
-                    }}
-                  />
-                  <Bar dataKey="value" fill="#10b981" radius={[6, 6, 0, 0]} />
-                  <Legend
-                    verticalAlign="top"
-                    height={36}
-                    iconType="circle"
-                    wrapperStyle={{ fontSize: 12 }}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+              <OverviewBarChart data={overviewData} />
             ) : (
               <div className="h-64 flex items-center justify-center text-slate-500 text-sm">
                 No overview data available

@@ -13,7 +13,9 @@ import Button from "@/app/components/ui/button";
 import { useRouter, useParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useLanguage } from "@/app/contexts/LanguageContext";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import "@/app/contexts/translations/createDonation";
+import "@/app/contexts/translations/common";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import FormPageSkeleton from "@/app/components/ui/FormPageSkeleton";
 
 const MapPicker = dynamic(
@@ -369,7 +371,9 @@ export default function EditDonation() {
                   {existingPhotos.map((photo, index) => (
                     <div key={index} className="relative group border border-emerald-300 rounded-lg overflow-hidden">
                       <img
-                        src={resolveUploadUrl("donations", photo)}
+                        loading="lazy"
+                        decoding="async"
+                        src={resolveUploadUrl("donations", photo, IMAGE_WIDTH.card)}
                         alt={`Existing photo ${index + 1}`}
                         className="w-full h-32 object-cover"
                       />

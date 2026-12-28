@@ -1,5 +1,6 @@
 import axiosInstance from "./axios-instance";
 import { API } from "./endpoints";
+import { shareInFlight } from "./shareInFlight";
 import { Donor, DonorStatistics, Donation } from "./donor.api";
 
 // ── Types ──────────────────────────────────────────────
@@ -84,8 +85,10 @@ export const getAllDonorsApi = async (
 export const getDonorByIdApi = async (
   id: string,
 ): Promise<{ success: boolean; message: string; data: AdminDonorRow }> => {
-  const res = await axiosInstance.get(API.ADMIN.DONOR_BY_ID(id));
-  return res.data;
+  return shareInFlight(API.ADMIN.DONOR_BY_ID(id), async () => {
+    const res = await axiosInstance.get(API.ADMIN.DONOR_BY_ID(id));
+    return res.data;
+  });
 };
 
 export const deleteDonorApi = async (id: string) => {

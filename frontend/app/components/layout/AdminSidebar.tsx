@@ -19,7 +19,7 @@ import {
 import { getDonorByIdApi } from "@/app/lib/api/admin.api";
 import { getCookie } from "@/app/lib/cookies";
 import { useAuth } from "@/app/lib/context/AuthContext";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 type UserProfile = {
   fullName?: string;
@@ -43,7 +43,6 @@ const AdminSidebar = () => {
   const [user, setUser] = useState<UserProfile | null>(null);
 
   const [anyDropdownOpen, setAnyDropdownOpen] = useState(false);
-  const [imageTimestamp, setImageTimestamp] = useState(Date.now());
 
   const fetchUser = useCallback(async () => {
     const userId = getCookie("userId");
@@ -76,7 +75,6 @@ const AdminSidebar = () => {
 
     const handleProfileUpdate = () => {
       fetchUser();
-      setImageTimestamp(Date.now());
     };
 
     window.addEventListener("profile-updated", handleProfileUpdate);
@@ -145,7 +143,7 @@ const AdminSidebar = () => {
   };
 
   const image = user?.profileImage
-    ? `${resolveUploadUrl("profile", user.profileImage)}?t=${imageTimestamp}`
+    ? resolveUploadUrl("profile", user.profileImage, IMAGE_WIDTH.avatar)
     : "/default.png";
 
   return (

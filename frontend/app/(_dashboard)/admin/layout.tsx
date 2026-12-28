@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { preconnect } from "react-dom";
+import { API_URL } from "@/app/lib/api/axios-instance";
 import AdminSidebar from "@/app/components/layout/AdminSidebar";
 import AdminNavbar from "@/app/components/layout/AdminNavbar";
 import "../../globals.css";
@@ -10,6 +12,9 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Every dashboard page starts with API calls, so connect while JS loads
+  preconnect(API_URL, { crossOrigin: "anonymous" });
+
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {

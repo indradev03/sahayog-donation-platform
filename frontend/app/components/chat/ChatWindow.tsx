@@ -31,6 +31,7 @@ import MediaUpload from "./MediaUpload";
 import MediaMessage from "./MediaMessage";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/chat";
 import { useChat } from "@/app/lib/context/ChatContext";
 import { isTerminal, useCall } from "@/app/lib/context/CallContext";
 import { Skeleton } from "@/app/components/ui/Skeleton";

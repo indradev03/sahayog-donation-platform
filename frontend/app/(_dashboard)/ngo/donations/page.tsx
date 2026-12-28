@@ -23,8 +23,11 @@ import Button from "@/app/components/ui/button";
 import StatusBadge from "@/app/components/ui/StatusBadge";
 import DonationDetailsModal from "../components/DonationDetailsModal";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/ngoDonations";
+import "@/app/contexts/translations/common";
+import "@/app/contexts/translations/createDonation";
 import { convertToNepaliNumerals } from "@/app/lib/utils/numberConverter";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import {
   Skeleton,
   SkeletonCardGrid,
@@ -449,7 +452,9 @@ export default function NGODonationsPage() {
                   className="relative h-40 bg-slate-100 cursor-pointer"
                 >
                   <img
-                    src={resolveUploadUrl("donations", donation.photos[0])}
+                    loading="lazy"
+                    decoding="async"
+                    src={resolveUploadUrl("donations", donation.photos[0], IMAGE_WIDTH.card)}
                     alt={donation.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />

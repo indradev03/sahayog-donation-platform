@@ -7,6 +7,7 @@ import {
   ReactNode,
   useEffect,
   useCallback,
+  useMemo,
 } from "react";
 import { useRouter } from "next/navigation";
 import { getCookie, clearAuthCookies } from "@/app/lib/cookies";
@@ -56,19 +57,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     checkAuth();
   }, [checkAuth]);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     clearAuthCookies();
     setIsAuthenticated(false);
     setUser(null);
     router.push("/login");
-  };
+  }, [router]);
+
+  const value = useMemo(
+    () => ({ isAuthenticated, user, loading, logout, checkAuth }),
+    [isAuthenticated, user, loading, logout, checkAuth],
+  );
 
   return (
-    <AuthContext.Provider
-      value={{ isAuthenticated, user, loading, logout, checkAuth }}
-    >
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
   );
 };
 

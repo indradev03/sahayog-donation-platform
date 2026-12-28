@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const donorDashboardTranslations = {
   en: {
     // Hero Banner
@@ -120,3 +122,5 @@ export const donorDashboardTranslations = {
   "donorDashboard.incentives.button": "पुरस्कार स्टोर खोल्नुहोस्",
 },
 };
+
+registerTranslations(donorDashboardTranslations);

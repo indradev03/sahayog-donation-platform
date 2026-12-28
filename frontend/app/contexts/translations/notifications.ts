@@ -1,3 +1,5 @@
+import { registerTranslations } from "./registry";
+
 export const notificationTranslations = {
   en: {
     // Notification Panel
@@ -82,3 +84,5 @@ export const notificationTranslations = {
       "सूचना मेटाउनुहोस्",
   },
 };
+
+registerTranslations(notificationTranslations);

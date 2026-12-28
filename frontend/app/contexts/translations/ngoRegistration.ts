@@ -1,3 +1,4 @@
+import { registerTranslations } from "./registry";
 
 export const ngoRegistrationTranslations = {
   en: {
@@ -258,3 +259,4 @@ export const ngoRegistrationTranslations = {
   },
 };
 
+registerTranslations(ngoRegistrationTranslations);

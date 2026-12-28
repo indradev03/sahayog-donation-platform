@@ -87,7 +87,10 @@ export default function AdminNGOsPage() {
   // Keep the list in sync with accounts deleted elsewhere (e.g. self-deletion)
   useEffect(() => {
     const refresh = () => fetchNGOs(page, search, true);
-    const interval = setInterval(refresh, 10000);
+    // No polling in a hidden tab; the focus listener catches up on return
+    const interval = setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 10000);
     window.addEventListener("focus", refresh);
     return () => {
       clearInterval(interval);

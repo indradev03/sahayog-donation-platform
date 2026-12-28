@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Pencil, Trash2, Eye } from "lucide-react";
 import { Reward } from "@/app/lib/api/rewards.api";
-import { getImageUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, getImageUrl } from "@/app/lib/utils/getImageUrl";
 import { SkeletonTableRows } from "@/app/components/ui/Skeleton";
 
 //  Props
@@ -105,7 +105,7 @@ export default function RewardTable({
               </tr>
             ) : (
               rewards.map((reward) => {
-                const imageUrl = getImageUrl("rewards", reward.image);
+                const imageUrl = getImageUrl("rewards", reward.image, IMAGE_WIDTH.thumb);
 
                 return (
                   <tr key={reward._id} className="hover:bg-slate-50 transition">

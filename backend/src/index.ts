@@ -32,6 +32,9 @@ app.use(
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
+    // Let browsers reuse the preflight result instead of sending an extra
+    // OPTIONS round trip before every API call (Chrome caps this at 2 hours)
+    maxAge: 86400,
   }),
 );
 app.use(
@@ -41,7 +44,11 @@ app.use(
 );
 app.use(morgan("dev"));
 
-app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+app.use("/uploads", express.static(path.join(__dirname, "../uploads"), {
+    // Uploaded files get unique names and are never modified in place
+    maxAge: "30d",
+    immutable: true,
+  }));
 
 /**
  * ─────────────────────────────

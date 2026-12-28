@@ -10,6 +10,7 @@ import nepalFlag from "@/app/assets/nepali.png";
 import ButtonLink from "../ui/ButtonLink";
 import TextLink from "../ui/textLink";
 import { useLanguage } from "../../contexts/LanguageContext";
+import "@/app/contexts/translations/common";
 
 const Navbar = () => {
   const pathname = usePathname();
@@ -71,7 +72,7 @@ const Navbar = () => {
       lastScrollY.current = currentScrollY;
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -102,9 +103,10 @@ const Navbar = () => {
           <Image
             src="/sahayog4.png"
             alt="Sahayog Logo"
-            width={120}
-            height={40}
-            className="h-auto w-auto"
+            width={128}
+            height={28}
+            loading="eager"
+            className="h-auto w-32"
           />
         </Link>
 

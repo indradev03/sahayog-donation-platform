@@ -1,4 +1,4 @@
-
+import { registerTranslations } from "./registry";
 
 export const legalSupportTranslations = {
   en: {
@@ -445,3 +445,5 @@ export const legalSupportTranslations = {
   "about.support.hoursValue": "सोमबार–शुक्रबार, बिहान ९ बजेदेखि साँझ ६ बजेसम्म",
 },
 };
+
+registerTranslations(legalSupportTranslations);

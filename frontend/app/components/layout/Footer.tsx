@@ -17,6 +17,7 @@ import {
   Gift,
 } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
+import "@/app/contexts/translations/common";
 
 const Footer = () => {
   const pathname = usePathname();
@@ -104,9 +105,9 @@ const Footer = () => {
               <Image
                 src="/sahayog4.png"
                 alt="Sahayog Logo"
-                width={120}
-                height={38}
-                className="h-auto w-auto object-contain"
+                width={128}
+                height={28}
+                className="h-auto w-32 object-contain"
               />
             </Link>
             <p className="text-gray-500 text-sm font-medium leading-relaxed max-w-sm">

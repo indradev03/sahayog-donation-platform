@@ -5,6 +5,7 @@ import Script from "next/script";
 import { Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/login";
 import { googleLoginAction } from "@/app/lib/actions/auth.actions";
 import type { GoogleNeedsProfile } from "@/app/lib/api/auth";
 import CompleteGoogleSignup from "./CompleteGoogleSignup";

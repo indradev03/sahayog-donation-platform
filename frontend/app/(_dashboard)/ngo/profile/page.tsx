@@ -11,6 +11,7 @@ import {
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/profile";
 
 import {
   Building2,
@@ -29,7 +30,7 @@ import {
   Trash2,
 } from "lucide-react";
 import Button from "@/app/components/ui/button";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import DeleteAccountModal from "@/app/components/ui/DeleteAccountModal";
 import ProfileSkeleton from "@/app/components/ui/ProfileSkeleton";
 import { useAuth } from "@/app/lib/context/AuthContext";
@@ -98,7 +99,7 @@ function NGOProfilePageContent() {
   const image =
     preview ||
     (user?.profileImage
-      ? `${resolveUploadUrl("profile", user.profileImage)}?t=${Date.now()}`
+      ? resolveUploadUrl("profile", user.profileImage, IMAGE_WIDTH.profile)
       : "/default.png");
 
   const handleUpdate = async (e: React.FormEvent) => {

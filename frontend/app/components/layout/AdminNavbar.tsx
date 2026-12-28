@@ -7,7 +7,7 @@ import { getDonorByIdApi } from "@/app/lib/api/admin.api";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/app/lib/context/AuthContext";
 import { getCookie } from "@/app/lib/cookies";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 type User = {
   fullName?: string;
@@ -44,7 +44,7 @@ const AdminNavbar = () => {
   }, []);
 
   const image = user?.profileImage
-    ? `${resolveUploadUrl("profile", user.profileImage)}?t=${Date.now()}`
+    ? resolveUploadUrl("profile", user.profileImage, IMAGE_WIDTH.avatar)
     : "/default.png";
 
   return (
@@ -67,9 +67,10 @@ const AdminNavbar = () => {
               <Image
                 src="/sahayog4.png"
                 alt="Sahayog Logo"
-                width={120}
-                height={40}
-                className="h-auto w-24 sm:w-auto"
+                width={128}
+                height={28}
+                loading="eager"
+                className="h-auto w-24 sm:w-32"
               />
             </Link>
           </div>

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { preconnect } from "react-dom";
+import { API_URL } from "@/app/lib/api/axios-instance";
 import NgoSidebar from "@/app/components/layout/NgoSidebar";
 import NgoNavbar from "@/app/components/layout/NgoNavbar";
 import "../../globals.css";
@@ -12,6 +14,9 @@ export default function NgoLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Every dashboard page starts with API calls, so connect while JS loads
+  preconnect(API_URL, { crossOrigin: "anonymous" });
+
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {

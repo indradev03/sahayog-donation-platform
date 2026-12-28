@@ -9,9 +9,10 @@ import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/app/lib/context/AuthContext";
 import NotificationPanel from "@/app/components/ui/NotificationPanel";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/common";
 import englishFlag from "@/app/assets/english.png";
 import nepalFlag from "@/app/assets/nepali.png";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 type User = {
   fullName?: string;
@@ -64,9 +65,17 @@ const DonorNavbar = () => {
     fetchUnreadCount();
 
     // Poll for new notifications every 30 seconds
-    const interval = setInterval(fetchUnreadCount, 30000);
+    // (paused while the tab is hidden, caught up as soon as it is shown again)
+    const refreshIfVisible = () => {
+      if (!document.hidden) fetchUnreadCount();
+    };
+    const interval = setInterval(refreshIfVisible, 30000);
+    document.addEventListener("visibilitychange", refreshIfVisible);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
   }, []);
 
   useEffect(() => {
@@ -89,7 +98,7 @@ const DonorNavbar = () => {
   }, [settingsDropdownOpen, langDropdownOpen]);
 
   const image = user?.profileImage
-    ? `${resolveUploadUrl("profile", user.profileImage)}?t=${Date.now()}`
+    ? resolveUploadUrl("profile", user.profileImage, IMAGE_WIDTH.avatar)
     : "/default.png";
 
   return (
@@ -112,9 +121,10 @@ const DonorNavbar = () => {
               <Image
                 src="/sahayog4.png"
                 alt="Sahayog Logo"
-                width={120}
-                height={40}
-                className="h-auto w-24 sm:w-auto"
+                width={128}
+                height={28}
+                loading="eager"
+                className="h-auto w-24 sm:w-32"
               />
             </Link>
           </div>

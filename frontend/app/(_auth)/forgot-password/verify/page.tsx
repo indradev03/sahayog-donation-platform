@@ -57,6 +57,7 @@ function VerifyCodeContent() {
           <div className="absolute inset-0 z-0 opacity-30 mix-blend-luminosity">
             <Image
               src={donorImage}
+              sizes="(min-width: 768px) 42vw, 1px"
               alt="Sahayog Ecosystem Interface"
               fill
               className="object-cover"

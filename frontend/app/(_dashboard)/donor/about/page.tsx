@@ -2,13 +2,17 @@
 
 import Image from "next/image";
 import { ArrowUpRight, Heart, CheckCircle, ChevronDown, Mail, Phone, Clock, ShieldCheck, FileText, Send } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { LazyMotion, domAnimation, m, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/legalSupport";
+import "@/app/contexts/translations/landing";
 import { useState } from "react";
 import community from "@/app/assets/community.png";
 import foodonly from "@/app/assets/foodonly.png";
 import clothesonly from "@/app/assets/clothesonly.png";
 import essentials from "@/app/assets/essentials.png";
+
+const MotionImage = m.create(Image);
 
 /* ---------- Accordion primitive, shared by Privacy + Terms ---------- */
 interface LegalItem {
@@ -42,7 +46,7 @@ function LegalAccordion({ items }: { items: LegalItem[] }) {
             </button>
             <AnimatePresence initial={false}>
               {isOpen && (
-                <motion.div
+                <m.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
@@ -52,7 +56,7 @@ function LegalAccordion({ items }: { items: LegalItem[] }) {
                   <p className="pb-6 max-w-2xl text-sm leading-relaxed text-gray-600">
                     {item.body}
                   </p>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
@@ -116,12 +120,13 @@ export default function DonorAboutPage() {
   };
 
   return (
+    <LazyMotion features={domAnimation} strict>
     <div className="w-full">
       {/* About Section from Landing Page */}
       <section id="about" className="relative w-full overflow-hidden py-24 md:py-12 bg-[#fcfcfc]">
         <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
           {/* Top label */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -132,12 +137,12 @@ export default function DonorAboutPage() {
               {t("about.label")}
             </span>
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
-          </motion.div>
+          </m.div>
 
           {/* Main editorial area */}
           <div className="grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
             {/* LEFT — Text */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, x: -40 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-100px" }}
@@ -173,10 +178,10 @@ export default function DonorAboutPage() {
                   {t("about.statement")}
                 </p>
               </div>
-            </motion.div>
+            </m.div>
 
             {/* RIGHT — Image */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, x: 50, scale: 0.97 }}
               whileInView={{ opacity: 1, x: 0, scale: 1 }}
               viewport={{ once: true, margin: "-100px" }}
@@ -188,7 +193,7 @@ export default function DonorAboutPage() {
             >
               {/* Image frame */}
               <div className="group relative overflow-hidden rounded-[28px]">
-                <motion.img
+                <MotionImage
                   initial={{ scale: 1.08 }}
                   whileInView={{ scale: 1 }}
                   viewport={{ once: true }}
@@ -196,7 +201,8 @@ export default function DonorAboutPage() {
                     duration: 1.4,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  src={community.src}
+                  src={community}
+                  sizes="(min-width: 1280px) 675px, (min-width: 1024px) 55vw, 100vw"
                   alt="Community donation through Sahayog"
                   className="h-[420px] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] sm:h-[500px] lg:h-[560px]"
                 />
@@ -234,21 +240,21 @@ export default function DonorAboutPage() {
               </div>
 
               {/* Decorative line */}
-              <motion.div
+              <m.div
                 initial={{ scaleX: 0 }}
                 whileInView={{ scaleX: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.5, duration: 1 }}
                 className="absolute -right-8 top-10 hidden h-px w-24 origin-left bg-emerald-400 lg:block"
               />
-            </motion.div>
+            </m.div>
           </div>
 
           {/* Vision / Mission / Impact */}
           <div className="mt-22 border-t border-gray-200">
             <div className="grid md:grid-cols-3">
               {/* Vision */}
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -271,10 +277,10 @@ export default function DonorAboutPage() {
                 <p className="mt-4 text-sm leading-6 text-gray-500">
                   {t("vision.description")}
                 </p>
-              </motion.div>
+              </m.div>
 
               {/* Values */}
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -297,10 +303,10 @@ export default function DonorAboutPage() {
                 <p className="mt-4 text-sm leading-6 text-gray-500">
                   {t("values.description")}
                 </p>
-              </motion.div>
+              </m.div>
 
               {/* Impact */}
-              <motion.div
+              <m.div
                 className="py-10 md:pl-10"
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -323,7 +329,7 @@ export default function DonorAboutPage() {
                 <p className="mt-4 text-sm leading-6 text-gray-500">
                   {t("impact.description")}
                 </p>
-              </motion.div>
+              </m.div>
             </div>
           </div>
         </div>
@@ -333,7 +339,7 @@ export default function DonorAboutPage() {
       <section id="whatToDonate" className="relative w-full overflow-hidden py-20 sm:py-20 lg:py-12">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           {/* Section Header */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -358,7 +364,7 @@ export default function DonorAboutPage() {
             <p className="mt-6 mx-auto max-w-2xl text-base leading-7 text-gray-600 sm:text-lg">
               {t("whatToDonate.description")}
             </p>
-          </motion.div>
+          </m.div>
 
           {/* Donation Categories */}
           <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:mt-24">
@@ -391,7 +397,7 @@ export default function DonorAboutPage() {
                 accent: "text-blue-600",
               },
             ].map((category, i) => (
-              <motion.div
+              <m.div
                 key={category.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -403,13 +409,14 @@ export default function DonorAboutPage() {
                 }}
                 className="group relative"
               >
-                <motion.div
+                <m.div
                   whileHover={{ scale: 1.02 }}
                   transition={{ duration: 0.4 }}
                   className="relative overflow-hidden rounded-2xl shadow-lg"
                 >
-                  <img
-                    src={category.image.src}
+                  <Image
+                    src={category.image}
+                    sizes="(min-width: 1280px) 390px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 100vw"
                     alt={`${category.title} donation`}
                     className="h-[350px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
                   />
@@ -446,8 +453,8 @@ export default function DonorAboutPage() {
                       </p>
                     </div>
                   </div>
-                </motion.div>
-              </motion.div>
+                </m.div>
+              </m.div>
             ))}
           </div>
 
@@ -457,7 +464,7 @@ export default function DonorAboutPage() {
       {/* Policies and Support Main Heading */}
       <section className="relative w-full overflow-hidden py-16 bg-white">
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -475,14 +482,14 @@ export default function DonorAboutPage() {
             <p className="mt-6 mx-auto max-w-2xl text-base leading-7 text-gray-600 sm:text-lg">
               {t("about.policiesSupport.description")}
             </p>
-          </motion.div>
+          </m.div>
         </div>
       </section>
 
       {/* Privacy Policy Section - New Accordion Design */}
       <section id="privacy" className="relative w-full overflow-hidden py-24 md:py-16 bg-[#fcfcfc]">
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -499,7 +506,7 @@ export default function DonorAboutPage() {
             <p className="mt-3 max-w-2xl text-gray-600 text-sm">
               {t("about.privacy.description")}
             </p>
-          </motion.div>
+          </m.div>
 
           <LegalAccordion items={privacyItems} />
         </div>
@@ -511,7 +518,7 @@ export default function DonorAboutPage() {
       {/* Terms & Conditions Section - New Accordion Design */}
       <section id="terms" className="relative w-full overflow-hidden py-24 md:py-16 bg-white">
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -528,7 +535,7 @@ export default function DonorAboutPage() {
             <p className="mt-3 max-w-2xl text-gray-600 text-sm">
               {t("about.terms.description")}
             </p>
-          </motion.div>
+          </m.div>
 
           <LegalAccordion items={termsItems} />
         </div>
@@ -540,7 +547,7 @@ export default function DonorAboutPage() {
       {/* Contact Support Section - New Form Design */}
       <section id="support" className="relative w-full overflow-hidden py-24 md:py-16 bg-[#fcfcfc]">
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -557,10 +564,10 @@ export default function DonorAboutPage() {
             <p className="mt-3 max-w-2xl text-gray-600 text-sm">
               {t("about.support.description")}
             </p>
-          </motion.div>
+          </m.div>
 
           <div className="grid gap-12 md:grid-cols-[1.4fr_1fr]">
-            <motion.form
+            <m.form
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -612,9 +619,9 @@ export default function DonorAboutPage() {
                   {t("about.support.formSuccess", { email: form.email })}
                 </p>
               )}
-            </motion.form>
+            </m.form>
 
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -650,10 +657,11 @@ export default function DonorAboutPage() {
                   <p className="text-sm text-gray-600 mt-1">{t("about.support.hoursValue")}</p>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           </div>
         </div>
       </section>
     </div>
+    </LazyMotion>
   );
 }

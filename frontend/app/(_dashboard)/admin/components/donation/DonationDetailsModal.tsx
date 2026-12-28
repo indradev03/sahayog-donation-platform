@@ -17,7 +17,7 @@ import {
 import { Donation } from "@/app/lib/api/donation.api";
 import StatusBadge from "../../../../components/ui/StatusBadge";
 import Button from "../../../../components/ui/button";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 interface DonationDetailsModalProps {
   open: boolean;
@@ -87,7 +87,9 @@ export default function DonationDetailsModal({
                 <div className="relative">
                   <div className="aspect-square rounded-2xl overflow-hidden bg-gray-100">
                     <img
-                      src={resolveUploadUrl("donations", currentPhoto)}
+                      loading="lazy"
+                      decoding="async"
+                      src={resolveUploadUrl("donations", currentPhoto, IMAGE_WIDTH.full)}
                       alt={`Donation photo ${currentImageIndex + 1}`}
                       className="w-full h-full object-cover"
                     />
@@ -124,7 +126,9 @@ export default function DonationDetailsModal({
                           }`}
                         >
                           <img
-                            src={resolveUploadUrl("donations", photo)}
+                            loading="lazy"
+                            decoding="async"
+                            src={resolveUploadUrl("donations", photo, IMAGE_WIDTH.thumb)}
                             alt={`Thumbnail ${index + 1}`}
                             className="w-full h-full object-cover"
                           />
@@ -209,7 +213,9 @@ export default function DonationDetailsModal({
                 <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl">
                   {donation.donorId?.profileImage ? (
                     <img
-                      src={resolveUploadUrl("profile", donation.donorId.profileImage)}
+                      loading="lazy"
+                      decoding="async"
+                      src={resolveUploadUrl("profile", donation.donorId.profileImage, IMAGE_WIDTH.avatar)}
                       alt={donation.donorId?.fullName ?? "Deleted user"}
                       className="w-12 h-12 rounded-full object-cover"
                     />
@@ -240,7 +246,9 @@ export default function DonationDetailsModal({
                     <div className="flex items-center gap-4">
                       {donation.claimedByNgoId.profileImage ? (
                         <img
-                          src={resolveUploadUrl("profile", donation.claimedByNgoId.profileImage)}
+                          loading="lazy"
+                          decoding="async"
+                          src={resolveUploadUrl("profile", donation.claimedByNgoId.profileImage, IMAGE_WIDTH.avatar)}
                           alt={donation.claimedByNgoId.organizationName}
                           className="w-12 h-12 rounded-full object-cover"
                         />

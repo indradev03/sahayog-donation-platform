@@ -20,6 +20,7 @@ import { registerDonorAction } from "@/app/lib/actions/donor.actions";
 import { DonorRegisterInput } from "@/app/lib/schemas/donor-auth.schema";
 import Button from "@/app/components/ui/button";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/donorRegistration";
 
 type FormState = Omit<DonorRegisterInput, "terms"> & { terms: boolean };
 

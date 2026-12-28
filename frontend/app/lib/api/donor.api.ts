@@ -1,5 +1,6 @@
 import axiosInstance from "./axios-instance";
 import { API } from "./endpoints";
+import { shareInFlight } from "./shareInFlight";
 
 // ── Types
 
@@ -29,8 +30,10 @@ export const getDonorProfileApi = async (): Promise<{
   message: string;
   data: Donor;
 }> => {
-  const res = await axiosInstance.get(API.DONOR.PROFILE);
-  return res.data;
+  return shareInFlight(API.DONOR.PROFILE, async () => {
+    const res = await axiosInstance.get(API.DONOR.PROFILE);
+    return res.data;
+  });
 };
 
 // ── UPDATE PROFILE (with image upload)

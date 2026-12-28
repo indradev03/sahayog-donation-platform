@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, Eye, EyeOff, Lock, X } from "lucide-react";
 import Button from "@/app/components/ui/button";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import "@/app/contexts/translations/profile";
 
 type ActionResult =
   | { success: true; data: void }

@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   Heart,
   Gift,
@@ -20,10 +21,13 @@ import essentials from "@/app/assets/essentials.png";
 
 import { ArrowUpRight } from "lucide-react";
 
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { LazyMotion, domAnimation, m, useScroll, useTransform, useSpring } from "framer-motion";
 
 import { useRef } from "react";
 import { useLanguage } from "./contexts/LanguageContext";
+import "@/app/contexts/translations/landing";
+
+const MotionImage = m.create(Image);
 
 function Trail({
   progress,
@@ -45,7 +49,7 @@ function Trail({
         strokeWidth="2"
         strokeLinecap="round"
       />
-      <motion.path
+      <m.path
         d="M16 0 C 4 60, 28 120, 16 190 C 4 260, 28 320, 16 390 C 6 450, 26 510, 16 580"
         stroke={color}
         strokeWidth="2"
@@ -58,10 +62,6 @@ function Trail({
 
 export default function LandingPage() {
   const { t } = useLanguage();
-  const { scrollY } = useScroll();
-
-  const y1 = useTransform(scrollY, [0, 500], [0, 200]);
-  const y2 = useTransform(scrollY, [0, 500], [0, -150]);
 
   const howRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress: howProgress } = useScroll({
@@ -114,6 +114,7 @@ export default function LandingPage() {
   ];
 
   return (
+    <LazyMotion features={domAnimation} strict>
     <div className="w-full overflow-hidden scroll-smooth">
       {/* ============ 1. HERO ============ */}
       <section
@@ -125,6 +126,7 @@ export default function LandingPage() {
             src={landingPage}
             alt="Community donation"
             fill
+            sizes="100vw"
             priority
             className="object-cover object-center opacity-70"
           />
@@ -134,56 +136,46 @@ export default function LandingPage() {
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-12">
           <div className="max-w-2xl">
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="text-sm bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent"
+            <p
+              style={{ animationDuration: "0.6s", ["--hero-shift" as string]: "10px" }}
+              className="hero-in text-sm bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent"
             >
               {t("hero.tagline")}
-            </motion.p>
+            </p>
 
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.15 }}
-              className="font-display mt-6 text-[40px] font-bold leading-[1.08] text-[#F6F3EB] sm:text-5xl lg:text-6xl"
+            <h1
+              style={{ animationDuration: "0.8s", animationDelay: "0.15s", ["--hero-shift" as string]: "20px" }}
+              className="hero-in font-display mt-6 text-[40px] font-bold leading-[1.08] text-[#F6F3EB] sm:text-5xl lg:text-6xl"
             >
               {t("hero.title")}
-            </motion.h1>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.3 }}
-              className="mt-6 max-w-lg text-[16px] leading-7 text-[#C9C2B2]"
+            <p
+              style={{ animationDuration: "0.7s", animationDelay: "0.3s", ["--hero-shift" as string]: "18px" }}
+              className="hero-in mt-6 max-w-lg text-[16px] leading-7 text-[#C9C2B2]"
             >
               {t("hero.description")}
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.45 }}
-              className="mt-9"
+            <div
+              style={{ animationDuration: "0.7s", animationDelay: "0.45s", ["--hero-shift" as string]: "18px" }}
+              className="hero-in mt-9"
             >
-              <a
+              <Link
                 href="/register/role_selection"
                 className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-700 to-green-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
               >
                 {t("hero.cta")}
                 <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </motion.div>
+              </Link>
+            </div>
 
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, delay: 0.6 }}
-              className="mt-8 text-[13px] text-[#C9C2B2]/80"
+            <p
+              style={{ animationDuration: "0.7s", animationDelay: "0.6s" }}
+              className="hero-in mt-8 text-[13px] text-[#C9C2B2]/80"
             >
               {t("hero.trust")}
-            </motion.p>
+            </p>
           </div>
         </div>
 
@@ -221,7 +213,7 @@ export default function LandingPage() {
       >
         <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
           {/* Top label */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -232,12 +224,12 @@ export default function LandingPage() {
               {t("about.label")}
             </span>
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
-          </motion.div>
+          </m.div>
 
           {/* Main editorial area */}
           <div className="grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
             {/* LEFT — Text */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, x: -40 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-100px" }}
@@ -273,10 +265,10 @@ export default function LandingPage() {
                   {t("about.statement")}
                 </p>
               </div>
-            </motion.div>
+            </m.div>
 
             {/* RIGHT — Image */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, x: 50, scale: 0.97 }}
               whileInView={{ opacity: 1, x: 0, scale: 1 }}
               viewport={{ once: true, margin: "-100px" }}
@@ -288,7 +280,7 @@ export default function LandingPage() {
             >
               {/* Image frame */}
               <div className="group relative overflow-hidden rounded-[28px]">
-                <motion.img
+                <MotionImage
                   initial={{ scale: 1.08 }}
                   whileInView={{ scale: 1 }}
                   viewport={{ once: true }}
@@ -296,7 +288,8 @@ export default function LandingPage() {
                     duration: 1.4,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  src={community.src}
+                  src={community}
+                  sizes="(min-width: 1280px) 675px, (min-width: 1024px) 55vw, 100vw"
                   alt="Community donation through Sahayog"
                   className="h-[420px] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] sm:h-[500px] lg:h-[560px]"
                 />
@@ -335,14 +328,14 @@ export default function LandingPage() {
               </div>
 
               {/* Decorative line */}
-              <motion.div
+              <m.div
                 initial={{ scaleX: 0 }}
                 whileInView={{ scaleX: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.5, duration: 1 }}
                 className="absolute -right-8 top-10 hidden h-px w-24 origin-left bg-emerald-400 lg:block"
               />
-            </motion.div>
+            </m.div>
           </div>
 
           {/* ------------------------------------------------ */}
@@ -352,7 +345,7 @@ export default function LandingPage() {
           <div className="mt-22 border-t border-gray-200">
             <div className="grid md:grid-cols-3">
               {/* Vision */}
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -376,10 +369,10 @@ export default function LandingPage() {
                 <p className="mt-4 text-sm leading-6 text-gray-500">
                   {t("vision.description")}
                 </p>
-              </motion.div>
+              </m.div>
 
               {/* Values */}
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -403,10 +396,10 @@ export default function LandingPage() {
                 <p className="mt-4 text-sm leading-6 text-gray-500">
                   {t("values.description")}
                 </p>
-              </motion.div>
+              </m.div>
 
               {/* Impact */}
-              <motion.div
+              <m.div
                 className="py-10 md:pl-10"
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -430,7 +423,7 @@ export default function LandingPage() {
                 <p className="mt-4 text-sm leading-6 text-gray-500">
                   {t("impact.description")}
                 </p>
-              </motion.div>
+              </m.div>
             </div>
           </div>
         </div>
@@ -448,7 +441,7 @@ export default function LandingPage() {
 
           <div className="relative lg:pr-8">
             {/* Eyebrow */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -460,7 +453,7 @@ export default function LandingPage() {
                 {t("mission.label")}
               </span>
               <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
-            </motion.div>
+            </m.div>
 
             {/* Heading */}
             <h2 className="text-4xl mt-8 sm:text-5xl lg:text-[2.4rem] font-black tracking-[-0.04em] text-gray-950 leading-[1.05]">
@@ -740,7 +733,7 @@ export default function LandingPage() {
         HEADER
     ===================================================== */}
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 35 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
@@ -750,7 +743,7 @@ export default function LandingPage() {
             }}
             className="text-center max-w-2xl mx-auto mb-16 lg:mb-10"
           >
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -762,7 +755,7 @@ export default function LandingPage() {
                 {t("howItWorks.label")}
               </span>
               <span className="h-px w-10 bg-gradient-to-l from-transparent to-emerald-400" />
-            </motion.div>
+            </m.div>
 
             <h2
               className="
@@ -792,7 +785,7 @@ export default function LandingPage() {
             >
               {t("howItWorks.description")}
             </p>
-          </motion.div>
+          </m.div>
 
           <div className="mt-16 grid gap-16 lg:grid-cols-2 lg:gap-24">
             {/* Donor journey */}
@@ -811,12 +804,12 @@ export default function LandingPage() {
                     const dot = [howDot1, howDot2, howDot3][i];
                     return (
                       <div key={i} className="relative flex gap-8 pl-2">
-                        <motion.div
+                        <m.div
                           style={{ opacity: dot, scale: dot }}
                           className="relative z-10 mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-emerald-500 bg-white"
                         >
                           <step.icon className="h-4 w-4 text-gray-900" />
-                        </motion.div>
+                        </m.div>
                         <div className="pt-0.5">
                           <h4 className="text-lg font-semibold text-gray-900">
                             {step.title}
@@ -848,12 +841,12 @@ export default function LandingPage() {
                     const dot = [howDot1, howDot2, howDot3][i];
                     return (
                       <div key={i} className="relative flex gap-8 pl-2">
-                        <motion.div
+                        <m.div
                           style={{ opacity: dot, scale: dot }}
                           className="relative z-10 mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border border-[#f58a0f] bg-white"
                         >
                           <step.icon className="h-4 w-4 text-gray-900" />
-                        </motion.div>
+                        </m.div>
                         <div className="pt-0.5">
                           <h4 className="text-lg font-semibold text-gray-900">
                             {step.title}
@@ -882,7 +875,7 @@ export default function LandingPage() {
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           {/* Section Header */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -908,7 +901,7 @@ export default function LandingPage() {
             <p className="mt-6 mx-auto max-w-2xl text-base leading-7 text-gray-600 sm:text-lg">
               {t("whatToDonate.description")}
             </p>
-          </motion.div>
+          </m.div>
 
           {/* Donation Categories */}
           <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:mt-24">
@@ -941,7 +934,7 @@ export default function LandingPage() {
                 accent: "text-blue-600",
               },
             ].map((category, i) => (
-              <motion.div
+              <m.div
                 key={category.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -953,13 +946,14 @@ export default function LandingPage() {
                 }}
                 className="group relative"
               >
-                <motion.div
+                <m.div
                   whileHover={{ scale: 1.02 }}
                   transition={{ duration: 0.4 }}
                   className="relative overflow-hidden rounded-2xl shadow-lg"
                 >
-                  <img
-                    src={category.image.src}
+                  <Image
+                    src={category.image}
+                    sizes="(min-width: 1280px) 390px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 100vw"
                     alt={`${category.title} donation`}
                     className="h-[350px] w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
                   />
@@ -996,13 +990,13 @@ export default function LandingPage() {
                       </p>
                     </div>
                   </div>
-                </motion.div>
-              </motion.div>
+                </m.div>
+              </m.div>
             ))}
           </div>
 
           {/* Bottom Message */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -1024,7 +1018,7 @@ export default function LandingPage() {
                 {t("whatToDonate.highlight")}
               </span>
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </section>
 
@@ -1062,7 +1056,7 @@ export default function LandingPage() {
           {/* Floating decorative cards */}
           {/* ================================================= */}
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
@@ -1083,9 +1077,9 @@ export default function LandingPage() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
@@ -1106,7 +1100,7 @@ export default function LandingPage() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </m.div>
 
           {/* ================================================= */}
           {/* Main content */}
@@ -1114,7 +1108,7 @@ export default function LandingPage() {
 
           <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-6 py-20 text-center sm:px-10 md:py-28">
             {/* Eyebrow */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -1131,10 +1125,10 @@ export default function LandingPage() {
                   {t("cta.label")}
                 </span>
               </div>
-            </motion.div>
+            </m.div>
 
             {/* Heading */}
-            <motion.h2
+            <m.h2
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -1146,10 +1140,10 @@ export default function LandingPage() {
               <span className="bg-gradient-to-r from-emerald-200 via-green-100 to-white bg-clip-text text-transparent">
                 {t("cta.titleHighlight")}
               </span>
-            </motion.h2>
+            </m.h2>
 
             {/* Description */}
-            <motion.p
+            <m.p
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -1157,10 +1151,10 @@ export default function LandingPage() {
               className="mt-7 max-w-2xl text-sm leading-7 text-emerald-50/60 sm:text-base"
             >
               {t("cta.description")}
-            </motion.p>
+            </m.p>
 
             {/* Buttons */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
@@ -1187,10 +1181,10 @@ export default function LandingPage() {
                   className="text-emerald-200 transition-transform duration-300 group-hover/secondary:-translate-y-0.5 group-hover/secondary:translate-x-0.5"
                 />
               </button>
-            </motion.div>
+            </m.div>
 
             {/* Bottom statement */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
@@ -1200,7 +1194,7 @@ export default function LandingPage() {
               <span className="h-px w-8 bg-white/10" />
               {t("cta.bottom")}
               <span className="h-px w-8 bg-white/10" />
-            </motion.div>
+            </m.div>
           </div>
 
           {/* Bottom highlight */}
@@ -1208,5 +1202,6 @@ export default function LandingPage() {
         </div>
       </section>
     </div>
+    </LazyMotion>
   );
 }

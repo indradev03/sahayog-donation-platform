@@ -26,7 +26,7 @@ import DonationDetailsModal from "@/app/(_dashboard)/admin/components/donation/D
 import RejectConfirmationModal from "@/app/(_dashboard)/admin/components/donation/RejectConfirmationModal";
 import ApproveConfirmationModal from "@/app/(_dashboard)/admin/components/donation/ApproveConfirmationModal";
 import DeleteConfirmationModal from "@/app/(_dashboard)/admin/components/donation/DeleteConfirmationModal";
-import { resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
+import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 import {
   Skeleton,
   SkeletonCircle,
@@ -431,7 +431,9 @@ export default function AdminDonations() {
                     <div className="col-span-1 shrink-0">
                       {donation.photos && donation.photos.length > 0 ? (
                         <img
-                          src={resolveUploadUrl("donations", donation.photos[0])}
+                          loading="lazy"
+                          decoding="async"
+                          src={resolveUploadUrl("donations", donation.photos[0], IMAGE_WIDTH.thumb)}
                           alt={donation.title}
                           className="w-12 h-12 rounded-xl object-cover shadow-sm"
                         />
