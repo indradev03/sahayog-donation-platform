@@ -105,7 +105,7 @@ function VerifyCodeContent() {
                 alt="Sahayog Logo"
                 width={110}
                 height={35}
-                className="object-contain"
+                className="object-contain dark:brightness-[1.8]"
               />
             </Link>
             <p className="text-[11px] text-slate-500 font-medium">

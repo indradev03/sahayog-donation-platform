@@ -25,13 +25,13 @@ const LanguageToggle = () => {
       <span
         style={{ fontFamily: "Arial, Helvetica, sans-serif" }}
         className={`absolute inset-y-0 flex items-center text-[13px] font-bold text-emerald-700
-          [text-shadow:0_1px_0_rgba(255,255,255,0.9)] ${isEnglish ? "right-2.5" : "left-2.5"}`}
+          [text-shadow:0_1px_0_rgba(255,255,255,0.9)] dark:[text-shadow:none] ${isEnglish ? "right-2.5" : "left-2.5"}`}
       >
         {isEnglish ? "EN" : "NE"}
       </span>
 
       <span
-        className={`absolute left-1 top-1 h-6 w-6 overflow-hidden rounded-full bg-white
+        className={`theme-fixed absolute left-1 top-1 h-6 w-6 overflow-hidden rounded-full bg-white
           shadow-[0_2px_4px_rgba(0,0,0,0.35)]
           transition-transform duration-300 ease-out motion-reduce:transition-none
           ${isEnglish ? "translate-x-0" : "translate-x-[34px]"}`}

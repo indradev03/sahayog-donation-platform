@@ -1,9 +1,263 @@
 @import "tailwindcss";
 
+/* Dark mode is the "dark" class on <html>, set in lib/theme.ts */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light and dark theme
+   Tailwind looks up bg-, text- and border- colours in these separate
+   namespaces first, so dark mode can turn bg-white dark while text-white stays
+   white, and pages keep their normal classes. Light values are Tailwind's own. */
+@theme {
+  --color-page: #fcfcfc;
+
+  --background-color-white: var(--color-white);
+  --background-color-gray-50: var(--color-gray-50);
+  --background-color-gray-100: var(--color-gray-100);
+  --background-color-gray-200: var(--color-gray-200);
+  --background-color-gray-300: var(--color-gray-300);
+  --background-color-slate-50: var(--color-slate-50);
+  --background-color-slate-100: var(--color-slate-100);
+  --background-color-slate-200: var(--color-slate-200);
+  --background-color-slate-300: var(--color-slate-300);
+  --background-color-emerald-50: var(--color-emerald-50);
+  --background-color-emerald-100: var(--color-emerald-100);
+  --background-color-green-50: var(--color-green-50);
+  --background-color-green-100: var(--color-green-100);
+  --background-color-lime-50: var(--color-lime-50);
+  --background-color-lime-100: var(--color-lime-100);
+  --background-color-orange-50: var(--color-orange-50);
+  --background-color-orange-100: var(--color-orange-100);
+  --background-color-red-50: var(--color-red-50);
+  --background-color-red-100: var(--color-red-100);
+  --background-color-blue-50: var(--color-blue-50);
+  --background-color-blue-100: var(--color-blue-100);
+
+  --text-color-black: var(--color-black);
+  --text-color-gray-500: var(--color-gray-500);
+  --text-color-gray-600: var(--color-gray-600);
+  --text-color-gray-700: var(--color-gray-700);
+  --text-color-gray-800: var(--color-gray-800);
+  --text-color-gray-900: var(--color-gray-900);
+  --text-color-gray-950: var(--color-gray-950);
+  --text-color-slate-500: var(--color-slate-500);
+  --text-color-slate-600: var(--color-slate-600);
+  --text-color-slate-700: var(--color-slate-700);
+  --text-color-slate-800: var(--color-slate-800);
+  --text-color-slate-900: var(--color-slate-900);
+  --text-color-slate-950: var(--color-slate-950);
+  --text-color-emerald-600: var(--color-emerald-600);
+  --text-color-emerald-700: var(--color-emerald-700);
+  --text-color-emerald-800: var(--color-emerald-800);
+  --text-color-green-600: var(--color-green-600);
+  --text-color-green-700: var(--color-green-700);
+  --text-color-green-800: var(--color-green-800);
+  --text-color-lime-600: var(--color-lime-600);
+  --text-color-lime-700: var(--color-lime-700);
+  --text-color-lime-800: var(--color-lime-800);
+  --text-color-orange-600: var(--color-orange-600);
+  --text-color-orange-700: var(--color-orange-700);
+  --text-color-orange-800: var(--color-orange-800);
+  --text-color-red-600: var(--color-red-600);
+  --text-color-red-700: var(--color-red-700);
+  --text-color-red-800: var(--color-red-800);
+  --text-color-blue-600: var(--color-blue-600);
+  --text-color-blue-700: var(--color-blue-700);
+  --text-color-blue-800: var(--color-blue-800);
+
+  --border-color-white: var(--color-white);
+  --border-color-gray-100: var(--color-gray-100);
+  --border-color-gray-200: var(--color-gray-200);
+  --border-color-gray-300: var(--color-gray-300);
+  --border-color-slate-100: var(--color-slate-100);
+  --border-color-slate-200: var(--color-slate-200);
+  --border-color-slate-300: var(--color-slate-300);
+  --border-color-emerald-200: var(--color-emerald-200);
+  --border-color-emerald-300: var(--color-emerald-300);
+  --border-color-green-200: var(--color-green-200);
+  --border-color-green-300: var(--color-green-300);
+  --border-color-lime-200: var(--color-lime-200);
+  --border-color-lime-300: var(--color-lime-300);
+  --border-color-orange-200: var(--color-orange-200);
+  --border-color-orange-300: var(--color-orange-300);
+  --border-color-red-200: var(--color-red-200);
+  --border-color-red-300: var(--color-red-300);
+  --border-color-blue-200: var(--color-blue-200);
+  --border-color-blue-300: var(--color-blue-300);
+
+  --box-shadow-color-slate-200: var(--color-slate-200);
+}
+
+.dark {
+  color-scheme: dark;
+  --color-page: #0f1412;
+
+  --background-color-white: #171d1b;
+  --background-color-gray-50: #131917;
+  --background-color-gray-100: #1f2724;
+  --background-color-gray-200: #2a3330;
+  --background-color-gray-300: #3a4541;
+  --background-color-slate-50: #131917;
+  --background-color-slate-100: #1f2724;
+  --background-color-slate-200: #2a3330;
+  --background-color-slate-300: #3a4541;
+  --background-color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 12%, transparent);
+  --background-color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 20%, transparent);
+  --background-color-green-50: color-mix(in oklab, var(--color-green-500) 12%, transparent);
+  --background-color-green-100: color-mix(in oklab, var(--color-green-500) 20%, transparent);
+  --background-color-lime-50: color-mix(in oklab, var(--color-lime-500) 12%, transparent);
+  --background-color-lime-100: color-mix(in oklab, var(--color-lime-500) 20%, transparent);
+  --background-color-orange-50: color-mix(in oklab, var(--color-orange-500) 12%, transparent);
+  --background-color-orange-100: color-mix(in oklab, var(--color-orange-500) 20%, transparent);
+  --background-color-red-50: color-mix(in oklab, var(--color-red-500) 12%, transparent);
+  --background-color-red-100: color-mix(in oklab, var(--color-red-500) 20%, transparent);
+  --background-color-blue-50: color-mix(in oklab, var(--color-blue-500) 12%, transparent);
+  --background-color-blue-100: color-mix(in oklab, var(--color-blue-500) 20%, transparent);
+
+  --text-color-black: #f3f6f4;
+  --text-color-gray-500: #97a19d;
+  --text-color-gray-600: #aab3b0;
+  --text-color-gray-700: #c9d0cd;
+  --text-color-gray-800: #dfe4e2;
+  --text-color-gray-900: #eceff0;
+  --text-color-gray-950: #f3f6f4;
+  --text-color-slate-500: #97a19d;
+  --text-color-slate-600: #aab3b0;
+  --text-color-slate-700: #c9d0cd;
+  --text-color-slate-800: #dfe4e2;
+  --text-color-slate-900: #eceff0;
+  --text-color-slate-950: #f3f6f4;
+  --text-color-emerald-600: var(--color-emerald-400);
+  --text-color-emerald-700: var(--color-emerald-400);
+  --text-color-emerald-800: var(--color-emerald-300);
+  --text-color-green-600: var(--color-green-400);
+  --text-color-green-700: var(--color-green-400);
+  --text-color-green-800: var(--color-green-300);
+  --text-color-lime-600: var(--color-lime-400);
+  --text-color-lime-700: var(--color-lime-400);
+  --text-color-lime-800: var(--color-lime-300);
+  --text-color-orange-600: var(--color-orange-400);
+  --text-color-orange-700: var(--color-orange-400);
+  --text-color-orange-800: var(--color-orange-300);
+  --text-color-red-600: var(--color-red-400);
+  --text-color-red-700: var(--color-red-400);
+  --text-color-red-800: var(--color-red-300);
+  --text-color-blue-600: var(--color-blue-400);
+  --text-color-blue-700: var(--color-blue-400);
+  --text-color-blue-800: var(--color-blue-300);
+
+  --border-color-white: #171d1b;
+  --border-color-gray-100: #212a27;
+  --border-color-gray-200: #2a3431;
+  --border-color-gray-300: #3b4743;
+  --border-color-slate-100: #212a27;
+  --border-color-slate-200: #2a3431;
+  --border-color-slate-300: #3b4743;
+  --border-color-emerald-200: color-mix(in oklab, var(--color-emerald-500) 35%, transparent);
+  --border-color-emerald-300: color-mix(in oklab, var(--color-emerald-500) 50%, transparent);
+  --border-color-green-200: color-mix(in oklab, var(--color-green-500) 35%, transparent);
+  --border-color-green-300: color-mix(in oklab, var(--color-green-500) 50%, transparent);
+  --border-color-lime-200: color-mix(in oklab, var(--color-lime-500) 35%, transparent);
+  --border-color-lime-300: color-mix(in oklab, var(--color-lime-500) 50%, transparent);
+  --border-color-orange-200: color-mix(in oklab, var(--color-orange-500) 35%, transparent);
+  --border-color-orange-300: color-mix(in oklab, var(--color-orange-500) 50%, transparent);
+  --border-color-red-200: color-mix(in oklab, var(--color-red-500) 35%, transparent);
+  --border-color-red-300: color-mix(in oklab, var(--color-red-500) 50%, transparent);
+  --border-color-blue-200: color-mix(in oklab, var(--color-blue-500) 35%, transparent);
+  --border-color-blue-300: color-mix(in oklab, var(--color-blue-500) 50%, transparent);
+
+  --box-shadow-color-slate-200: #000;
+
+  --toastify-color-light: #1f2724;
+  --toastify-text-color-light: #dfe4e2;
+}
+
+/* For parts that look the same in both themes, such as content on photos */
+.theme-fixed {
+  --background-color-white: var(--color-white);
+  --background-color-gray-50: var(--color-gray-50);
+  --background-color-gray-100: var(--color-gray-100);
+  --background-color-gray-200: var(--color-gray-200);
+  --background-color-gray-300: var(--color-gray-300);
+  --background-color-slate-50: var(--color-slate-50);
+  --background-color-slate-100: var(--color-slate-100);
+  --background-color-slate-200: var(--color-slate-200);
+  --background-color-slate-300: var(--color-slate-300);
+  --background-color-emerald-50: var(--color-emerald-50);
+  --background-color-emerald-100: var(--color-emerald-100);
+  --background-color-green-50: var(--color-green-50);
+  --background-color-green-100: var(--color-green-100);
+  --background-color-lime-50: var(--color-lime-50);
+  --background-color-lime-100: var(--color-lime-100);
+  --background-color-orange-50: var(--color-orange-50);
+  --background-color-orange-100: var(--color-orange-100);
+  --background-color-red-50: var(--color-red-50);
+  --background-color-red-100: var(--color-red-100);
+  --background-color-blue-50: var(--color-blue-50);
+  --background-color-blue-100: var(--color-blue-100);
+
+  --text-color-black: var(--color-black);
+  --text-color-gray-500: var(--color-gray-500);
+  --text-color-gray-600: var(--color-gray-600);
+  --text-color-gray-700: var(--color-gray-700);
+  --text-color-gray-800: var(--color-gray-800);
+  --text-color-gray-900: var(--color-gray-900);
+  --text-color-gray-950: var(--color-gray-950);
+  --text-color-slate-500: var(--color-slate-500);
+  --text-color-slate-600: var(--color-slate-600);
+  --text-color-slate-700: var(--color-slate-700);
+  --text-color-slate-800: var(--color-slate-800);
+  --text-color-slate-900: var(--color-slate-900);
+  --text-color-slate-950: var(--color-slate-950);
+  --text-color-emerald-600: var(--color-emerald-600);
+  --text-color-emerald-700: var(--color-emerald-700);
+  --text-color-emerald-800: var(--color-emerald-800);
+  --text-color-green-600: var(--color-green-600);
+  --text-color-green-700: var(--color-green-700);
+  --text-color-green-800: var(--color-green-800);
+  --text-color-lime-600: var(--color-lime-600);
+  --text-color-lime-700: var(--color-lime-700);
+  --text-color-lime-800: var(--color-lime-800);
+  --text-color-orange-600: var(--color-orange-600);
+  --text-color-orange-700: var(--color-orange-700);
+  --text-color-orange-800: var(--color-orange-800);
+  --text-color-red-600: var(--color-red-600);
+  --text-color-red-700: var(--color-red-700);
+  --text-color-red-800: var(--color-red-800);
+  --text-color-blue-600: var(--color-blue-600);
+  --text-color-blue-700: var(--color-blue-700);
+  --text-color-blue-800: var(--color-blue-800);
+
+  --border-color-white: var(--color-white);
+  --border-color-gray-100: var(--color-gray-100);
+  --border-color-gray-200: var(--color-gray-200);
+  --border-color-gray-300: var(--color-gray-300);
+  --border-color-slate-100: var(--color-slate-100);
+  --border-color-slate-200: var(--color-slate-200);
+  --border-color-slate-300: var(--color-slate-300);
+  --border-color-emerald-200: var(--color-emerald-200);
+  --border-color-emerald-300: var(--color-emerald-300);
+  --border-color-green-200: var(--color-green-200);
+  --border-color-green-300: var(--color-green-300);
+  --border-color-lime-200: var(--color-lime-200);
+  --border-color-lime-300: var(--color-lime-300);
+  --border-color-orange-200: var(--color-orange-200);
+  --border-color-orange-300: var(--color-orange-300);
+  --border-color-red-200: var(--color-red-200);
+  --border-color-red-300: var(--color-red-300);
+  --border-color-blue-200: var(--color-blue-200);
+  --border-color-blue-300: var(--color-blue-300);
+
+  --box-shadow-color-slate-200: var(--color-slate-200);
+}
+
 body {
   color: #171717;
   font-family: Arial, Helvetica, sans-serif;
-  background: #fcfcfc;
+  background: var(--color-page);
+}
+
+.dark body {
+  color: #eceff0;
 }
 
 /* Apply Ek Mukta font specifically for Nepali language */

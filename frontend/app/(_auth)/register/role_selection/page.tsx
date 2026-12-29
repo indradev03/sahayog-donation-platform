@@ -11,7 +11,7 @@ import "@/app/contexts/translations/roleSelection";
 export default function RoleSelection() {
   const { t } = useLanguage();
   return (
-    <main className="min-h-screen bg-[#fcfcfc] text-[#1B2A24] antialiased">
+    <main className="min-h-screen bg-page text-[#1B2A24] dark:text-gray-950 antialiased">
       {/* -------------------------------------------------
           HERO
       -------------------------------------------------- */}
@@ -62,7 +62,7 @@ export default function RoleSelection() {
 
               {/* category */}
               <div className="absolute left-5 top-5">
-                <span className="rounded-full border border-white/40 bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#1B2A24] backdrop-blur-sm">
+                <span className="rounded-full border border-white/40 bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#1B2A24] dark:text-gray-950 backdrop-blur-sm">
                   {t("role.donor")}
                 </span>
               </div>
@@ -123,7 +123,7 @@ export default function RoleSelection() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
 
               <div className="absolute left-5 top-5">
-                <span className="rounded-full border border-white/40 bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#1B2A24] backdrop-blur-sm">
+                <span className="rounded-full border border-white/40 bg-white/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#1B2A24] dark:text-gray-950 backdrop-blur-sm">
                   {t("role.ngo")}
                 </span>
               </div>

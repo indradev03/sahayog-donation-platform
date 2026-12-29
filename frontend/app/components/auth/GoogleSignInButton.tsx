@@ -161,7 +161,7 @@ export default function GoogleSignInButton({
       {dividerRow}
 
       <div className={`relative ${disabled || busy ? "pointer-events-none opacity-60" : ""}`} aria-busy={busy}>
-        <div ref={containerRef} className="flex justify-center min-h-11 w-full" />
+        <div ref={containerRef} className="flex justify-center min-h-11 w-full scheme-light" />
         {busy && (
           <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-full bg-white/80 text-sm font-medium text-slate-600">
             <Loader2 className="w-4 h-4 animate-spin" /> {t("login.googleSigningIn")}

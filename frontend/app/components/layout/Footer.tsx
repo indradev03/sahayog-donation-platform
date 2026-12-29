@@ -107,7 +107,7 @@ const Footer = () => {
                 alt="Sahayog Logo"
                 width={128}
                 height={28}
-                className="h-auto w-32 object-contain"
+                className="h-auto w-32 object-contain dark:brightness-[1.8]"
               />
             </Link>
             <p className="text-gray-500 text-sm font-medium leading-relaxed max-w-sm">

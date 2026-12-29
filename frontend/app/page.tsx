@@ -45,7 +45,7 @@ function Trail({
     >
       <path
         d="M16 0 C 4 60, 28 120, 16 190 C 4 260, 28 320, 16 390 C 6 450, 26 510, 16 580"
-        stroke="#E5E7EB"
+        className="stroke-gray-200 dark:stroke-gray-700"
         strokeWidth="2"
         strokeLinecap="round"
       />
@@ -209,7 +209,7 @@ export default function LandingPage() {
       {/* 2. About Section */}
       <section
         id="about"
-        className="scroll-mt-24 relative w-full overflow-hidden py-24 md:py-12 bg-[#fcfcfc]"
+        className="scroll-mt-24 relative w-full overflow-hidden py-24 md:py-12 bg-page"
       >
         <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
           {/* Top label */}
@@ -279,7 +279,7 @@ export default function LandingPage() {
               className="relative"
             >
               {/* Image frame */}
-              <div className="group relative overflow-hidden rounded-[28px]">
+              <div className="theme-fixed group relative overflow-hidden rounded-[28px]">
                 <MotionImage
                   initial={{ scale: 1.08 }}
                   whileInView={{ scale: 1 }}
@@ -355,7 +355,7 @@ export default function LandingPage() {
                 <div className="mb-6 flex items-center justify-between">
                   <span className="font-mono text-xs text-emerald-700">02</span>
 
-                  <ArrowUpRight size={17} className="text-gray-300" />
+                  <ArrowUpRight size={17} className="text-gray-300 dark:text-gray-600" />
                 </div>
 
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
@@ -382,7 +382,7 @@ export default function LandingPage() {
                 <div className="mb-6 flex items-center justify-between">
                   <span className="font-mono text-xs text-emerald-700">03</span>
 
-                  <ArrowUpRight size={17} className="text-gray-300" />
+                  <ArrowUpRight size={17} className="text-gray-300 dark:text-gray-600" />
                 </div>
 
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
@@ -409,7 +409,7 @@ export default function LandingPage() {
                 <div className="mb-6 flex items-center justify-between">
                   <span className="font-mono text-xs text-emerald-700">04</span>
 
-                  <ArrowUpRight size={17} className="text-gray-300" />
+                  <ArrowUpRight size={17} className="text-gray-300 dark:text-gray-600" />
                 </div>
 
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
@@ -1024,7 +1024,7 @@ export default function LandingPage() {
 
       {/* 5. Bottom CTA Section */}
       <section className="mx-auto mt-20 mb-8 max-w-7xl px-4 sm:px-6">
-        <div className="group relative overflow-hidden rounded-[2.75rem] border border-gray-200 bg-[#052e25] ">
+        <div className="theme-fixed group relative overflow-hidden rounded-[2.75rem] border border-gray-200 dark:border-white/10 bg-[#052e25] ">
           {/* ================================================= */}
           {/* Ambient background */}
           {/* ================================================= */}

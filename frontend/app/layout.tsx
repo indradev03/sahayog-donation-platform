@@ -6,6 +6,8 @@ import PublicFooter from "./components/layout/PublicFooter";
 import { AuthProvider } from "./lib/context/AuthContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import LanguageWrapper from "./components/LanguageWrapper";
+import ThemeSync from "./components/ThemeSync";
+import { themeInitScript } from "./lib/theme";
 
 export const metadata: Metadata = {
   title: "Sahayog",
@@ -30,7 +32,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Sets the theme before first paint, so dark mode never flashes white */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-screen bg-fixed public-background">
+        <ThemeSync />
         <LanguageProvider>
           <LanguageWrapper>
             <AuthProvider>

@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import ButtonLink from "../ui/ButtonLink";
 import LanguageToggle from "../ui/LanguageToggle";
+import ThemeToggle from "../ui/ThemeToggle";
 import TextLink from "../ui/textLink";
 import { useLanguage } from "../../contexts/LanguageContext";
 import "@/app/contexts/translations/common";
@@ -90,7 +91,7 @@ const Navbar = () => {
             width={128}
             height={28}
             loading="eager"
-            className="h-auto w-32"
+            className="h-auto w-32 dark:brightness-[1.8]"
           />
         </Link>
 
@@ -111,6 +112,7 @@ const Navbar = () => {
         {/* Buttons (desktop) */}
         <div className="hidden md:flex items-center gap-3">
           <LanguageToggle />
+          <ThemeToggle />
 
           <div className="flex items-center">
             <Link
@@ -171,8 +173,9 @@ const Navbar = () => {
             </a>
           ))}
 
-          <div className="pt-3 border-t border-gray-100">
+          <div className="flex items-center gap-3 pt-3 border-t border-gray-100">
             <LanguageToggle />
+            <ThemeToggle />
           </div>
 
           <div className="flex gap-3 pt-2">
