@@ -7,6 +7,7 @@ import { AuthProvider } from "./lib/context/AuthContext";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import LanguageWrapper from "./components/LanguageWrapper";
 import ThemeSync from "./components/ThemeSync";
+import CursorGlow from "@/app/components/ui/CursorGlow";
 import { themeInitScript } from "./lib/theme";
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-fixed public-background">
         <ThemeSync />
+        <CursorGlow />
         <LanguageProvider>
           <LanguageWrapper>
             <AuthProvider>
