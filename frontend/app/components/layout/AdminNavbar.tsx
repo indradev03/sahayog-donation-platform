@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Moon, LogOut, ShieldCheck, Menu } from "lucide-react";
+import { LogOut, ShieldCheck, Menu } from "lucide-react";
 import { getDonorByIdApi } from "@/app/lib/api/admin.api";
 import { useEffect, useState } from "react";
+import ThemeToggle from "@/app/components/ui/ThemeToggle";
 import { useAuth } from "@/app/lib/context/AuthContext";
 import { getCookie } from "@/app/lib/cookies";
 import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
@@ -70,14 +71,14 @@ const AdminNavbar = () => {
                 width={128}
                 height={28}
                 loading="eager"
-                className="h-auto w-24 sm:w-32"
+                className="h-auto w-24 sm:w-32 dark:brightness-[1.8]"
               />
             </Link>
           </div>
 
           {/* Right side - Profile and actions */}
           <div className="flex items-center gap-1.5 sm:gap-[15px] shrink-0">
-
+            <ThemeToggle />
 
             {/* Logout */}
             <button

@@ -5,6 +5,7 @@ import Script from "next/script";
 import { Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/app/contexts/LanguageContext";
+import { useTheme } from "@/app/lib/useTheme";
 import "@/app/contexts/translations/login";
 import { googleLoginAction } from "@/app/lib/actions/auth.actions";
 import type { GoogleNeedsProfile } from "@/app/lib/api/auth";
@@ -53,6 +54,7 @@ export default function GoogleSignInButton({
   hint: string;
 }) {
   const { t, language } = useLanguage();
+  const theme = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   // First Google sign-in with no account yet: finish the donor sign-up
@@ -93,11 +95,11 @@ export default function GoogleSignInButton({
       itp_support: true,
       use_fedcm_for_button: true,
     });
-    // Re-render (e.g. after a language switch)
+    // Re-render (e.g. after a language or theme switch)
     container.replaceChildren();
     google.renderButton(container, {
       type: "standard",
-      theme: "outline",
+      theme: theme === "dark" ? "filled_black" : "outline",
       size: "large",
       text: "continue_with",
       shape: "pill",
@@ -106,10 +108,14 @@ export default function GoogleSignInButton({
       width: Math.max(200, Math.min(400, Math.floor(container.offsetWidth || 320))),
       locale: language === "ne" ? "ne" : "en",
     });
-  }, [language]);
+  }, [language, theme]);
 
-  // Script already loaded (navigating back to login, or language change)
+  // next/script keeps the onReady from the first render, so reach the current
+  // renderButton (right theme and language) through a ref
+  const renderButtonRef = useRef(renderButton);
+  // Script already loaded (navigating back to login, or language/theme change)
   useEffect(() => {
+    renderButtonRef.current = renderButton;
     renderButton();
   }, [renderButton]);
 
@@ -155,7 +161,7 @@ export default function GoogleSignInButton({
       <Script
         src={`https://accounts.google.com/gsi/client?hl=${scriptLang}`}
         strategy="afterInteractive"
-        onReady={renderButton}
+        onReady={() => renderButtonRef.current()}
       />
 
       {dividerRow}
