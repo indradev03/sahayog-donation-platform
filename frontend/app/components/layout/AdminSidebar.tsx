@@ -370,7 +370,7 @@ const AdminSidebar = () => {
                         text-gray-600
                         hover:bg-gray-100
                         active:bg-gray-200
-                        hover:text-gray-900
+                        hover:text-emerald-600
                       `
                   }
                 `}
@@ -384,7 +384,7 @@ const AdminSidebar = () => {
                     ${
                       active
                         ? "text-white"
-                        : "text-gray-500 group-hover:text-gray-700"
+                        : "text-gray-500 group-hover:text-emerald-600"
                     }
                   `}
                 />

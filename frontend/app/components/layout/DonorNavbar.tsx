@@ -129,9 +129,9 @@ const DonorNavbar = () => {
             {/* Notification */}
             <button
               onClick={() => setNotificationPanelOpen(true)}
-              className="relative p-2 rounded-full hover:bg-gray-100 transition-colors"
+              className="relative p-2 rounded-full text-gray-600 hover:text-emerald-600 transition-colors"
             >
-              <Bell size={20} className="text-gray-600" />
+              <Bell size={20} />
               {unreadCount > 0 && (
                 <span className="absolute top-1 right-1 w-5 h-5 bg-red-600 rounded-full text-white text-xs font-bold flex items-center justify-center">
                   {unreadCount > 9 ? "9+" : unreadCount}
@@ -149,9 +149,9 @@ const DonorNavbar = () => {
             <div className="relative" ref={settingsRef}>
               <button
                 onClick={() => setSettingsDropdownOpen(!settingsDropdownOpen)}
-                className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+                className="p-2 rounded-full text-gray-600 hover:text-emerald-600 transition-colors"
               >
-                <Settings size={20} className="text-gray-600" />
+                <Settings size={20} />
               </button>
 
               {settingsDropdownOpen && (

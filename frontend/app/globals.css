@@ -645,3 +645,13 @@ body {
   scrollbar-width: thin;
   scrollbar-color: #10b981 #f1f1f1;
 }
+
+/* Tailwind 4 leaves buttons with the arrow cursor. In the base layer, so cursor-* classes still win */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  input:is([type="checkbox"], [type="radio"], [type="submit"], [type="file"]):not(:disabled) {
+    cursor: pointer;
+  }
+}

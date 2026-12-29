@@ -106,9 +106,9 @@ const NgoNavbar = () => {
             <div className="relative" ref={settingsRef}>
               <button
                 onClick={() => setSettingsDropdownOpen(!settingsDropdownOpen)}
-                className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+                className="p-2 rounded-full text-gray-600 hover:text-emerald-600 transition-colors"
               >
-                <Settings size={20} className="text-gray-600" />
+                <Settings size={20} />
               </button>
 
               {settingsDropdownOpen && (
