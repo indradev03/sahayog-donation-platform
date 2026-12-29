@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Bell, Moon, Settings, Lock, User, Info, LogOut, Menu } from "lucide-react";
+import { Bell, Settings, Lock, User, Info, LogOut, Menu } from "lucide-react";
 import { getDonorProfileApi } from "@/app/lib/api/donor.api";
 import { getUnreadCountApi } from "@/app/lib/api/notification.api";
 import { useEffect, useState, useRef } from "react";
@@ -11,6 +11,7 @@ import NotificationPanel from "@/app/components/ui/NotificationPanel";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import "@/app/contexts/translations/common";
 import LanguageToggle from "@/app/components/ui/LanguageToggle";
+import ThemeToggle from "@/app/components/ui/ThemeToggle";
 import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 type User = {
@@ -118,7 +119,7 @@ const DonorNavbar = () => {
                 width={128}
                 height={28}
                 loading="eager"
-                className="h-auto w-24 sm:w-32"
+                className="h-auto w-24 sm:w-32 dark:brightness-[1.8]"
               />
             </Link>
           </div>
@@ -139,6 +140,10 @@ const DonorNavbar = () => {
             </button>
 
             <LanguageToggle />
+            {/* Phones have no room for it here, so it is in the settings menu */}
+            <div className="hidden sm:block">
+              <ThemeToggle />
+            </div>
 
             {/* Settings */}
             <div className="relative" ref={settingsRef}>
@@ -175,6 +180,9 @@ const DonorNavbar = () => {
                     <Info size={16} className="text-gray-500" />
                     {t("navbar.about")}
                   </Link>
+                  <div className="sm:hidden">
+                    <ThemeToggle label={t("navbar.theme")} />
+                  </div>
                   <button
                     onClick={() => {
                       logout();

@@ -522,7 +522,7 @@ export default function NGODonationsPage() {
                 >
                   {claimingId === donation._id ? (
                     <>
-                      <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <div className="theme-fixed w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       {t("ngoDonations.card.claiming")}
                     </>
                   ) : (

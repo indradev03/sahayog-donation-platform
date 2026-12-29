@@ -355,7 +355,7 @@ export default function LandingPage() {
                 <div className="mb-6 flex items-center justify-between">
                   <span className="font-mono text-xs text-emerald-700">02</span>
 
-                  <ArrowUpRight size={17} className="text-gray-300 dark:text-gray-600" />
+                  <ArrowUpRight size={17} className="text-gray-300" />
                 </div>
 
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
@@ -382,7 +382,7 @@ export default function LandingPage() {
                 <div className="mb-6 flex items-center justify-between">
                   <span className="font-mono text-xs text-emerald-700">03</span>
 
-                  <ArrowUpRight size={17} className="text-gray-300 dark:text-gray-600" />
+                  <ArrowUpRight size={17} className="text-gray-300" />
                 </div>
 
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">
@@ -409,7 +409,7 @@ export default function LandingPage() {
                 <div className="mb-6 flex items-center justify-between">
                   <span className="font-mono text-xs text-emerald-700">04</span>
 
-                  <ArrowUpRight size={17} className="text-gray-300 dark:text-gray-600" />
+                  <ArrowUpRight size={17} className="text-gray-300" />
                 </div>
 
                 <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.25em] text-gray-500">

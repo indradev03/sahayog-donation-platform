@@ -172,7 +172,7 @@ export default function DonationDetailsModal({
                 >
                   {claimingId === donation._id ? (
                     <>
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <div className="theme-fixed w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       {t("ngoDonations.modal.claiming")}
                     </>
                   ) : (

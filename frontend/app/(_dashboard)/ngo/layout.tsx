@@ -36,7 +36,7 @@ export default function NgoLayout({
     <ChatProvider>
       {/* Audio/video calls ring on any dashboard page */}
       <CallProvider>
-      <div className="min-h-screen flex bg-[#fcfcfc]">
+      <div className="min-h-screen flex bg-page">
         {/* Navbar */}
         <NgoNavbar />
 

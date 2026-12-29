@@ -123,7 +123,7 @@ export default function DonorAboutPage() {
     <LazyMotion features={domAnimation} strict>
     <div className="w-full">
       {/* About Section from Landing Page */}
-      <section id="about" className="relative w-full overflow-hidden py-24 md:py-12 bg-[#fcfcfc]">
+      <section id="about" className="relative w-full overflow-hidden py-24 md:py-12 bg-page">
         <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
           {/* Top label */}
           <m.div
@@ -192,7 +192,7 @@ export default function DonorAboutPage() {
               className="relative"
             >
               {/* Image frame */}
-              <div className="group relative overflow-hidden rounded-[28px]">
+              <div className="theme-fixed group relative overflow-hidden rounded-[28px]">
                 <MotionImage
                   initial={{ scale: 1.08 }}
                   whileInView={{ scale: 1 }}
@@ -487,7 +487,7 @@ export default function DonorAboutPage() {
       </section>
 
       {/* Privacy Policy Section - New Accordion Design */}
-      <section id="privacy" className="relative w-full overflow-hidden py-24 md:py-16 bg-[#fcfcfc]">
+      <section id="privacy" className="relative w-full overflow-hidden py-24 md:py-16 bg-page">
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <m.div
             initial={{ opacity: 0, y: 15 }}
@@ -545,7 +545,7 @@ export default function DonorAboutPage() {
       <div className="w-full border-t border-gray-200"></div>
 
       {/* Contact Support Section - New Form Design */}
-      <section id="support" className="relative w-full overflow-hidden py-24 md:py-16 bg-[#fcfcfc]">
+      <section id="support" className="relative w-full overflow-hidden py-24 md:py-16 bg-page">
         <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <m.div
             initial={{ opacity: 0, y: 15 }}

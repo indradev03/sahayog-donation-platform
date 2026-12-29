@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Moon, Settings, Lock, User, Info, LogOut, Menu } from "lucide-react";
+import { Settings, Lock, User, Info, LogOut, Menu } from "lucide-react";
 import { getNgoProfileApi } from "@/app/lib/api/ngo.api";
 import { useEffect, useState, useRef } from "react";
 import { useAuth } from "@/app/lib/context/AuthContext";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import "@/app/contexts/translations/common";
 import LanguageToggle from "@/app/components/ui/LanguageToggle";
+import ThemeToggle from "@/app/components/ui/ThemeToggle";
 import { IMAGE_WIDTH, resolveUploadUrl } from "@/app/lib/utils/getImageUrl";
 
 type User = {
@@ -88,7 +89,7 @@ const NgoNavbar = () => {
                 width={128}
                 height={28}
                 loading="eager"
-                className="h-auto w-24 sm:w-32"
+                className="h-auto w-24 sm:w-32 dark:brightness-[1.8]"
               />
             </Link>
           </div>
@@ -96,6 +97,10 @@ const NgoNavbar = () => {
           {/* Right side - Profile and actions */}
           <div className="flex items-center gap-1.5 sm:gap-[15px] shrink-0">
             <LanguageToggle />
+            {/* Phones have no room for it here, so it is in the settings menu */}
+            <div className="hidden sm:block">
+              <ThemeToggle />
+            </div>
 
             {/* Settings */}
             <div className="relative" ref={settingsRef}>
@@ -132,6 +137,9 @@ const NgoNavbar = () => {
                     <Info size={16} className="text-gray-500" />
                     {t("navbar.about")}
                   </Link>
+                  <div className="sm:hidden">
+                    <ThemeToggle label={t("navbar.theme")} />
+                  </div>
                   <button
                     onClick={() => {
                       logout();
