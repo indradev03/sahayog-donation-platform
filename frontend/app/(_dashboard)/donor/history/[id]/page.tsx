@@ -6,7 +6,7 @@ import {
   updateDonationAction,
 } from "@/app/lib/actions/donation.actions";
 import { Donation } from "@/app/lib/api/donation.api";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { Package, MapPin, Upload, X, ArrowLeft, Loader2, ImageIcon, Sparkles } from "lucide-react";
 import Button from "@/app/components/ui/button";
@@ -205,8 +205,6 @@ export default function EditDonation() {
 
   return (
     <div className="w-full max-w-[1400px] mx-auto px-6 py-12 font-sans antialiased text-gray-900">
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} />
-
       {/* Document header */}
       <div className="mb-10 pb-6 border-b-2 border-emerald-600">
         <div className="flex items-center justify-between">

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Skeleton, SkeletonTableRows } from "@/app/components/ui/Skeleton";
 import { useRouter } from "next/navigation";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
   Search,
@@ -135,8 +135,6 @@ export default function AdminNGOsPage() {
 
   return (
     <div className="w-full space-y-6 py-8 px-2  max-w-8xl mx-auto">
-      <ToastContainer position="top-right" autoClose={3000} />
-
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div className="space-y-2">

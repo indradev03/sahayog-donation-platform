@@ -8,7 +8,7 @@ import {
   changePasswordAction,
   deleteAccountAction,
 } from "@/app/lib/actions/ngo.actions";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useLanguage } from "@/app/contexts/LanguageContext";
 import "@/app/contexts/translations/profile";
@@ -188,12 +188,6 @@ function NGOProfilePageContent() {
 
   return (
     <div className="w-full max-w-8xl mx-auto px-4 py-8 font-sans antialiased text-gray-800">
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        hideProgressBar={false}
-      />
-
       <div className="max-w-8xl mx-auto">
         {/* HEADER */}
         <div className="mb-10">

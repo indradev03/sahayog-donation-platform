@@ -65,6 +65,7 @@ export const commonTranslations = {
     "navbar.changePassword": "Change Password",
     "navbar.editProfile": "Edit Profile",
     "navbar.about": "About us",
+    "navbar.theme": "Light / dark theme",
     "navbar.logout": "Logout",
 
     // Status labels
@@ -148,6 +149,7 @@ export const commonTranslations = {
     "navbar.changePassword": "पासवर्ड परिवर्तन गर्नुहोस्",
     "navbar.editProfile": "प्रोफाइल सम्पादन गर्नुहोस्",
     "navbar.about": "हाम्रो बारेमा",
+    "navbar.theme": "उज्यालो / अँध्यारो थिम",
     "navbar.logout": "लगआउट",
 
     // Status labels

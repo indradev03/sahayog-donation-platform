@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { Gift, Loader2, ArrowLeft, ImagePlus, X } from "lucide-react";
 
@@ -139,8 +139,6 @@ export default function EditRewardPage() {
 
   return (
     <div className="w-full max-w-[1400px] mx-auto px-6 py-12 font-sans antialiased text-gray-900">
-      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} />
-
       {/* Document header */}
       <div className="mb-10 pb-6 border-b-2 border-emerald-600">
         <div className="flex items-center justify-between">

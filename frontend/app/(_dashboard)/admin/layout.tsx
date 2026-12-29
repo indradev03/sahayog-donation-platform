@@ -30,7 +30,7 @@ export default function AdminLayout({
   }, []);
 
   return (
-    <div className="min-h-screen flex bg-[#fcfcfc]">
+    <div className="min-h-screen flex bg-page">
       {/* Navbar */}
       <AdminNavbar />
 

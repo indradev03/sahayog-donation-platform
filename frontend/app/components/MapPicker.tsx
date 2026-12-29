@@ -158,7 +158,7 @@ export default function MapPicker({
           height: "450px",
           width: "100%",
           borderRadius: "16px",
-          backgroundColor: "#f3f4f6",
+          backgroundColor: "var(--background-color-gray-100)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -180,7 +180,7 @@ export default function MapPicker({
         >
           {isLoadingLocation ? (
             <>
-              <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <div className="theme-fixed w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
               Locating...
             </>
           ) : (

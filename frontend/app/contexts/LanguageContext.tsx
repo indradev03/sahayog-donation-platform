@@ -44,6 +44,7 @@ type TranslationKey =
   | "navbar.changePassword"
   | "navbar.editProfile"
   | "navbar.about"
+  | "navbar.theme"
   | "navbar.logout"
 
   // Status labels

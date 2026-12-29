@@ -111,12 +111,37 @@ export default function LegalSupportPage() {
     <>
       <style>{`
         .ls-root {
+          --ls-body: #4A4238;
+          --ls-title: #0f172a;
+          --ls-strong: #2A2318;
+          --ls-text: #64748b;
+          --ls-faint: #94a3b8;
+          --ls-label: #334155;
+          --ls-border: #D9D3C8;
+          --ls-field-bg: #FFF;
+          --ls-field-text: #1e293b;
+          --ls-highlight-bg: #EAF5EF;
+          --ls-highlight-text: #2D6A4F;
+
           font-family: Arial, Helvetica, sans-serif;
           font-weight: 300;
           line-height: 1.7;
-          background: #fcfcfc;
-          color: #4A4238;
+          background: var(--color-page);
+          color: var(--ls-body);
           -webkit-font-smoothing: antialiased;
+        }
+        .dark .ls-root {
+          --ls-body: #c9d0cd;
+          --ls-title: #eceff0;
+          --ls-strong: #eceff0;
+          --ls-text: #aab3b0;
+          --ls-faint: #97a19d;
+          --ls-label: #c9d0cd;
+          --ls-border: #2a3431;
+          --ls-field-bg: #171d1b;
+          --ls-field-text: #dfe4e2;
+          --ls-highlight-bg: rgba(82, 183, 136, 0.12);
+          --ls-highlight-text: #8fd3b0;
         }
 
         /* HERO */
@@ -211,7 +236,7 @@ export default function LegalSupportPage() {
           font-weight: 600;
           letter-spacing: .12em;
           text-transform: uppercase;
-          color: #94a3b8;
+          color: var(--ls-faint);
           margin-bottom: 16px;
         }
         .ls-sidebar nav {
@@ -222,7 +247,7 @@ export default function LegalSupportPage() {
         .ls-sidebar nav button {
           font-size: 14px;
           font-weight: 400;
-          color: #64748b;
+          color: var(--ls-text);
           text-decoration: none;
           padding: 8px 12px 8px 0;
           border-right: 2px solid transparent;
@@ -235,7 +260,7 @@ export default function LegalSupportPage() {
         }
         .ls-sidebar nav button:hover,
         .ls-sidebar nav button.active {
-          color: #0f172a;
+          color: var(--ls-title);
           border-right-color: #16a34a;
         }
         .ls-subnav {
@@ -254,13 +279,13 @@ export default function LegalSupportPage() {
         .ls-subnav button {
           font-size: 13px;
           font-weight: 400;
-          color: #94a3b8;
+          color: var(--ls-faint);
           padding: 6px 12px 6px 0;
           border-right: 2px solid transparent;
           transition: color .15s, border-color .15s;
         }
         .ls-subnav button:hover {
-          color: #0f172a;
+          color: var(--ls-title);
           border-right-color: #16a34a;
         }
 
@@ -274,7 +299,7 @@ export default function LegalSupportPage() {
         .ls-section-title {
           font-family: Arial, Helvetica, sans-serif;
           font-size: 28px;
-          color: #0f172a;
+          color: var(--ls-title);
           line-height: 1.15;
           letter-spacing: -.015em;
           font-weight: 600;
@@ -286,13 +311,13 @@ export default function LegalSupportPage() {
         .ls-sub-title {
           font-size: 15px;
           font-weight: 600;
-          color: #0f172a;
+          color: var(--ls-title);
           margin-bottom: 8px;
           letter-spacing: 0;
         }
         .ls-sub p {
           font-size: 14px;
-          color: #64748b;
+          color: var(--ls-text);
           line-height: 1.6;
           max-width: 65ch;
         }
@@ -311,7 +336,7 @@ export default function LegalSupportPage() {
           gap: 14px;
           align-items: flex-start;
           font-size: 14px;
-          color: #64748b;
+          color: var(--ls-text);
           line-height: 1.6;
           max-width: 65ch;
         }
@@ -326,12 +351,12 @@ export default function LegalSupportPage() {
 
         /* HIGHLIGHT */
         .ls-highlight {
-          background: #EAF5EF;
+          background: var(--ls-highlight-bg);
           border-left: 3px solid #52B788;
           border-radius: 0 8px 8px 0;
           padding: 16px 20px;
           font-size: 14px;
-          color: #2D6A4F;
+          color: var(--ls-highlight-text);
           font-weight: 500;
           margin-top: 24px;
           max-width: 65ch;
@@ -403,19 +428,19 @@ export default function LegalSupportPage() {
           display: block;
           font-size: 14px;
           font-weight: 600;
-          color: #334155;
+          color: var(--ls-label);
           margin-bottom: 8px;
         }
         .ls-form-input,
         .ls-form-textarea {
           width: 100%;
           padding: 12px 16px;
-          border: 1px solid #D9D3C8;
+          border: 1px solid var(--ls-border);
           border-radius: 8px;
           font-size: 14px;
           font-family: Arial, Helvetica, sans-serif;
-          background: #FFF;
-          color: #1e293b;
+          background: var(--ls-field-bg);
+          color: var(--ls-field-text);
           transition: border-color .15s;
         }
         .ls-form-input:focus,
@@ -522,7 +547,7 @@ export default function LegalSupportPage() {
           {/* CONTENT */}
           <main className="ls-content">
             {/* PRIVACY POLICY SECTION */}
-            <section id="privacy" className="mb-20 pb-20 border-b" style={{ borderColor: "#D9D3C8" }}>
+            <section id="privacy" className="mb-20 pb-20 border-b" style={{ borderColor: "var(--ls-border)" }}>
               <div className="ls-section-header">
                 <h2 className="ls-section-title">{t("legal.privacyPolicy")}</h2>
               </div>
@@ -576,13 +601,13 @@ export default function LegalSupportPage() {
                 <div className="ls-sub-title">{t("legal.privacyRights")}</div>
                 <p>
                   {t("legal.privacyRightsText")}{" "}
-                  <strong style={{ color: "#2A2318", fontWeight: 500 }}>{t("legal.privacyEmail")}</strong>.
+                  <strong style={{ color: "var(--ls-strong)", fontWeight: 500 }}>{t("legal.privacyEmail")}</strong>.
                 </p>
               </div>
             </section>
 
             {/* TERMS OF SERVICE SECTION */}
-            <section id="terms" className="mb-20 pb-20 border-b" style={{ borderColor: "#D9D3C8" }}>
+            <section id="terms" className="mb-20 pb-20 border-b" style={{ borderColor: "var(--ls-border)" }}>
               <div className="ls-section-header">
                 <h2 className="ls-section-title">{t("legal.termsOfService")}</h2>
               </div>

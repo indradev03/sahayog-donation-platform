@@ -141,7 +141,7 @@ function IncomingCall({ call }: { call: ActiveCall }) {
       role="alertdialog"
       aria-labelledby="incoming-call-name"
       aria-describedby="incoming-call-status"
-      className="fixed z-[70] inset-x-3 top-3 sm:inset-x-auto sm:right-5 sm:top-20 sm:w-[360px] rounded-2xl bg-slate-900 text-white shadow-2xl shadow-slate-900/40 p-4"
+      className="theme-fixed fixed z-[70] inset-x-3 top-3 sm:inset-x-auto sm:right-5 sm:top-20 sm:w-[360px] rounded-2xl bg-slate-900 text-white shadow-2xl shadow-slate-900/40 p-4"
     >
       <div className="flex items-center gap-3">
         <div className="relative shrink-0">
@@ -220,7 +220,7 @@ function CallScreen({ call }: { call: ActiveCall }) {
       role="dialog"
       aria-modal="true"
       aria-label={t("call.with", { name: call.peer.name })}
-      className="fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center md:p-6"
+      className="theme-fixed fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center md:p-6"
     >
       <div className="relative w-full h-full md:h-auto md:max-h-[90vh] md:max-w-4xl md:aspect-video md:rounded-3xl overflow-hidden bg-gradient-to-b from-slate-800 to-slate-950 text-white shadow-2xl">
         {/* Remote audio always plays, even when their video is hidden */}

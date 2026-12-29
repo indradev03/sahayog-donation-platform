@@ -15,7 +15,7 @@ import {
   Reward,
   toggleRewardStatus,
 } from "@/app/lib/api/rewards.api";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import { Skeleton } from "@/app/components/ui/Skeleton";
 
 const PAGE_SIZE = 7;
@@ -106,17 +106,6 @@ export default function AdminRewardsPage() {
       className=" w-full space-y-6 py-8 px-1
       max-w-8xl mx-auto"
     >
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        newestOnTop
-        closeOnClick
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-      />
-
       <div className="flex flex-col md:flex-row md:items-start justify-between mb-8 gap-4">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

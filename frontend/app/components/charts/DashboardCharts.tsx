@@ -19,12 +19,14 @@ import { convertToNepaliNumerals } from "@/app/lib/utils/numberConverter";
 
 const tooltipStyle = {
   borderRadius: "12px",
-  border: "1px solid #e2e8f0",
+  border: "1px solid var(--border-color-slate-200)",
+  backgroundColor: "var(--background-color-white)",
+  color: "var(--text-color-slate-700)",
   boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
 };
 
-const tick = { fill: "#64748b", fontSize: 11 };
-const axisLabelStyle = { fontSize: 12, fill: "#64748b" };
+const tick = { fill: "var(--text-color-slate-500)", fontSize: 11 };
+const axisLabelStyle = { fontSize: 12, fill: "var(--text-color-slate-500)" };
 
 export function StatusDonutChart({
   data,
@@ -49,13 +51,14 @@ export function StatusDonutChart({
           outerRadius={80}
           innerRadius={50}
           fill="#8884d8"
+          stroke="var(--background-color-white)"
           dataKey="value"
         >
           {data.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={entry.color} />
           ))}
         </Pie>
-        <Tooltip />
+        <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: "inherit" }} />
       </PieChart>
     </ResponsiveContainer>
   );
@@ -77,7 +80,7 @@ export function MonthlyBarChart({
   return (
     <ResponsiveContainer width="100%" height={250}>
       <BarChart data={data}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-color-slate-200)" />
         <XAxis
           dataKey="month"
           axisLine={false}
@@ -117,7 +120,7 @@ export function OverviewBarChart({
   return (
     <ResponsiveContainer width="100%" height={250}>
       <BarChart data={data}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-color-slate-200)" />
         <XAxis dataKey="name" axisLine={false} tickLine={false} tick={tick} />
         <YAxis axisLine={false} tickLine={false} tick={tick} />
         <Tooltip contentStyle={tooltipStyle} />

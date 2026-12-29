@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
   ArrowLeft,
@@ -121,8 +121,6 @@ export default function AdminDonorDetailPage() {
 
   return (
     <div className="p-1">
-      <ToastContainer position="top-right" autoClose={3000} />
-
       {/* MAIN CONTAINER */}
       <div className="w-full space-y-6 py-8 px-2 max-w-8xl mx-auto">
         {/* PAGE HEADER */}
@@ -185,7 +183,7 @@ export default function AdminDonorDetailPage() {
                   <h1 className="text-2xl font-bold text-white">
                     {donor.fullName}
                   </h1>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                  <div className="theme-fixed inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
                     <ShieldCheck className="w-3 h-3" />
                     Sahayog Verified Donor
                   </div>
