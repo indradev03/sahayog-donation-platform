@@ -83,10 +83,10 @@ const AdminNavbar = () => {
             {/* Logout */}
             <button
               onClick={logout}
-              className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+              className="p-2 rounded-full text-gray-600 hover:text-emerald-600 transition-colors"
               title="Logout"
             >
-              <LogOut size={20} className="text-gray-600" />
+              <LogOut size={20} />
             </button>
 
             {/* User Profile Display (not clickable) */}

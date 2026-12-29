@@ -459,7 +459,7 @@ const DonorSidebar = () => {
                         text-gray-600
                         hover:bg-gray-100
                         active:bg-gray-200
-                        hover:text-gray-900
+                        hover:text-emerald-600
                       `
                   }
                 `}
@@ -473,7 +473,7 @@ const DonorSidebar = () => {
                     ${
                       active
                         ? "text-white"
-                        : "text-gray-500 group-hover:text-gray-700"
+                        : "text-gray-500 group-hover:text-emerald-600"
                     }
                   `}
                 />
@@ -557,7 +557,7 @@ const DonorSidebar = () => {
                 text-gray-600
                 hover:bg-gray-100
                 active:bg-gray-200
-                hover:text-gray-900
+                hover:text-emerald-600
               `}
             >
               <div
@@ -573,7 +573,7 @@ const DonorSidebar = () => {
               >
                 <Info
                   size={collapsed ? 18 : 16}
-                  className="text-gray-500 shrink-0 transition-colors duration-200"
+                  className="text-gray-500 group-hover:text-emerald-600 shrink-0 transition-colors duration-200"
                 />
 
                 <span
@@ -600,12 +600,12 @@ const DonorSidebar = () => {
                   {supportOpen ? (
                     <ChevronUp
                       size={14}
-                      className="text-gray-500 transition-colors duration-200"
+                      className="text-gray-500 group-hover:text-emerald-600 transition-colors duration-200"
                     />
                   ) : (
                     <ChevronDown
                       size={14}
-                      className="text-gray-500 transition-colors duration-200"
+                      className="text-gray-500 group-hover:text-emerald-600 transition-colors duration-200"
                     />
                   )}
                 </span>
@@ -663,7 +663,7 @@ const DonorSidebar = () => {
                               text-gray-600
                               hover:bg-gray-100
                               active:bg-gray-200
-                              hover:text-gray-900
+                              hover:text-emerald-600
                             `
                         }
                       `}
@@ -705,7 +705,7 @@ const DonorSidebar = () => {
                 text-gray-600
                 hover:bg-gray-100
                 active:bg-gray-200
-                hover:text-gray-900
+                hover:text-emerald-600
               `}
             >
               <div
@@ -721,7 +721,7 @@ const DonorSidebar = () => {
               >
                 <Settings
                   size={collapsed ? 18 : 16}
-                  className="text-gray-500 shrink-0 transition-colors duration-200"
+                  className="text-gray-500 group-hover:text-emerald-600 shrink-0 transition-colors duration-200"
                 />
 
                 <span
@@ -748,12 +748,12 @@ const DonorSidebar = () => {
                   {settingsOpen ? (
                     <ChevronUp
                       size={14}
-                      className="text-gray-500 transition-colors duration-200"
+                      className="text-gray-500 group-hover:text-emerald-600 transition-colors duration-200"
                     />
                   ) : (
                     <ChevronDown
                       size={14}
-                      className="text-gray-500 transition-colors duration-200"
+                      className="text-gray-500 group-hover:text-emerald-600 transition-colors duration-200"
                     />
                   )}
                 </span>
@@ -811,7 +811,7 @@ const DonorSidebar = () => {
                               text-gray-600
                               hover:bg-gray-100
                               active:bg-gray-200
-                              hover:text-gray-900
+                              hover:text-emerald-600
                             `
                         }
                       `}
