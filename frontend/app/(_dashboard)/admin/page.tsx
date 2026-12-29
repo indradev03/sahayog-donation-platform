@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
   Users,
@@ -105,8 +105,6 @@ export default function AdminDashboardHome() {
 
   return (
     <div className="w-full space-y-10 py-8 px-2  animate-in fade-in duration-500 max-w-8xl mx-auto">
-      <ToastContainer position="top-right" autoClose={3000} />
-
       {/* Hero Banner */}
       <div className="bg-linear-to-r from-emerald-950 to-emerald-900 rounded-xl p-6 sm:p-8 text-white shadow-xl shadow-emerald-950/5 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.12),transparent_45%)]" />

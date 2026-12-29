@@ -6,7 +6,7 @@ import {
   deleteDonationAction,
 } from "@/app/lib/actions/donation.actions";
 import { Donation } from "@/app/lib/api/donation.api";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
   Package,
@@ -192,8 +192,6 @@ export default function DonationHistory() {
 
   return (
     <div className="w-full max-w-8xl mx-auto h-screen flex flex-col py-8 px-2">
-      <ToastContainer position="top-right" />
-      
       {/* Sticky Header */}
       <div className="flex-shrink-0 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">

@@ -376,9 +376,21 @@
   --box-shadow-color-slate-100: #000;
   --box-shadow-color-slate-200: #000;
   --box-shadow-color-emerald-200: #000;
+}
 
+/* Toasts. "html.dark" outranks the library's own :root colours, which load later */
+html.dark {
   --toastify-color-light: #1f2724;
   --toastify-text-color-light: #dfe4e2;
+}
+
+.dark .Toastify__toast {
+  border: 1px solid #3b4743;
+}
+
+.dark .Toastify__close-button--light {
+  color: #fff;
+  opacity: 0.6;
 }
 
 /* For parts that look the same in both themes, such as content on photos */

@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
   ArrowLeft,
@@ -140,8 +140,6 @@ export default function AdminNGODetailPage() {
 
   return (
     <div className="p-1">
-      <ToastContainer position="top-right" autoClose={3000} />
-
       {/* MAIN CONTAINER */}
       <div className="w-full space-y-6 py-8 px-2 max-w-8xl mx-auto">
         {/* PAGE HEADER */}

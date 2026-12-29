@@ -7,7 +7,7 @@ import {
   adminDeleteDonationAction,
 } from "@/app/lib/actions/donation.actions";
 import { Donation } from "@/app/lib/api/donation.api";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import {
   Search,
@@ -316,12 +316,6 @@ export default function AdminDonations() {
 
   return (
     <div className=" w-full space-y-6 py-8 px-2  max-w-8xl mx-auto">
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        hideProgressBar={false}
-      />
-
       <div className="max-w-8xl mx-auto">
         {/* Page Header */}
         <div className="mb-8 space-y-2">

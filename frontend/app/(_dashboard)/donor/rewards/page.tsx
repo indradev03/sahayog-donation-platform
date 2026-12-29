@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { Gift, Clock, CheckCircle2, XCircle } from "lucide-react";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 import { getDonorRewards, Reward } from "@/app/lib/api/rewards.api";
@@ -162,17 +162,6 @@ export default function DonorRewardsPage() {
 
   return (
     <div className="w-full max-w-8xl mx-auto h-screen flex flex-col py-8 px-2">
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        newestOnTop
-        closeOnClick
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="light"
-      />
-
       {/* Sticky Header */}
       <div className="flex-shrink-0 space-y-4">
         {/* Header */}
